@@ -10,6 +10,8 @@ export interface Transaction {
   note: string | null;
   /** UTC mili-giây. */
   occurredAt: number;
+  /** Giao dịch sinh ra khi điều chỉnh số dư; thống kê nên bỏ qua loại này. */
+  isAdjustment: boolean;
 }
 
 export interface TransactionInput {
