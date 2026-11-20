@@ -1,0 +1,100 @@
+id,phase,layer,given,when,then,automation
+P0-01,phase-0-foundation,static,Mã nguồn Rust,chạy `cargo fmt --check`,không có khác biệt định dạng,todo
+P0-02,phase-0-foundation,static,Mã nguồn Rust,chạy `cargo clippy --all-targets -- -D warnings`,không có cảnh báo,todo
+P0-03,phase-0-foundation,static,Mã nguồn Rust (không tính test),"tìm `unwrap(`, `expect(`, `panic!(`",không có chỗ nào,todo
+P1-01,phase-1-core-data,rust,DB mới,mở app lần đầu,"`user_version` bằng số migration, bảng `app_settings` tồn tại",todo
+P1-02,phase-1-core-data,rust,DB đã migrate,mở app lần hai,"không lỗi, không đổi dữ liệu",todo
+P1-03,phase-1-core-data,rust,DB có `user_version` lớn hơn app,mở app,"trả lỗi, không sửa DB",todo
+P1-04,phase-1-core-data,rust,"Chuỗi `1,5tr`",`parseAmount`,`1_500_000`,todo
+P1-05,phase-1-core-data,rust,Chuỗi `50k`,`parseAmount`,`50_000`,todo
+P1-06,phase-1-core-data,rust,Chuỗi `-5`,`parseAmount`,`AppException.InvalidInput`,todo
+P1-07,phase-1-core-data,rust,"Chuỗi `-1,5tr`",`parseAmountSigned`,`-1_500_000`,todo
+P1-08,phase-1-core-data,rust,Chưa đặt `theme`,"`getSetting(""theme"")`",`null`,todo
+P1-09,phase-1-core-data,rust,"Đã `setSetting(""theme"",""dark"")`","`getSetting(""theme"")`","`""dark""`",todo
+P2-01,phase-2-wallets-transactions,rust,Chưa có ví,"tạo ví ""Tiền mặt"" số dư ban đầu 100.000",số dư ví là 100.000,todo
+P2-02,phase-2-wallets-transactions,rust,Ví số dư 100.000,thêm thu 500.000 và chi 120.000,số dư 480.000,todo
+P2-03,phase-2-wallets-transactions,rust,"Hai ví A, B",thêm thu cho A,số dư B không đổi,todo
+P2-04,phase-2-wallets-transactions,rust,Ví đã có giao dịch,lưu trữ ví,"ví biến mất khỏi danh sách mặc định, giao dịch cũ còn",todo
+P2-05,phase-2-wallets-transactions,rust,Ví đã lưu trữ,thêm giao dịch vào ví đó,`InvalidInput`,todo
+P2-06,phase-2-wallets-transactions,rust,Giao dịch chi,"gắn danh mục ""Lương"" (thu)",`InvalidInput`,todo
+P2-07,phase-2-wallets-transactions,rust,Giao dịch chi,"gắn danh mục ""Ăn uống""",tạo được,todo
+P2-08,phase-2-wallets-transactions,rust,Số tiền 0 hoặc âm,tạo giao dịch,`InvalidInput`,todo
+P2-09,phase-2-wallets-transactions,rust,Ghi chú chứa `100%`,"tìm ""100%""","chỉ ra giao dịch chứa đúng `100%`, không khớp `1000`",todo
+P2-10,phase-2-wallets-transactions,rust,3 giao dịch,"liệt kê, không lọc",thứ tự mới nhất trước,todo
+P2-11,phase-2-wallets-transactions,rust,Giao dịch của nhiều ví,lọc theo ví A,chỉ giao dịch của A,todo
+P2-12,phase-2-wallets-transactions,rust,"Danh mục mặc định ""Ăn uống""",đổi tên,`InvalidInput`,todo
+P2-13,phase-2-wallets-transactions,rust,Danh mục mặc định,ẩn rồi liệt kê,không còn trong danh sách mặc định,todo
+P2-14,phase-2-wallets-transactions,rust,"Ví 1 tính vào tổng, ví 2 không",`totalBalance()`,chỉ cộng ví 1,todo
+P2-15,phase-2-wallets-transactions,rust,`id` không tồn tại,sửa/xoá,`NotFound`,todo
+P3-01,phase-3-transfers,rust,"Ví MB 1.000.000, ví Momo 0",chuyển 300.000 phí 5.000,"MB còn 695.000, Momo 300.000",todo
+P3-02,phase-3-transfers,rust,Hai ví,chuyển có phí,tổng tiền các ví giảm đúng bằng phí,todo
+P3-03,phase-3-transfers,rust,Một lần chuyển,sửa số tiền,số dư hai ví cập nhật đúng,todo
+P3-04,phase-3-transfers,rust,Một lần chuyển,xoá,số dư hai ví về như ban đầu,todo
+P3-05,phase-3-transfers,rust,Nguồn trùng đích,tạo chuyển,`InvalidInput`,todo
+P3-06,phase-3-transfers,rust,Ví đích đã lưu trữ,tạo chuyển,`InvalidInput`,todo
+P3-07,phase-3-transfers,rust,"Ví số dư 1.000, mục tiêu 1.500",`adjustBalance`,"thêm khoản thu 500, số dư 1.500, `isAdjustment = true`",todo
+P3-08,phase-3-transfers,rust,"Ví số dư 1.500, mục tiêu 200",`adjustBalance`,thêm khoản chi 1.300,todo
+P3-09,phase-3-transfers,rust,Số dư đã bằng mục tiêu,`adjustBalance`,"trả `null`, không thêm giao dịch",todo
+P3-10,phase-3-transfers,rust,"Tháng có thu, chi, một khoản điều chỉnh",`flowSummary`,điều chỉnh không được tính,todo
+P3-11,phase-3-transfers,rust,"Ví ""không tính vào tổng"" có chi tiêu",`flowSummary`,không tính khoản đó,todo
+P3-12,phase-3-transfers,rust,"Chuyển A→B hai lần, B→C một lần",`frequentTransferPairs`,A→B đứng đầu với số lần 2,todo
+P4-01,phase-4-native-android,ui,"App mở lần đầu, chưa có ví",vào tab Hôm nay,"thấy ""Bắt đầu bằng một chiếc ví"" và nút tạo ví",todo
+P4-02,phase-4-native-android,ui,Chưa có ví,"bấm ""Tạo ví đầu tiên"", nhập tên ""Tiền mặt"", Lưu","form đóng, màn Hôm nay hiện tổng số dư 0 ₫",todo
+P4-03,phase-4-native-android,rust,"Có ví số dư ban đầu `1,5tr`",xem Hôm nay,tổng số dư hiển thị `1.500.000 ₫` (vi),todo
+P4-04,phase-4-native-android,ui,Có ví,"bấm nút +, chọn Chi, nhập `50k`, Lưu","form đóng, ""Chi tháng này"" tăng 50.000 ₫, dòng mới ở ""Gần đây""",todo
+P4-05,phase-4-native-android,ui,Form thêm giao dịch,"nhập số tiền `abc`, Lưu","hiện ""Số tiền chưa hợp lệ."", form không đóng",todo
+P4-06,phase-4-native-android,rust,"Form thêm giao dịch, chọn Chi",đổi sang Thu,"danh sách danh mục đổi sang danh mục thu, danh mục đã chọn (sai chiều) bị bỏ",todo
+P4-07,phase-4-native-android,rust,Có giao dịch,"bật ""Ẩn số dư"" ở thanh trên",mọi số tiền hiện `••••`,todo
+P4-08,phase-4-native-android,rust,Ẩn số dư đang bật,đóng và mở lại app,vẫn đang ẩn,todo
+P4-09,phase-4-native-android,ui,Cài đặt,chọn AMOLED,nền đen tuyền; mở lại app vẫn AMOLED,todo
+P4-10,phase-4-native-android,ui,Cài đặt,chọn English,"mọi chữ chuyển tiếng Anh, tiền hiển thị `₫1,500,000`",todo
+P4-11,phase-4-native-android,rust,Tab Giao dịch có 3 giao dịch,gõ ghi chú vào ô tìm,"danh sách chỉ còn giao dịch khớp, sau khoảng 250ms",todo
+P4-12,phase-4-native-android,ui,Tab Giao dịch,"chọn lọc ""Chi""","chỉ giao dịch chi, không có chuyển tiền",todo
+P4-13,phase-4-native-android,ui,Tab Giao dịch có hơn 50 dòng,"kéo xuống cuối, bấm tải thêm",thêm tối đa 50 dòng,todo
+P4-14,phase-4-native-android,ui,Bất kỳ tab,bấm đổi tab liên tục 20 lần trong 3 giây,"không treo, không crash, tab cuối cùng đúng với lần bấm cuối",todo
+P4-15,phase-4-native-android,ui,Đang ở form thêm giao dịch,bấm nút Back,"form đóng, không thoát app",todo
+P4-16,phase-4-native-android,rust,Giao dịch đã ghi,"kill app, mở lại",dữ liệu còn nguyên,todo
+P4-17,phase-4-native-android,rust,Ví có tên rất dài,xem danh sách Ví,"tên cắt bằng ""…"", số dư vẫn thấy đủ",todo
+P4-I1,phase-4-native-android,ui,File sao lưu JWP hợp lệ,nhập,"ví, danh mục, giao dịch, chuyển tiền được tạo; số dư các ví khớp tính tay",todo
+P4-I2,phase-4-native-android,ui,Đã nhập một file,nhập lại đúng file đó,"không thêm gì, báo ""đã có"" đúng số lượng",todo
+P4-I3,phase-4-native-android,ui,Đã nhập file cũ,nhập file mới hơn (có thêm giao dịch),chỉ thêm giao dịch mới,todo
+P4-I4,phase-4-native-android,ui,File có chuyển tiền kèm giao dịch phí,nhập,"một lần chuyển có phí, không có giao dịch phí riêng",todo
+P4-I5,phase-4-native-android,ui,File có số tiền 0 / ví không tồn tại,nhập,các dòng đó bị bỏ qua và nằm trong `skippedInvalid`,todo
+P4-I6,phase-4-native-android,ui,"File không phải JWP (`""app"":""Ivy""`) hoặc không phải JSON",nhập,"`InvalidInput`, DB không đổi",todo
+P4-I7,phase-4-native-android,ui,Ví do người dùng tạo trong app mới,nhập,ví đó và số dư không bị đụng tới,todo
+P5-01,phase-5-complete-crud,ui,"Có ví, vào Hôm nay","bấm +, chọn Chi, nhập `50k`, tiêu đề ""Phở"", chọn danh mục Ăn uống, Lưu","dòng ""Phở"" hiện ở Gần đây, dòng phụ có ""Ăn uống · tên ví · giờ""",todo
+P5-02,phase-5-complete-crud,ui,Có giao dịch,chạm vào dòng,mở form sửa với đúng dữ liệu cũ,todo
+P5-03,phase-5-complete-crud,rust,Form sửa,"đổi số tiền, Lưu",dòng và số dư cập nhật,todo
+P5-04,phase-5-complete-crud,ui,Form sửa,bấm Xoá một lần,"chưa xoá, nút đổi thành ""Chạm lần nữa để xoá""",todo
+P5-05,phase-5-complete-crud,ui,"Form sửa, đã bấm Xoá một lần",bấm Xoá lần hai,"giao dịch biến mất, số dư hoàn lại",todo
+P5-06,phase-5-complete-crud,ui,Có ≥ 2 ví,"bấm +, chọn Chuyển, nhập `300k`, phí `1k`, chọn ví","ví nguồn giảm 301.000, ví đích tăng 300.000, một dòng chuyển tiền",todo
+P5-07,phase-5-complete-crud,ui,Chỉ có 1 ví,chọn Chuyển,báo cần ít nhất hai ví,todo
+P5-08,phase-5-complete-crud,ui,Form chuyển tiền,bấm nút đổi chiều,ví nguồn và đích hoán đổi,todo
+P5-09,phase-5-complete-crud,ui,Đã có chuyển A→B,mở form Chuyển,"chip ""A → B"" ở mục Hay dùng, bấm là chọn sẵn hai ví",todo
+P5-10,phase-5-complete-crud,ui,Form nhập,"chạm ô Thời gian, chọn ngày giờ",hiển thị đúng; giao dịch lưu theo ngày đó và nhóm đúng ngày,todo
+P5-11,phase-5-complete-crud,ui,Có ví,"tab Ví, chạm vào ví","mở chi tiết: số dư, lịch sử riêng của ví",todo
+P5-12,phase-5-complete-crud,ui,Chi tiết ví,"bấm Điều chỉnh, nhập số dư thực tế khác","thêm khoản bù, số dư đúng bằng số vừa nhập",todo
+P5-13,phase-5-complete-crud,ui,Chi tiết ví,Điều chỉnh với số bằng số dư hiện tại,"báo ""đã khớp"", không thêm giao dịch",todo
+P5-14,phase-5-complete-crud,ui,"Sửa ví, loại Thẻ tín dụng","nhập hạn mức, ngày chốt 25, đến hạn 10, ví thanh toán","chi tiết ví hiện hạn mức còn lại, ngày chốt, ngày đến hạn",todo
+P5-15,phase-5-complete-crud,ui,Form thẻ,nhập ngày đến hạn 32,"báo dữ liệu chưa hợp lệ, không lưu",todo
+P5-16,phase-5-complete-crud,ui,Có ≥ 2 ví,"bấm Sắp xếp, nhấn mũi tên xuống ở ví đầu",thứ tự đổi và giữ sau khi mở lại app,todo
+P5-17,phase-5-complete-crud,ui,Sửa ví,bấm Lưu trữ,"ví biến khỏi danh sách; ""Hiện ví đã lưu trữ (1)"" hiện ra",todo
+P5-18,phase-5-complete-crud,ui,Ví đã lưu trữ,bấm Bỏ lưu trữ,ví trở lại danh sách,todo
+P5-19,phase-5-complete-crud,rust,Cài đặt,"vào Danh mục, Thêm danh mục Chi ""Cà phê"" màu cam",danh mục có trong form nhập Chi,todo
+P5-20,phase-5-complete-crud,rust,Danh mục mặc định,mở,"không sửa tên được, có nút Ẩn danh mục",todo
+P5-21,phase-5-complete-crud,rust,"Có giao dịch ""Cà phê sáng""",gõ `ca phe` vào ô tìm,tìm ra giao dịch,todo
+P5-22,phase-5-complete-crud,ui,Màn phủ đang mở,bấm Back của hệ thống,"quay lại tab, không thoát app",todo
+P6-01,phase-6-tags-search-suggest,rust,"Nhãn ""Du lịch""","Tạo nhãn ""DU LICH""",Báo trùng (không phân biệt dấu/hoa),todo
+P6-02,phase-6-tags-search-suggest,rust,Giao dịch gắn nhãn A,Xoá nhãn A,"Giao dịch còn nguyên, hết nhãn",todo
+P6-03,phase-6-tags-search-suggest,rust,"Giao dịch có nhãn A, B",Đặt nhãn [B],Chỉ còn B; số dùng của A về 0,todo
+P6-04,phase-6-tags-search-suggest,rust,Nhãn không tồn tại,Gắn vào giao dịch,"Lỗi not_found, tập nhãn cũ giữ nguyên",todo
+P6-05,phase-6-tags-search-suggest,rust,"Hai giao dịch 10k và 90k, 90k có nhãn",Lọc theo nhãn / 5k–10k,Đúng một dòng mỗi lần,todo
+P6-06,phase-6-tags-search-suggest,rust,"""phở bò 50k""",Phân tích,"50.000 đ, tiêu đề ""phở bò"", chi",todo
+P6-07,phase-6-tags-search-suggest,rust,"""+tiền ship 200k"" hoặc ""Lương tháng 11 15tr""",Phân tích,Thu,todo
+P6-08,phase-6-tags-search-suggest,rust,"""xăng 1.500.000"", ""laptop 1,5tr"", ""2tr5 quà""",Phân tích,Đúng số tiền,todo
+P6-09,phase-6-tags-search-suggest,rust,Câu không có số / số 0,Phân tích,"Không có số tiền, giữ chữ làm tiêu đề",todo
+P6-10,phase-6-tags-search-suggest,rust,"""Phở bò"" dùng 2 lần, ""Phở gà"" 1 lần","Gợi ý ""pho""","Phở bò trước, số tiền lần gần nhất",todo
+P6-11,phase-6-tags-search-suggest,rust,"Tiêu đề ""50% off""","Gợi ý ""%"" / ""50%""","`%` coi là ký tự thường, không phải ký tự đại diện",todo
+P6-12,phase-6-tags-search-suggest,rust,12 tiêu đề,Gợi ý limit 100,Tối đa 8,todo
+P6-13,phase-6-tags-search-suggest,ui,(máy) Form tạo mới,"Gõ ""phở 50k"" ở Nhập nhanh → Xong","Số tiền 50000, tiêu đề ""phở"", loại Chi",todo
+P6-14,phase-6-tags-search-suggest,ui,(máy) Có nhãn,Chọn nhãn khi lưu rồi lọc ở Giao dịch,Chỉ thấy giao dịch có nhãn đó,todo
