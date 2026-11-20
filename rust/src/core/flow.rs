@@ -4,7 +4,7 @@ use super::sql_enum::sql_enum;
 
 sql_enum! {
     /// Chiều dòng tiền.
-    #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, uniffi::Enum)]
     pub enum Flow {
         Income => "income",
         Expense => "expense",

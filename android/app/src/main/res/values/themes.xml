@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Giao diện thật do Compose vẽ; theme hệ thống chỉ lo cửa sổ và thanh trạng thái. -->
-    <style name="Theme.JWP" parent="@android:style/Theme.DeviceDefault.DayNight">
+    <style name="Theme.JWP" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

@@ -26,6 +26,9 @@ android {
 
     buildTypes {
         release {
+            // TẠM: ký bằng khoá debug để cài thử bản release lên máy. Phải thay bằng khoá phát hành thật
+            // trước khi đưa app cho người khác.
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

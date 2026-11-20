@@ -18,6 +18,7 @@ use crate::{
             model::{Account, AccountInput},
             repo as accounts,
         },
+        backup::{logic as backup_logic, model::ImportReport, repo as backup},
         categories::{
             model::{Category, CategoryInput},
             repo as categories,
@@ -54,6 +55,15 @@ impl JwpCore {
         Ok(Arc::new(Self {
             state: AppState::new(conn),
         }))
+    }
+
+    // ---- Nhập dữ liệu từ app JWP cũ ----
+
+    /// Nhập bản sao lưu JSON của app JWP cũ. Chạy trong một transaction; nhập lại cùng file hoặc
+    /// file mới hơn thì chỉ thêm phần chưa có, không nhân đôi.
+    pub fn import_jwp_backup(&self, json: String) -> AppResult<ImportReport> {
+        let plan = backup_logic::plan(backup_logic::parse(&json)?);
+        backup::apply(&*self.state.db()?, &plan, self.state.now_ms())
     }
 
     // ---- Cài đặt ----

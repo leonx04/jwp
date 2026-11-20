@@ -2,6 +2,7 @@ package com.jwp.app.ui.glass
 
 import androidx.compose.foundation.background
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import com.jwp.app.ui.theme.JwpTheme
 import com.kyant.backdrop.drawBackdrop
@@ -18,9 +19,9 @@ import androidx.compose.runtime.Composable
 fun Modifier.glass(
     shape: Shape,
     style: GlassStyle = GlassStyles.Floating,
+    tint: Color = JwpTheme.colors.glassTint,
 ): Modifier {
     val backdrop = currentBackdrop
-    val tint = JwpTheme.colors.glassTint
     val fallback = JwpTheme.colors.surface
     return if (backdrop == null) {
         background(fallback, shape)

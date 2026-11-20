@@ -39,7 +39,7 @@ fun JwpButton(
     val colors = JwpTheme.colors
     val (background, content) = when (kind) {
         ButtonKind.PRIMARY -> colors.accent to colors.onAccent
-        ButtonKind.TONAL -> colors.surfaceAlt to colors.text
+        ButtonKind.TONAL -> colors.surface to colors.text
         ButtonKind.DANGER -> colors.expense.copy(alpha = 0.14f) to colors.expense
     }
     val interaction = remember { MutableInteractionSource() }

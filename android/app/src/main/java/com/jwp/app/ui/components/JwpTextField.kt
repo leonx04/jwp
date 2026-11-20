@@ -52,7 +52,8 @@ fun JwpTextField(
                     contentAlignment = androidx.compose.ui.Alignment.CenterStart,
                 ) {
                     if (value.isEmpty() && placeholder != null) {
-                        JwpText(text = placeholder, style = textStyle, color = colors.textMuted)
+                        // Gợi ý luôn cỡ chữ thường, kể cả khi ô nhập dùng chữ số lớn
+                        JwpText(text = placeholder, style = JwpTheme.type.body, color = colors.textMuted)
                     }
                     inner()
                 }

@@ -2,6 +2,7 @@ package com.jwp.app.feature.shell
 
 import android.app.Activity
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -42,11 +44,10 @@ import com.jwp.app.feature.transactions.TransactionsViewModel
 import com.jwp.app.ui.components.JwpIcon
 import com.jwp.app.ui.components.JwpIconView
 import com.jwp.app.ui.glass.Aurora
+import com.jwp.app.ui.glass.GlassButton
 import com.jwp.app.ui.glass.GlassHost
-import com.jwp.app.ui.glass.GlassStyles
 import com.jwp.app.ui.glass.GlassTabBar
 import com.jwp.app.ui.glass.GlassTopBar
-import com.jwp.app.ui.glass.glass
 import com.jwp.app.ui.theme.Dimens
 import com.jwp.app.ui.theme.JwpTheme
 import uniffi.jwp_core.Flow
@@ -67,6 +68,12 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
     var sheet by remember { mutableStateOf<SheetRequest?>(null) }
 
     SystemBarIcons(lightIcons = !colors.isDark)
+
+    // Mở bảng trượt thì thanh tab và nút + mờ dần đi, không lộ xuyên qua bảng
+    val chromeAlpha by animateFloatAsState(
+        targetValue = if (sheet == null) 1f else 0f,
+        label = "chromeAlpha",
+    )
 
     GlassHost(Modifier.fillMaxSize()) { backdropModifier ->
         Box(Modifier.fillMaxSize().background(colors.background)) {
@@ -98,6 +105,7 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
                     onClick = { sheet = SheetRequest.AddTransaction(Flow.EXPENSE) },
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
+                        .graphicsLayer { alpha = chromeAlpha }
                         .navigationBarsPadding()
                         .padding(end = 22.dp, bottom = 98.dp),
                 )
@@ -109,6 +117,7 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
                 onSelect = { tab = it },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .graphicsLayer { alpha = chromeAlpha }
                     .navigationBarsPadding()
                     .padding(horizontal = Dimens.TabBarMargin, vertical = Dimens.TabBarMargin),
             )
@@ -150,13 +159,7 @@ private fun TabContent(
 
 @Composable
 private fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .size(56.dp)
-            .glass(CircleShape, GlassStyles.Floating)
-            .clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
+    GlassButton(onClick = onClick, modifier = modifier.size(56.dp)) {
         JwpIconView(
             icon = JwpIcon.PLUS,
             tint = JwpTheme.colors.accent,

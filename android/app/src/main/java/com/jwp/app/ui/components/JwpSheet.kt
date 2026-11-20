@@ -44,6 +44,9 @@ import com.jwp.app.ui.glass.GlassStyles
 import com.jwp.app.ui.glass.glass
 import com.jwp.app.ui.theme.JwpTheme
 
+/** Độ đục của nền bảng trượt (0 = trong suốt, 1 = đặc). */
+private const val SHEET_TINT_ALPHA = 0.96f
+
 /**
  * Bảng trượt từ dưới lên, nền kính. Vẽ ngay trong cây giao diện (không mở cửa sổ riêng)
  * nên lấy được ảnh nền phía sau để làm mờ. Nút Back và chạm ra ngoài đều đóng được.
@@ -90,7 +93,8 @@ fun JwpSheet(
                         indication = null,
                         onClick = {},
                     )
-                    .glass(shape, GlassStyles.Sheet)
+                    // Đục hơn kính thường: nội dung form phải đọc rõ, không để thứ phía sau lộ ra
+                    .glass(shape, GlassStyles.Sheet, tint = colors.surface.copy(alpha = SHEET_TINT_ALPHA))
                     .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)),
             ) {
                 Box(

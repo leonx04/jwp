@@ -66,8 +66,49 @@ AGP 9.5.2, Gradle 9.6.0, Kotlin 2.4.21, Compose BOM 2026.11.01, compileSdk 37.2,
 | P4-16 | Giao dịch đã ghi | kill app, mở lại | dữ liệu còn nguyên |
 | P4-17 | Ví có tên rất dài | xem danh sách Ví | tên cắt bằng "…", số dư vẫn thấy đủ |
 
+## Đã kiểm chứng trên máy thật (Honor Magic 5 Pro, Android 16, arm64)
+Đã chạy bằng adb, không có máy ảo.
+- App cài và mở được; thư viện Rust nạp qua UniFFI; DB SQLite được tạo và migration chạy.
+- Luồng thật chạy đúng: tạo ví, thêm khoản chi `50k` → Rust đọc thành 50.000 → số dư −50.000 ₫, "Chi tháng này" 50.000 ₫, dòng "Ăn uống" nhóm theo ngày. (Khớp kịch bản P4-02, P4-04.)
+- Bấm đổi tab 24 lần liên tục: không crash, app vẫn sống (P4-14). Độ mượt đo bằng `dumpsys gfxinfo`:
+
+| Bản build | Trung vị | 90% khung ≤ | 99% khung ≤ | Khung giật |
+|---|---|---|---|---|
+| debug | 16 ms | 34 ms | 121 ms | 8,4% |
+| release (R8) | 11 ms | 19 ms | 28 ms | 9,6% |
+
+  Bản debug không đại diện cho độ mượt thật, hãy đánh giá trên bản release. Màn đang chạy 60 Hz khi đo.
+- Lỗi tìm thấy khi chạy thật và đã sửa: (1) thanh tiêu đề mặc định của hệ thống che thanh kính (theme phải là `NoActionBar`); (2) thanh tab và nút + lộ xuyên qua bảng trượt; (3) chữ gợi ý ô số tiền quá to; (4) nút "Thêm khoản chi/thu" quá mờ.
+- Làm lại kính theo đúng mẫu chính thức của thư viện: thanh tab 3 lớp với viên thấu kính phóng đại biểu tượng, kéo thả, co giãn theo vận tốc, tán sắc màu; nút kính nhún và có quầng sáng theo ngón tay. (Phần nhận định "giống kính lỏng của Apple chưa" do người dùng đánh giá trên máy.)
+
+## Nền cho nhập dữ liệu từ app JWP cũ (chưa nối giao diện)
+Theo yêu cầu "chưa nhập dữ liệu bây giờ, chỉ chuẩn bị thiết kế": lõi Rust đã có sẵn nền, chưa có màn hình nhập, và chưa nhập dữ liệu thật nào.
+- Migration `0004_legacy_ids.sql`: cột `legacy_id` (duy nhất, cho phép NULL) trên ví, danh mục, giao dịch, chuyển tiền. Nhập lại cùng file hoặc file mới hơn thì bản ghi đã có được nhận ra và bỏ qua.
+- `rust/src/features/backup/`: đọc file sao lưu JSON của app cũ (`"app":"JWP"`, `schemaVersion` ≤ 1) và ánh xạ sang cấu trúc mới.
+  - Loại ví đoán theo tên; danh mục dùng cho cả thu lẫn chi được tách thành hai.
+  - Giao dịch chuyển tiền cũ + giao dịch phí con gộp thành một lần chuyển có phí.
+  - Bỏ qua và đếm: số tiền ≤ 0, tham chiếu ví không có, loại lạ.
+  - Tag, lịch, nợ, ngân sách, quỹ chưa có trong app mới: chỉ đếm vào báo cáo.
+  - Danh mục mặc định chưa dùng được ẩn đi (không xoá) khi đã có danh mục từ app cũ.
+  - Chạy trong một transaction; lỗi thì không đổi gì.
+- API Kotlin sẽ có: `importJwpBackup(json) → ImportReport` (cần chạy lại `scripts/build-rust.ps1`).
+- 21 test Rust cho phần này (ánh xạ, chuyển tiền + phí, nhập hai lần không nhân đôi, file mới hơn chỉ thêm phần mới, hoàn tác khi lỗi).
+
+### Kịch bản kiểm thử tự động (nhập dữ liệu)
+| ID | Cho trước | Khi | Thì |
+|---|---|---|---|
+| P4-I1 | File sao lưu JWP hợp lệ | nhập | ví, danh mục, giao dịch, chuyển tiền được tạo; số dư các ví khớp tính tay |
+| P4-I2 | Đã nhập một file | nhập lại đúng file đó | không thêm gì, báo "đã có" đúng số lượng |
+| P4-I3 | Đã nhập file cũ | nhập file mới hơn (có thêm giao dịch) | chỉ thêm giao dịch mới |
+| P4-I4 | File có chuyển tiền kèm giao dịch phí | nhập | một lần chuyển có phí, không có giao dịch phí riêng |
+| P4-I5 | File có số tiền 0 / ví không tồn tại | nhập | các dòng đó bị bỏ qua và nằm trong `skippedInvalid` |
+| P4-I6 | File không phải JWP (`"app":"Ivy"`) hoặc không phải JSON | nhập | `InvalidInput`, DB không đổi |
+| P4-I7 | Ví do người dùng tạo trong app mới | nhập | ví đó và số dư không bị đụng tới |
+
 ## Chưa làm / hạn chế
-- **Chưa kiểm chứng trên thiết bị thật.** Mới build được APK và chạy test JVM. Hiệu ứng kính khúc xạ, độ mượt và việc nạp thư viện Rust lúc chạy cần xem trên máy thật.
+- Chưa đánh giá được ảnh chụp "kính có giống Apple không": cần người dùng thử trên máy (nhấn giữ và kéo viên chọn trên thanh tab, nhấn nút +).
+- Bản release hiện ký bằng khoá debug (chỉ để thử trên máy), phải đổi khoá phát hành thật trước khi phát hành.
+- Màn Giao dịch: ô tìm kiếm chưa có gợi ý; bấm vào dòng chưa làm gì.
 - Chưa sửa/xoá giao dịch, chưa có chuyển tiền và điều chỉnh số dư trên giao diện (Phase 5). Lõi Rust đã có sẵn các lệnh này.
 - Giao dịch luôn lấy thời gian hiện tại (chưa chọn ngày giờ).
 - Bảng trượt đóng ngay, chưa có hoạt ảnh trượt xuống khi đóng.
