@@ -5,35 +5,35 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.jwp.app.R
 import com.jwp.app.core.timeline.DayGroup
 import com.jwp.app.core.timeline.TimelineItem
 import com.jwp.app.core.timeline.TransactionItem
 import com.jwp.app.core.timeline.TransferItem
-import com.jwp.app.feature.lookup.Lookups
-import com.jwp.app.feature.lookup.displayName
-import com.jwp.app.ui.components.JwpText
-import com.jwp.app.ui.components.LocalDateFormatter
-import com.jwp.app.ui.components.LocalMoneyFormatter
-import com.jwp.app.ui.components.MoneySign
-import com.jwp.app.ui.components.MoneyText
-import com.jwp.app.ui.theme.Dimens
+import com.jwp.app.feature.lookup.category.displayName
+import com.jwp.app.feature.lookup.data.Lookups
+import com.jwp.app.R
+import com.jwp.app.ui.components.formatters.LocalDateFormatter
+import com.jwp.app.ui.components.formatters.LocalMoneyFormatter
+import com.jwp.app.ui.components.money.MoneySign
+import com.jwp.app.ui.components.money.MoneyText
+import com.jwp.app.ui.components.text.JwpText
+import com.jwp.app.ui.theme.dimension.Dimens
 import com.jwp.app.ui.theme.JwpTheme
 import uniffi.jwp_core.Flow
 import uniffi.jwp_core.Transaction
@@ -124,18 +124,22 @@ private fun TimelineRow(
 @Composable
 private fun TransactionRowContent(tx: Transaction, lookups: Lookups) {
     val category = tx.categoryId?.let(lookups.categories::get)
+    val categoryName = category?.displayName()
     val title = when {
         tx.isAdjustment -> stringResource(R.string.tx_adjustment)
+        tx.title.isNotBlank() -> tx.title
         !tx.note.isNullOrBlank() -> tx.note.orEmpty()
-        category != null -> category.displayName()
+        categoryName != null -> categoryName
         else -> stringResource(R.string.tx_uncategorized)
     }
     val accountName = lookups.accounts[tx.accountId]?.name
     val time = LocalDateFormatter.current.time(tx.occurredAt)
     val isIncome = tx.kind == Flow.INCOME
+    // Có tiêu đề riêng thì danh mục hiện ở dòng phụ; nếu không, danh mục đã là tiêu đề
+    val subtitleCategory = categoryName.takeIf { tx.title.isNotBlank() || !tx.note.isNullOrBlank() }
     RowLayout(
         title = title,
-        subtitle = listOfNotNull(accountName, time).joinToString(SEPARATOR),
+        subtitle = listOfNotNull(subtitleCategory, accountName, time).joinToString(SEPARATOR),
         tone = if (isIncome) RowTone.INCOME else RowTone.EXPENSE,
         leading = if (tx.isAdjustment) "±" else null,
     ) {
@@ -158,9 +162,11 @@ private fun TransferRowContent(transfer: Transfer, lookups: Lookups) {
     } else {
         null
     }
+    val route = stringResource(R.string.transfer_route, from, to)
+    val hasTitle = transfer.title.isNotBlank()
     RowLayout(
-        title = stringResource(R.string.transfer_route, from, to),
-        subtitle = listOfNotNull(fee, time).joinToString(SEPARATOR),
+        title = if (hasTitle) transfer.title else route,
+        subtitle = listOfNotNull(route.takeIf { hasTitle }, fee, time).joinToString(SEPARATOR),
         tone = RowTone.NEUTRAL,
         leading = "→",
     ) {

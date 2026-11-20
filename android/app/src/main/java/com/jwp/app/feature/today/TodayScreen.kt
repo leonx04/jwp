@@ -3,9 +3,9 @@ package com.jwp.app.feature.today
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -14,27 +14,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jwp.app.R
+import com.jwp.app.core.timeline.TimelineItem
+import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.timeline.timelineSection
-import com.jwp.app.ui.components.ButtonKind
-import com.jwp.app.ui.components.EmptyState
-import com.jwp.app.ui.components.ErrorState
-import com.jwp.app.ui.components.JwpButton
-import com.jwp.app.ui.components.JwpText
-import com.jwp.app.ui.components.JwpTextButton
-import com.jwp.app.ui.components.LoadingState
-import com.jwp.app.ui.components.MoneyText
-import com.jwp.app.ui.components.rememberContentPadding
-import com.jwp.app.ui.theme.Dimens
+import com.jwp.app.R
+import com.jwp.app.ui.components.button.ButtonKind
+import com.jwp.app.ui.components.button.JwpButton
+import com.jwp.app.ui.components.button.JwpTextButton
+import com.jwp.app.ui.components.layout.rememberContentPadding
+import com.jwp.app.ui.components.money.MoneyText
+import com.jwp.app.ui.components.state.EmptyState
+import com.jwp.app.ui.components.state.ErrorState
+import com.jwp.app.ui.components.state.LoadingState
+import com.jwp.app.ui.components.text.JwpText
+import com.jwp.app.ui.theme.dimension.Dimens
 import com.jwp.app.ui.theme.JwpTheme
-import uniffi.jwp_core.Flow
 
 @Composable
 fun TodayScreen(
     viewModel: TodayViewModel,
     onSeeAll: () -> Unit,
-    onAddTransaction: (Flow) -> Unit,
+    onAddEntry: (EntryKind) -> Unit,
     onAddAccount: () -> Unit,
+    onOpenItem: (TimelineItem) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LazyColumn(
@@ -46,7 +48,7 @@ fun TodayScreen(
             is TodayUiState.Failure -> item(key = "error") {
                 ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
             }
-            is TodayUiState.Ready -> ready(current, onSeeAll, onAddTransaction, onAddAccount)
+            is TodayUiState.Ready -> ready(current, onSeeAll, onAddEntry, onAddAccount, onOpenItem)
         }
     }
 }
@@ -54,8 +56,9 @@ fun TodayScreen(
 private fun androidx.compose.foundation.lazy.LazyListScope.ready(
     state: TodayUiState.Ready,
     onSeeAll: () -> Unit,
-    onAddTransaction: (Flow) -> Unit,
+    onAddEntry: (EntryKind) -> Unit,
     onAddAccount: () -> Unit,
+    onOpenItem: (TimelineItem) -> Unit,
 ) {
     if (!state.hasAccounts) {
         item(key = "no-accounts") {
@@ -80,13 +83,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.Gap)) {
             JwpButton(
                 text = stringResourceCompat(R.string.today_add_expense),
-                onClick = { onAddTransaction(Flow.EXPENSE) },
+                onClick = { onAddEntry(EntryKind.EXPENSE) },
                 kind = ButtonKind.TONAL,
                 modifier = Modifier.weight(1f),
             )
             JwpButton(
                 text = stringResourceCompat(R.string.today_add_income),
-                onClick = { onAddTransaction(Flow.INCOME) },
+                onClick = { onAddEntry(EntryKind.INCOME) },
                 kind = ButtonKind.TONAL,
                 modifier = Modifier.weight(1f),
             )
@@ -110,7 +113,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
             )
         }
     } else {
-        timelineSection(groups = state.recent, lookups = state.lookups, onClick = {})
+        timelineSection(groups = state.recent, lookups = state.lookups, onClick = onOpenItem)
     }
 }
 

@@ -17,7 +17,8 @@ Mỗi phase có một thư mục `phase-N-tên/` gồm `README.md` ghi rõ:
 | 1 | [phase-1-core-data](phase-1-core-data/README.md) | xong |
 | 2 | [phase-2-wallets-transactions](phase-2-wallets-transactions/README.md) | xong |
 | 3 | [phase-3-transfers](phase-3-transfers/README.md) | xong |
-| 4 | [phase-4-native-android](phase-4-native-android/README.md) | xong (chưa kiểm trên máy thật) |
+| 4 | [phase-4-native-android](phase-4-native-android/README.md) | xong |
+| 5 | [phase-5-complete-crud](phase-5-complete-crud/README.md) | xong (build + test; chưa kiểm trên máy thật) |
 
 ## Quy ước khi thêm phase mới
 

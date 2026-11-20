@@ -1,9 +1,9 @@
 package com.jwp.app.core.time
 
+import java.time.ZonedDateTime
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.time.ZoneId
-import java.time.ZonedDateTime
 
 class TimeRangeTest {
     private val zone = ZoneId.of("Asia/Ho_Chi_Minh")

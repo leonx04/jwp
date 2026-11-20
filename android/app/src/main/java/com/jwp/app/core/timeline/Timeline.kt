@@ -1,9 +1,9 @@
 package com.jwp.app.core.timeline
 
-import uniffi.jwp_core.Transaction
-import uniffi.jwp_core.Transfer
 import java.time.Instant
 import java.time.ZoneId
+import uniffi.jwp_core.Transaction
+import uniffi.jwp_core.Transfer
 
 private val newestFirst = compareByDescending<TimelineItem> { it.at }.thenByDescending { it.key }
 

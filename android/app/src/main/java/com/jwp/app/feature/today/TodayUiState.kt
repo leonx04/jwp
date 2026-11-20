@@ -3,7 +3,7 @@ package com.jwp.app.feature.today
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.jwp.app.core.timeline.DayGroup
-import com.jwp.app.feature.lookup.Lookups
+import com.jwp.app.feature.lookup.data.Lookups
 
 /** Số dòng "Gần đây" trên màn Hôm nay. */
 const val RECENT_COUNT = 5

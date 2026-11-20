@@ -10,12 +10,13 @@ use crate::{
     core::{
         error::{AppError, AppResult},
         flow::Flow,
+        text::{normalize_for_search, search_key},
     },
     features::accounts::repo as accounts,
 };
 
 const SELECT: &str = "
-    SELECT id, account_id, category_id, kind, amount, note, occurred_at, is_adjustment
+    SELECT id, account_id, category_id, kind, amount, note, occurred_at, is_adjustment, title
     FROM transactions";
 
 fn map_row(row: &Row<'_>) -> rusqlite::Result<Transaction> {
@@ -28,6 +29,7 @@ fn map_row(row: &Row<'_>) -> rusqlite::Result<Transaction> {
         note: row.get(5)?,
         occurred_at: row.get(6)?,
         is_adjustment: row.get(7)?,
+        title: row.get(8)?,
     })
 }
 
@@ -81,8 +83,9 @@ pub fn insert(
     check_references(conn, input)?;
     conn.execute(
         "INSERT INTO transactions
-            (account_id, category_id, kind, amount, note, occurred_at, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)",
+            (account_id, category_id, kind, amount, note, occurred_at, title, title_key,
+             search_key, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10)",
         params![
             input.account_id,
             input.category_id,
@@ -90,10 +93,42 @@ pub fn insert(
             input.amount,
             clean.note,
             input.occurred_at,
+            clean.title,
+            clean.title_key,
+            clean.search_key,
             now_ms
         ],
     )?;
     get(conn, conn.last_insert_rowid())
+}
+
+/// Điền lại khoá tìm kiếm cho dòng chưa có (vd dòng tạo trước khi có cột `search_key`).
+/// Chạy mỗi lần mở DB; rẻ vì chỉ chạm các dòng còn thiếu.
+pub fn reindex_search_keys(conn: &Connection) -> AppResult<()> {
+    let pending: Vec<(i64, String, Option<String>)> = {
+        let mut stmt = conn.prepare(
+            "SELECT id, title, note FROM transactions
+             WHERE search_key = '' AND (title <> '' OR note IS NOT NULL)",
+        )?;
+        let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
+        rows.collect::<Result<_, _>>()?
+    };
+    if pending.is_empty() {
+        return Ok(());
+    }
+    let tx = conn.unchecked_transaction()?;
+    for (id, title, note) in pending {
+        tx.execute(
+            "UPDATE transactions SET title_key = ?2, search_key = ?3 WHERE id = ?1",
+            params![
+                id,
+                normalize_for_search(&title),
+                search_key(&title, note.as_deref())
+            ],
+        )?;
+    }
+    tx.commit()?;
+    Ok(())
 }
 
 /// Đưa số dư ví về đúng `target` bằng một giao dịch bù chênh lệch (không danh mục).
@@ -137,7 +172,8 @@ pub fn update(
     conn.execute(
         "UPDATE transactions
          SET account_id = ?2, category_id = ?3, kind = ?4, amount = ?5,
-             note = ?6, occurred_at = ?7, updated_at = ?8
+             note = ?6, occurred_at = ?7, title = ?8, title_key = ?9, search_key = ?10,
+             updated_at = ?11
          WHERE id = ?1",
         params![
             id,
@@ -147,6 +183,9 @@ pub fn update(
             input.amount,
             clean.note,
             input.occurred_at,
+            clean.title,
+            clean.title_key,
+            clean.search_key,
             now_ms
         ],
     )?;
@@ -190,7 +229,7 @@ pub fn list(conn: &Connection, filter: &TransactionFilter) -> AppResult<Vec<Tran
            AND (?3 IS NULL OR kind = ?3)
            AND (?4 IS NULL OR occurred_at >= ?4)
            AND (?5 IS NULL OR occurred_at < ?5)
-           AND (?6 IS NULL OR note LIKE ?6 ESCAPE '{LIKE_ESCAPE}')
+           AND (?6 IS NULL OR search_key LIKE ?6 ESCAPE '{LIKE_ESCAPE}')
          ORDER BY occurred_at DESC, id DESC
          LIMIT ?7 OFFSET ?8"
     );
@@ -237,8 +276,7 @@ mod tests {
     fn accounts_clean(name: &str) -> accounts::logic::CleanAccount {
         accounts::logic::CleanAccount {
             name: name.into(),
-            color: None,
-            initial_balance: 0,
+            ..Default::default()
         }
     }
 
@@ -257,6 +295,7 @@ mod tests {
             category_id: None,
             kind,
             amount,
+            title: String::new(),
             note: None,
             occurred_at: at,
         }
@@ -448,6 +487,76 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(list(&conn, &page).unwrap()[0].occurred_at, 2000);
+    }
+
+    #[test]
+    fn search_ignores_accents_in_title_and_note() {
+        let conn = open_in_memory().unwrap();
+        let a = make_account(&conn, "A");
+        let mut cafe = input(a, Flow::Expense, 35_000, 1000);
+        cafe.title = "Cà phê sáng".into();
+        add(&conn, &cafe);
+        let mut other = input(a, Flow::Expense, 10, 2000);
+        other.title = "Xăng".into();
+        other.note = Some("Đổ đầy bình".into());
+        add(&conn, &other);
+
+        let by = |s: &str| {
+            let f = TransactionFilter {
+                search: Some(s.into()),
+                ..Default::default()
+            };
+            list(&conn, &f).unwrap().len()
+        };
+        assert_eq!(by("ca phe"), 1);
+        assert_eq!(by("CÀ PHÊ"), 1);
+        assert_eq!(by("do day"), 1); // tìm trong ghi chú, không dấu
+        assert_eq!(by("xang"), 1);
+        assert_eq!(by("khong co"), 0);
+    }
+
+    #[test]
+    fn reindex_fills_keys_for_rows_created_without_them() {
+        let conn = open_in_memory().unwrap();
+        let a = make_account(&conn, "A");
+        // Giả lập dòng cũ: có tiêu đề/ghi chú nhưng khoá tìm kiếm rỗng
+        conn.execute(
+            "INSERT INTO transactions (account_id, kind, amount, note, occurred_at, title, created_at, updated_at)
+             VALUES (?1, 'expense', 5, 'Quán Bà Tư', 1000, 'Phở', 1, 1)",
+            params![a],
+        )
+        .unwrap();
+        let f = TransactionFilter {
+            search: Some("pho".into()),
+            ..Default::default()
+        };
+        assert_eq!(
+            list(&conn, &f).unwrap().len(),
+            0,
+            "trước khi điền lại thì chưa tìm được"
+        );
+        reindex_search_keys(&conn).unwrap();
+        assert_eq!(list(&conn, &f).unwrap().len(), 1);
+        let f2 = TransactionFilter {
+            search: Some("ba tu".into()),
+            ..Default::default()
+        };
+        assert_eq!(list(&conn, &f2).unwrap().len(), 1);
+        // chạy lại không đổi gì
+        reindex_search_keys(&conn).unwrap();
+    }
+
+    #[test]
+    fn title_roundtrips_through_insert_and_update() {
+        let conn = open_in_memory().unwrap();
+        let a = make_account(&conn, "A");
+        let mut data = input(a, Flow::Expense, 10, 1000);
+        data.title = "Phở".into();
+        let tx = add(&conn, &data);
+        assert_eq!(tx.title, "Phở");
+        data.title = "Bún".into();
+        let clean = logic::clean(&data).unwrap();
+        assert_eq!(update(&conn, tx.id, &data, &clean, 2).unwrap().title, "Bún");
     }
 
     #[test]

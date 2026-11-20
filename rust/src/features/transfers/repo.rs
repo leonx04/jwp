@@ -9,7 +9,7 @@ use super::{
 use crate::core::error::{AppError, AppResult};
 
 const SELECT: &str = "
-    SELECT id, from_account_id, to_account_id, amount, fee, note, occurred_at
+    SELECT id, from_account_id, to_account_id, amount, fee, note, occurred_at, title
     FROM transfers";
 
 fn map_row(row: &Row<'_>) -> rusqlite::Result<Transfer> {
@@ -21,6 +21,7 @@ fn map_row(row: &Row<'_>) -> rusqlite::Result<Transfer> {
         fee: row.get(4)?,
         note: row.get(5)?,
         occurred_at: row.get(6)?,
+        title: row.get(7)?,
     })
 }
 
@@ -59,8 +60,9 @@ pub fn insert(
     check_accounts(conn, input)?;
     conn.execute(
         "INSERT INTO transfers
-            (from_account_id, to_account_id, amount, fee, note, occurred_at, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)",
+            (from_account_id, to_account_id, amount, fee, note, occurred_at, title,
+             created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8)",
         params![
             input.from_account_id,
             input.to_account_id,
@@ -68,6 +70,7 @@ pub fn insert(
             input.fee,
             clean.note,
             input.occurred_at,
+            clean.title,
             now_ms
         ],
     )?;
@@ -86,7 +89,7 @@ pub fn update(
     conn.execute(
         "UPDATE transfers
          SET from_account_id = ?2, to_account_id = ?3, amount = ?4, fee = ?5,
-             note = ?6, occurred_at = ?7, updated_at = ?8
+             note = ?6, occurred_at = ?7, title = ?8, updated_at = ?9
          WHERE id = ?1",
         params![
             id,
@@ -96,6 +99,7 @@ pub fn update(
             input.fee,
             clean.note,
             input.occurred_at,
+            clean.title,
             now_ms
         ],
     )?;
@@ -172,8 +176,8 @@ mod tests {
     fn account(conn: &Connection, name: &str, balance: i64) -> i64 {
         let data = CleanAccount {
             name: name.into(),
-            color: None,
             initial_balance: balance,
+            ..Default::default()
         };
         insert_account(conn, AccountKind::Bank, &data, true, 1)
             .unwrap()
@@ -186,6 +190,7 @@ mod tests {
             to_account_id: to,
             amount,
             fee,
+            title: String::new(),
             note: None,
             occurred_at: at,
         }

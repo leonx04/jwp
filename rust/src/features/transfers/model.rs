@@ -10,6 +10,8 @@ pub struct Transfer {
     pub note: Option<String>,
     /// UTC mili-giây.
     pub occurred_at: i64,
+    /// Tiêu đề ngắn; rỗng nếu không nhập.
+    pub title: String,
 }
 
 /// Dữ liệu tạo hoặc sửa lần chuyển tiền.
@@ -20,6 +22,8 @@ pub struct TransferInput {
     pub amount: i64,
     #[uniffi(default = 0)]
     pub fee: i64,
+    #[uniffi(default = "")]
+    pub title: String,
     #[uniffi(default = None)]
     pub note: Option<String>,
     pub occurred_at: i64,

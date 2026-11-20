@@ -8,11 +8,13 @@ use crate::core::{
 };
 
 pub const MAX_NOTE_LEN: usize = 500;
+pub const MAX_TITLE_LEN: usize = 120;
 pub const DEFAULT_LIMIT: u32 = 100;
 pub const MAX_LIMIT: u32 = 500;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct CleanTransfer {
+    pub title: String,
     pub note: Option<String>,
 }
 
@@ -30,6 +32,7 @@ pub fn clean(input: &TransferInput) -> AppResult<CleanTransfer> {
         return Err(AppError::InvalidInput("occurred_at".into()));
     }
     Ok(CleanTransfer {
+        title: clean_optional_text(Some(&input.title), MAX_TITLE_LEN)?.unwrap_or_default(),
         note: clean_optional_text(input.note.as_deref(), MAX_NOTE_LEN)?,
     })
 }
@@ -45,9 +48,19 @@ mod tests {
             to_account_id: to,
             amount,
             fee,
+            title: String::new(),
             note: None,
             occurred_at: 1_700_000_000_000,
         }
+    }
+
+    #[test]
+    fn title_is_trimmed_and_bounded() {
+        let mut data = input(1, 2, 100, 0);
+        data.title = "  Gửi mẹ ".into();
+        assert_eq!(clean(&data).unwrap().title, "Gửi mẹ");
+        data.title = "a".repeat(MAX_TITLE_LEN + 1);
+        assert!(clean(&data).is_err());
     }
 
     #[test]

@@ -5,7 +5,10 @@ use std::collections::HashMap;
 use rusqlite::{Connection, params};
 
 use super::{logic::ImportPlan, model::ImportReport};
-use crate::core::error::{AppError, AppResult};
+use crate::core::{
+    error::{AppError, AppResult},
+    text::{normalize_for_search, search_key},
+};
 
 /// Bảng tra mã gốc (của app cũ) → id mới.
 type IdMap = HashMap<String, i64>;
@@ -96,8 +99,8 @@ pub fn apply(conn: &Connection, plan: &ImportPlan, now_ms: i64) -> AppResult<Imp
         let mut insert = tx.prepare_cached(
             "INSERT INTO transactions
                 (account_id, category_id, kind, amount, note, occurred_at, is_adjustment,
-                 created_at, updated_at, legacy_id)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?9)",
+                 title, title_key, search_key, created_at, updated_at, legacy_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11, ?12)",
         )?;
         for t in &plan.transactions {
             if existing.contains_key(&t.legacy_id) {
@@ -119,6 +122,9 @@ pub fn apply(conn: &Connection, plan: &ImportPlan, now_ms: i64) -> AppResult<Imp
                 t.note,
                 t.occurred_at,
                 t.is_adjustment,
+                t.title,
+                normalize_for_search(&t.title),
+                search_key(&t.title, t.note.as_deref()),
                 now_ms,
                 t.legacy_id
             ])?;
@@ -134,9 +140,9 @@ pub fn apply(conn: &Connection, plan: &ImportPlan, now_ms: i64) -> AppResult<Imp
     {
         let mut insert = tx.prepare_cached(
             "INSERT INTO transfers
-                (from_account_id, to_account_id, amount, fee, note, occurred_at,
+                (from_account_id, to_account_id, amount, fee, note, occurred_at, title,
                  created_at, updated_at, legacy_id)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7, ?8)",
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?9)",
         )?;
         for t in &plan.transfers {
             if existing.contains_key(&t.legacy_id) {
@@ -156,6 +162,7 @@ pub fn apply(conn: &Connection, plan: &ImportPlan, now_ms: i64) -> AppResult<Imp
                 t.fee,
                 t.note,
                 t.occurred_at,
+                t.title,
                 now_ms,
                 t.legacy_id
             ])?;
@@ -255,11 +262,8 @@ mod tests {
         let conn = open_in_memory().unwrap();
         run(&conn, &sample());
         let all = transactions_repo::list(&conn, &TransactionFilter::default()).unwrap();
-        assert!(all.iter().any(|t| t.note.as_deref() == Some("Phở")));
-        let pho = all
-            .iter()
-            .find(|t| t.note.as_deref() == Some("Phở"))
-            .unwrap();
+        assert!(all.iter().any(|t| t.title == "Phở"));
+        let pho = all.iter().find(|t| t.title == "Phở").unwrap();
         let category = categories_repo::get(&conn, pho.category_id.unwrap()).unwrap();
         assert_eq!(category.name.as_deref(), Some("Ăn uống"));
         let transfers = transfers_repo::list(&conn, &TransferFilter::default()).unwrap();
@@ -330,8 +334,8 @@ mod tests {
             crate::features::accounts::model::AccountKind::Cash,
             &crate::features::accounts::logic::CleanAccount {
                 name: "Của tôi".into(),
-                color: None,
                 initial_balance: 500,
+                ..Default::default()
             },
             true,
             1,

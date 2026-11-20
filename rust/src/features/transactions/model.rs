@@ -13,6 +13,8 @@ pub struct Transaction {
     pub occurred_at: i64,
     /// Giao dịch sinh ra khi điều chỉnh số dư; thống kê nên bỏ qua loại này.
     pub is_adjustment: bool,
+    /// Tiêu đề ngắn (vd "Phở bò"); rỗng nếu người dùng không nhập.
+    pub title: String,
 }
 
 /// Dữ liệu tạo hoặc sửa giao dịch.
@@ -23,6 +25,8 @@ pub struct TransactionInput {
     pub category_id: Option<i64>,
     pub kind: Flow,
     pub amount: i64,
+    #[uniffi(default = "")]
+    pub title: String,
     #[uniffi(default = None)]
     pub note: Option<String>,
     pub occurred_at: i64,

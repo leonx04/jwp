@@ -8,12 +8,12 @@ import com.jwp.app.core.error.errorMessageRes
 import com.jwp.app.core.time.monthRange
 import com.jwp.app.core.timeline.groupByDay
 import com.jwp.app.core.timeline.mergeTimeline
-import com.jwp.app.feature.lookup.loadLookups
+import com.jwp.app.feature.lookup.data.loadLookups
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import uniffi.jwp_core.TransactionFilter
 import uniffi.jwp_core.TransferFilter

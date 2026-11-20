@@ -1,0 +1,71 @@
+package com.jwp.app.feature.entry.form
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
+import com.jwp.app.feature.entry.model.EntryKind
+import uniffi.jwp_core.Account
+import uniffi.jwp_core.Category
+import uniffi.jwp_core.Flow
+import uniffi.jwp_core.TransferPair
+
+/** Trạng thái form nhập chi / thu / chuyển tiền (cả tạo mới lẫn sửa). */
+@Immutable
+data class EntryFormState(
+    val kind: EntryKind,
+    /** Đang sửa một bản ghi có sẵn (chưa có thì là tạo mới). */
+    val editing: Boolean = false,
+    /** Số tiền người dùng gõ (`50k`, `1,5tr`...); Rust đọc ra số đồng khi lưu. */
+    val amountText: String = "",
+    val title: String = "",
+    val note: String = "",
+    /** Thời điểm xảy ra, mili-giây UTC. */
+    val whenMs: Long = System.currentTimeMillis(),
+    /** Ví của giao dịch; với chuyển tiền là ví nguồn. */
+    val accountId: Long? = null,
+    val categoryId: Long? = null,
+    /** Chỉ dùng khi chuyển tiền: ví nhận. */
+    val toAccountId: Long? = null,
+    val feeText: String = "",
+    val accounts: List<Account> = emptyList(),
+    val categories: List<Category> = emptyList(),
+    val frequentPairs: List<TransferPair> = emptyList(),
+    val loading: Boolean = true,
+    val saving: Boolean = false,
+    /** Đã bấm xoá một lần; lần bấm thứ hai mới xoá thật. */
+    val confirmingDelete: Boolean = false,
+    @StringRes val errorRes: Int? = null,
+    val done: Boolean = false,
+) {
+    val isTransfer: Boolean get() = kind == EntryKind.TRANSFER
+
+    /** Chiều thu/chi của giao dịch; `null` nếu là chuyển tiền. */
+    val flow: Flow?
+        get() = when (kind) {
+            EntryKind.EXPENSE -> Flow.EXPENSE
+            EntryKind.INCOME -> Flow.INCOME
+            EntryKind.TRANSFER -> null
+        }
+
+    /** Ví nguồn đang chọn; mặc định là ví đầu tiên. */
+    val effectiveAccountId: Long? get() = accountId ?: accounts.firstOrNull()?.id
+
+    /** Ví nhận đang chọn; mặc định là ví đầu tiên khác ví nguồn. */
+    val effectiveToAccountId: Long?
+        get() = toAccountId?.takeIf { it != effectiveAccountId }
+            ?: accounts.firstOrNull { it.id != effectiveAccountId }?.id
+
+    /** Danh mục cùng chiều thu/chi với giao dịch. */
+    val categoriesForKind: List<Category>
+        get() = flow?.let { f -> categories.filter { it.kind == f } }.orEmpty()
+
+    /** Danh mục đang chọn, chỉ hợp lệ nếu cùng chiều. */
+    val effectiveCategoryId: Long?
+        get() = categoryId?.takeIf { id -> categoriesForKind.any { it.id == id } }
+
+    /** Cặp ví hay chuyển, bỏ cặp tham chiếu ví đã lưu trữ hoặc không còn. */
+    val usablePairs: List<TransferPair>
+        get() {
+            val ids = accounts.map { it.id }.toSet()
+            return frequentPairs.filter { it.fromAccountId in ids && it.toAccountId in ids }
+        }
+}

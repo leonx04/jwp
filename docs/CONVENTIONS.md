@@ -17,7 +17,7 @@ JWP-Rust/
 │   └── src/
 │       ├── lib.rs                     # Khai báo module + uniffi::setup_scaffolding!()
 │       ├── api.rs                     # Đối tượng JwpCore: lớp mỏng Kotlin gọi
-│       ├── core/                      # Dùng chung: error, money, db, clock, state, validate, flow, sql_enum
+│       ├── core/<mối quan tâm>/mod.rs # Dùng chung, mỗi thứ một thư mục: error, money, db, clock, state, validate, flow, text, sql_enum
 │       └── features/<tên>/            # accounts, categories, transactions, transfers, settings...
 │           ├── mod.rs
 │           ├── model.rs               # Kiểu dữ liệu (uniffi::Record / Enum)
@@ -27,16 +27,21 @@ JWP-Rust/
     └── app/src/main/
         ├── java/com/jwp/app/
         │   ├── MainActivity.kt, JwpApplication.kt
-        │   ├── core/                  # AppContainer, data/CoreGateway, format/, time/, timeline/, error/
+        │   ├── core/<mối quan tâm>/   # di (AppContainer), data (CoreGateway), format, time, timeline, error
         │   ├── ui/
-        │   │   ├── theme/             # JwpColors, JwpTypography, Dimens, ThemeMode
-        │   │   ├── glass/             # Kính: GlassModifier, GlassTabBar, GlassTopBar, Aurora
-        │   │   └── components/        # Thành phần dùng chung (nút, ô nhập, thẻ, bảng trượt...)
-        │   ├── feature/<tên>/         # today, transactions, accounts, settings, shell, lookup...
+        │   │   ├── theme/<mục>/       # color, typography, dimension, mode, palette (mỗi mục một thư mục)
+        │   │   ├── glass/<mục>/       # surface, aurora, topbar, tabbar, button, gesture
+        │   │   └── components/<tên>/  # mỗi thành phần một thư mục: button, textfield, sheet, card, icon...
+        │   ├── feature/<tính năng>/<chức năng>/   # xem quy tắc thư mục bên dưới
         │   └── uniffi/                # TỰ SINH, không sửa tay, không commit
         ├── jniLibs/                   # TỰ SINH (.so), không commit
         └── res/                       # values (vi, mặc định), values-en, font, drawable...
 ```
+
+**Mỗi chức năng một thư mục riêng.** Không gom nhiều chức năng vào cùng một thư mục. Ví dụ tính năng `accounts` gồm các chức năng: `list` (danh sách ví), `form` (tạo/sửa ví), `adjust` (điều chỉnh số dư), `detail` (chi tiết ví), `common` (thứ dùng chung của tính năng, như nhãn loại ví). Trong thư mục một chức năng chỉ có file của chức năng đó (`XxxScreen` / `XxxSheet`, `XxxViewModel`, `XxxState` hoặc `XxxUiState`). Quy tắc áp dụng cho cả `ui/components` (mỗi thành phần một thư mục), `ui/theme`, `ui/glass`, `core`.
+- Package khớp đúng đường dẫn thư mục (`com.jwp.app.feature.accounts.form` ↔ `feature/accounts/form/`).
+- Thêm chức năng mới = tạo thư mục mới, không nhét thêm file vào thư mục chức năng khác.
+- Chức năng lớn dần thì tách tiếp thư mục con theo cùng nguyên tắc.
 
 **Hướng phụ thuộc (một chiều):**
 - Rust: `api → repo → core`, `api → logic → core`. `logic` không gọi `repo`. Tính năng này không dùng nội bộ của tính năng khác.

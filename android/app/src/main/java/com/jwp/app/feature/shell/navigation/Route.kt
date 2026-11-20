@@ -1,0 +1,8 @@
+package com.jwp.app.feature.shell.navigation
+
+/** Màn hình phủ toàn màn (có nút Back) đẩy lên trên các tab. Tab dưới giữ nguyên trạng thái. */
+sealed interface Route {
+    data class AccountDetail(val accountId: Long) : Route
+
+    data object Categories : Route
+}

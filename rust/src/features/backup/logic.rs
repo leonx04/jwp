@@ -19,6 +19,7 @@ use crate::{
 const MAX_ACCOUNT_NAME: usize = 60;
 const MAX_CATEGORY_NAME: usize = 40;
 const MAX_NOTE: usize = 500;
+const MAX_TITLE: usize = 120;
 /// Tên thay thế khi dữ liệu cũ có tên rỗng.
 const FALLBACK_NAME: &str = "?";
 
@@ -60,6 +61,7 @@ pub struct PlannedTransaction {
     pub category_legacy_id: Option<String>,
     pub kind: Flow,
     pub amount: i64,
+    pub title: String,
     pub note: Option<String>,
     pub occurred_at: i64,
     pub is_adjustment: bool,
@@ -72,6 +74,7 @@ pub struct PlannedTransfer {
     pub to_legacy_id: String,
     pub amount: i64,
     pub fee: i64,
+    pub title: String,
     pub note: Option<String>,
     pub occurred_at: i64,
 }
@@ -132,18 +135,13 @@ fn infer_kind(old: &OldAccount) -> AccountKind {
     }
 }
 
-/// Ghi chú mới = tiêu đề + ghi chú cũ (nếu có cả hai thì nối bằng " · ").
-fn combine_note(title: Option<&str>, note: Option<&str>) -> Option<String> {
-    let parts: Vec<&str> = [title, note]
-        .into_iter()
-        .flatten()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .collect();
-    if parts.is_empty() {
+/// Chữ đã cắt khoảng trắng và giới hạn độ dài; rỗng thì `None`.
+fn trimmed_limited(raw: Option<&str>, max: usize) -> Option<String> {
+    let text = truncate_chars(raw?.trim(), max);
+    if text.trim().is_empty() {
         None
     } else {
-        Some(truncate_chars(&parts.join(" · "), MAX_NOTE))
+        Some(text)
     }
 }
 
@@ -295,7 +293,8 @@ pub fn plan(backup: JwpBackup) -> ImportPlan {
         if fee_children.contains(tx.id.as_str()) || !seen.insert(tx.id.as_str()) {
             continue;
         }
-        let note = combine_note(tx.title.as_deref(), tx.note.as_deref());
+        let title = trimmed_limited(tx.title.as_deref(), MAX_TITLE).unwrap_or_default();
+        let note = trimmed_limited(tx.note.as_deref(), MAX_NOTE);
         let valid_account = account_ids.contains(tx.account_id.as_str());
 
         if tx.kind == "transfer" {
@@ -311,6 +310,7 @@ pub fn plan(backup: JwpBackup) -> ImportPlan {
                         to_legacy_id: to.to_owned(),
                         amount: tx.amount,
                         fee: fees.get(tx.id.as_str()).copied().unwrap_or(0),
+                        title,
                         note,
                         occurred_at: tx.date,
                     });
@@ -338,6 +338,7 @@ pub fn plan(backup: JwpBackup) -> ImportPlan {
             category_legacy_id,
             kind: flow,
             amount: tx.amount,
+            title,
             note,
             occurred_at: tx.date,
             is_adjustment: tx.is_adjustment.unwrap_or(false),
@@ -487,7 +488,7 @@ mod tests {
     }
 
     #[test]
-    fn transaction_note_combines_title_and_note() {
+    fn title_and_note_stay_separate() {
         let plan = plan(backup(json!({
             "accounts": [account("a", "Ví")],
             "transactions": [
@@ -495,7 +496,9 @@ mod tests {
                 { "id": "t2", "type": "expense", "amount": 5, "accountId": "a", "title": " ", "date": 2 },
             ]
         })));
-        assert_eq!(plan.transactions[0].note.as_deref(), Some("Phở · quán A"));
+        assert_eq!(plan.transactions[0].title, "Phở");
+        assert_eq!(plan.transactions[0].note.as_deref(), Some("quán A"));
+        assert_eq!(plan.transactions[1].title, "");
         assert_eq!(plan.transactions[1].note, None);
     }
 

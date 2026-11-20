@@ -1,7 +1,7 @@
 package com.jwp.app
 
 import android.app.Application
-import com.jwp.app.core.AppContainer
+import com.jwp.app.core.di.AppContainer
 
 class JwpApplication : Application() {
     lateinit var container: AppContainer

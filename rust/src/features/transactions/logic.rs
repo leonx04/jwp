@@ -5,17 +5,24 @@ use crate::core::{
     error::{AppError, AppResult},
     flow::Flow,
     money::MAX_AMOUNT,
+    text::{normalize_for_search, search_key},
     validate::clean_optional_text,
 };
 
 pub const MAX_NOTE_LEN: usize = 500;
+pub const MAX_TITLE_LEN: usize = 120;
 pub const DEFAULT_LIMIT: u32 = 100;
 pub const MAX_LIMIT: u32 = 500;
 
-/// Dữ liệu giao dịch đã làm sạch.
+/// Dữ liệu giao dịch đã làm sạch, kèm các khoá chuẩn hoá để tìm kiếm và gợi ý.
 #[derive(Debug, PartialEq, Eq)]
 pub struct CleanTransaction {
+    pub title: String,
     pub note: Option<String>,
+    /// Tiêu đề đã bỏ dấu, viết thường (gom nhóm, gợi ý).
+    pub title_key: String,
+    /// Tiêu đề + ghi chú đã bỏ dấu, viết thường (tìm kiếm).
+    pub search_key: String,
 }
 
 pub fn clean(input: &TransactionInput) -> AppResult<CleanTransaction> {
@@ -25,8 +32,13 @@ pub fn clean(input: &TransactionInput) -> AppResult<CleanTransaction> {
     if input.occurred_at <= 0 {
         return Err(AppError::InvalidInput("occurred_at".into()));
     }
+    let title = clean_optional_text(Some(&input.title), MAX_TITLE_LEN)?.unwrap_or_default();
+    let note = clean_optional_text(input.note.as_deref(), MAX_NOTE_LEN)?;
     Ok(CleanTransaction {
-        note: clean_optional_text(input.note.as_deref(), MAX_NOTE_LEN)?,
+        title_key: normalize_for_search(&title),
+        search_key: search_key(&title, note.as_deref()),
+        title,
+        note,
     })
 }
 
@@ -63,10 +75,11 @@ pub struct CleanFilter {
 pub const LIKE_ESCAPE: char = '\\';
 
 pub fn clean_filter(filter: &TransactionFilter) -> CleanFilter {
+    // Tìm không dấu: chuẩn hoá từ khoá giống cách chuẩn hoá `search_key` khi lưu.
     let search_pattern = filter
         .search
         .as_deref()
-        .map(str::trim)
+        .map(normalize_for_search)
         .filter(|s| !s.is_empty())
         .map(|s| {
             let mut escaped = String::with_capacity(s.len() + 2);
@@ -99,9 +112,31 @@ mod tests {
             category_id: None,
             kind: Flow::Expense,
             amount,
+            title: String::new(),
             note: note.map(str::to_owned),
             occurred_at: 1_700_000_000_000,
         }
+    }
+
+    #[test]
+    fn title_and_keys_are_cleaned() {
+        let mut data = input(1, Some("Quán Bà Tư"));
+        data.title = "  Phở  Bò ".into();
+        let clean = clean(&data).unwrap();
+        assert_eq!(clean.title, "Phở  Bò");
+        assert_eq!(clean.title_key, "pho bo");
+        assert_eq!(clean.search_key, "pho bo quan ba tu");
+        data.title = "a".repeat(MAX_TITLE_LEN + 1);
+        assert!(super::clean(&data).is_err());
+    }
+
+    #[test]
+    fn search_pattern_ignores_accents_and_case() {
+        let f = TransactionFilter {
+            search: Some("  CÀ Phê ".into()),
+            ..Default::default()
+        };
+        assert_eq!(clean_filter(&f).search_pattern.as_deref(), Some("%ca phe%"));
     }
 
     #[test]

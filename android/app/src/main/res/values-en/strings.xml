@@ -59,6 +59,61 @@
     <string name="tx_fee_note">fee %1$s</string>
     <string name="tx_need_account">Create an account before adding transactions.</string>
     <string name="transfer_route">%1$s → %2$s</string>
+    <string name="field_title">Title</string>
+
+    <!-- Extra actions -->
+    <string name="action_back">Back</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_done">Done</string>
+    <string name="action_confirm_delete">Tap again to delete</string>
+
+    <!-- Transfers -->
+    <string name="transfer_title">Transfer money</string>
+    <string name="transfer_from">From</string>
+    <string name="transfer_to">To</string>
+    <string name="transfer_swap">Swap</string>
+    <string name="transfer_fee">Transfer fee</string>
+    <string name="transfer_fee_hint">Leave empty if there is no fee</string>
+    <string name="transfer_frequent">Frequent</string>
+    <string name="transfer_need_two">You need at least two accounts to transfer money.</string>
+
+    <!-- Accounts: edit, credit cards, balance adjustment -->
+    <string name="accounts_edit">Edit account</string>
+    <string name="accounts_color">Color</string>
+    <string name="accounts_archive">Archive account</string>
+    <string name="accounts_unarchive">Unarchive</string>
+    <string name="accounts_archived_badge">Archived</string>
+    <string name="accounts_not_in_total">Not included in total balance</string>
+    <string name="accounts_invalid_input">The account data is not valid. Check the amounts and the days (1 to 31).</string>
+    <string name="accounts_credit_limit">Credit limit</string>
+    <string name="accounts_statement_day">Statement day</string>
+    <string name="accounts_due_day">Payment due day</string>
+    <string name="accounts_day_hint">1 to 31</string>
+    <string name="accounts_payment_account">Account used to pay the bill</string>
+    <string name="accounts_payment_none">Not set</string>
+    <string name="accounts_available_credit">Available credit:</string>
+    <string name="accounts_statement_on">Statement closes on day %1$d of each month</string>
+    <string name="accounts_due_on">Payment due on day %1$d of each month</string>
+    <string name="accounts_reorder">Reorder</string>
+    <string name="accounts_show_archived">Show archived accounts (%1$d)</string>
+    <string name="accounts_hide_archived">Hide archived accounts (%1$d)</string>
+    <string name="accounts_adjust_title">Adjust balance</string>
+    <string name="accounts_adjust_short">Adjust</string>
+    <string name="accounts_current_balance">Current balance</string>
+    <string name="accounts_target_balance">Actual balance</string>
+    <string name="accounts_adjust_hint">The app records an income or expense to cover the difference. It is not counted in statistics.</string>
+    <string name="accounts_adjust_same">The balance already matches.</string>
+
+    <!-- Category management -->
+    <string name="categories_title">Categories</string>
+    <string name="categories_hint">Add, rename, recolor, hide or show categories</string>
+    <string name="categories_add">Add category</string>
+    <string name="categories_new">Add category</string>
+    <string name="categories_edit">Edit category</string>
+    <string name="categories_archive">Hide category</string>
+    <string name="categories_unarchive">Show category again</string>
+    <string name="categories_builtin_hint">Default categories cannot be renamed, only hidden or shown. Past transactions are kept.</string>
+    <string name="settings_data">Data</string>
 
     <!-- Accounts -->
     <string name="accounts_title">Accounts</string>

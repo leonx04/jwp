@@ -24,6 +24,14 @@ pub struct Account {
     pub color: Option<String>,
     pub include_in_total: bool,
     pub archived: bool,
+    /// Hạn mức (đồng) của ví trả sau / thẻ tín dụng.
+    pub credit_limit: Option<i64>,
+    /// Ngày chốt sao kê trong tháng (1–31).
+    pub statement_day: Option<i64>,
+    /// Ngày đến hạn thanh toán trong tháng (1–31).
+    pub due_day: Option<i64>,
+    /// Ví thường dùng để trả bill của ví này.
+    pub payment_account_id: Option<i64>,
 }
 
 /// Dữ liệu tạo hoặc sửa ví.
@@ -37,6 +45,14 @@ pub struct AccountInput {
     pub color: Option<String>,
     #[uniffi(default = true)]
     pub include_in_total: bool,
+    #[uniffi(default = None)]
+    pub credit_limit: Option<i64>,
+    #[uniffi(default = None)]
+    pub statement_day: Option<i64>,
+    #[uniffi(default = None)]
+    pub due_day: Option<i64>,
+    #[uniffi(default = None)]
+    pub payment_account_id: Option<i64>,
 }
 
 #[cfg(test)]

@@ -1,14 +1,14 @@
 package com.jwp.app.core.timeline
 
+import java.time.LocalDate
+import java.time.ZonedDateTime
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import uniffi.jwp_core.Flow
 import uniffi.jwp_core.Transaction
 import uniffi.jwp_core.Transfer
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZonedDateTime
 
 class TimelineTest {
     private val zone = ZoneId.of("Asia/Ho_Chi_Minh")
@@ -25,6 +25,7 @@ class TimelineTest {
         note = null,
         occurredAt = occurredAt,
         isAdjustment = false,
+        title = "",
     )
 
     private fun transfer(id: Long, occurredAt: Long) = Transfer(
@@ -35,6 +36,7 @@ class TimelineTest {
         fee = 0,
         note = null,
         occurredAt = occurredAt,
+        title = "",
     )
 
     @Test

@@ -1,9 +1,9 @@
 package com.jwp.app
 
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /**
  * Đảm bảo mọi chuỗi giao diện có đủ ở cả tiếng Việt (gốc) và tiếng Anh,

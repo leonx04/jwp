@@ -7,4 +7,5 @@ pub mod flow;
 pub mod money;
 pub mod sql_enum;
 pub mod state;
+pub mod text;
 pub mod validate;

@@ -23,7 +23,7 @@ Ban đầu làm bằng Tauri (giao diện web trong WebView). Phase 0–3 (lõi 
 | 2 ✅ | Ví, danh mục, giao dịch thu/chi + số dư | test số dư, lọc, tìm kiếm |
 | 3 ✅ | Chuyển tiền giữa ví, phí, điều chỉnh số dư, tóm tắt thu/chi | test chuyển ví |
 | 4 ✅ | **Native Android**: UniFFI, khung Compose, chủ đề sáng/tối/AMOLED, kính, màn Hôm nay + Giao dịch + Ví + Cài đặt, thêm ví/giao dịch, vi/en | build APK, test JVM (đã xong); chạy trên máy thật (chưa) |
-| 5 | Sửa/xoá giao dịch, chuyển tiền và điều chỉnh số dư trên UI; chọn ngày giờ; ví chi tiết | kịch bản UI |
+| 5 ✅ | Sửa/xoá giao dịch, chuyển tiền và điều chỉnh số dư trên UI; chọn ngày giờ; ví chi tiết | kịch bản UI |
 | 6 | Tag, tìm kiếm nâng cao, gợi ý theo lịch sử | test gợi ý |
 | 7 | Ngân sách, thống kê, biểu đồ | test tổng hợp theo kỳ |
 | 8 | Lịch thu/chi định kỳ + dự báo dòng tiền | test lặp lịch |

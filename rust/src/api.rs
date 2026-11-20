@@ -52,6 +52,8 @@ impl JwpCore {
     #[uniffi::constructor]
     pub fn open(db_path: String) -> AppResult<Arc<Self>> {
         let conn = db::open(Path::new(&db_path))?;
+        // Điền lại khoá tìm kiếm cho dòng cũ (nếu có) để tìm không dấu luôn đúng
+        transactions::reindex_search_keys(&conn)?;
         Ok(Arc::new(Self {
             state: AppState::new(conn),
         }))
@@ -104,6 +106,15 @@ impl JwpCore {
             input.include_in_total,
             self.state.now_ms(),
         )
+    }
+
+    pub fn get_account(&self, id: i64) -> AppResult<Account> {
+        accounts::get(&*self.state.db()?, id)
+    }
+
+    /// Đặt thứ tự hiển thị của ví theo danh sách `ids`; ví không nêu xếp sau.
+    pub fn reorder_accounts(&self, ids: Vec<i64>) -> AppResult<()> {
+        accounts::reorder(&*self.state.db()?, &ids, self.state.now_ms())
     }
 
     /// Lưu trữ hoặc bỏ lưu trữ ví (không xoá để giữ lịch sử).
@@ -162,6 +173,10 @@ impl JwpCore {
         transactions::update(&*self.state.db()?, id, &input, &clean, self.state.now_ms())
     }
 
+    pub fn get_transaction(&self, id: i64) -> AppResult<Transaction> {
+        transactions::get(&*self.state.db()?, id)
+    }
+
     pub fn delete_transaction(&self, id: i64) -> AppResult<()> {
         transactions::delete(&*self.state.db()?, id)
     }
@@ -202,6 +217,10 @@ impl JwpCore {
     pub fn update_transfer(&self, id: i64, input: TransferInput) -> AppResult<Transfer> {
         let clean = transfer_logic::clean(&input)?;
         transfers::update(&*self.state.db()?, id, &input, &clean, self.state.now_ms())
+    }
+
+    pub fn get_transfer(&self, id: i64) -> AppResult<Transfer> {
+        transfers::get(&*self.state.db()?, id)
     }
 
     pub fn delete_transfer(&self, id: i64) -> AppResult<()> {

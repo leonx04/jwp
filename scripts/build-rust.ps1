@@ -62,7 +62,13 @@ if (-not (Test-Path $library)) { throw "Library not found: $library" }
 
 Write-Host '== Generating Kotlin bindings'
 # Debug build of the generator on purpose: it is a one-shot tool and the release profile (LTO) compiles very slowly.
-cargo run --manifest-path $manifest --features cli --bin uniffi-bindgen -- generate --library $library --language kotlin --out-dir $kotlinOut --no-format
-if ($LASTEXITCODE -ne 0) { throw 'uniffi-bindgen failed.' }
+Push-Location $rustDir   # uniffi-bindgen runs `cargo metadata`, which needs the crate directory
+try {
+    cargo run --features cli --bin uniffi-bindgen -- generate --library $library --language kotlin --out-dir $kotlinOut --no-format
+    if ($LASTEXITCODE -ne 0) { throw 'uniffi-bindgen failed.' }
+}
+finally {
+    Pop-Location
+}
 
 Write-Host '== Done'

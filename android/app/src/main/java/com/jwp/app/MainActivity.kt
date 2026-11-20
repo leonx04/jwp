@@ -11,12 +11,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jwp.app.core.LocalAppContainer
-import com.jwp.app.core.appViewModel
-import com.jwp.app.feature.settings.PreferencesRepository
-import com.jwp.app.feature.settings.PreferencesViewModel
+import com.jwp.app.core.di.appViewModel
+import com.jwp.app.core.di.LocalAppContainer
+import com.jwp.app.feature.settings.preferences.PreferencesRepository
+import com.jwp.app.feature.settings.preferences.PreferencesViewModel
 import com.jwp.app.feature.shell.AppShell
-import com.jwp.app.ui.components.ProvideFormatters
+import com.jwp.app.ui.components.formatters.ProvideFormatters
 import com.jwp.app.ui.theme.JwpTheme
 
 class MainActivity : ComponentActivity() {

@@ -1,8 +1,8 @@
 package com.jwp.app.core.timeline
 
+import java.time.LocalDate
 import uniffi.jwp_core.Transaction
 import uniffi.jwp_core.Transfer
-import java.time.LocalDate
 
 /** Một dòng trong danh sách: giao dịch thu/chi hoặc chuyển tiền. */
 sealed interface TimelineItem {

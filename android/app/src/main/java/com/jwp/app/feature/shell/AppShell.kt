@@ -1,56 +1,63 @@
 package com.jwp.app.feature.shell
 
 import android.app.Activity
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jwp.app.R
-import com.jwp.app.core.appViewModel
-import com.jwp.app.feature.accounts.AccountFormSheet
-import com.jwp.app.feature.accounts.AccountsScreen
-import com.jwp.app.feature.accounts.AccountsViewModel
-import com.jwp.app.feature.settings.PreferencesViewModel
-import com.jwp.app.feature.settings.SettingsScreen
+import com.jwp.app.core.di.appViewModel
+import com.jwp.app.feature.accounts.adjust.AdjustBalanceSheet
+import com.jwp.app.feature.accounts.detail.AccountDetailScreen
+import com.jwp.app.feature.accounts.form.AccountFormSheet
+import com.jwp.app.feature.accounts.list.AccountsScreen
+import com.jwp.app.feature.accounts.list.AccountsViewModel
+import com.jwp.app.feature.categories.form.CategoryFormSheet
+import com.jwp.app.feature.categories.list.CategoriesScreen
+import com.jwp.app.feature.entry.form.EntrySheet
+import com.jwp.app.feature.entry.model.EntryKind
+import com.jwp.app.feature.entry.model.EntryRequest
+import com.jwp.app.feature.settings.preferences.PreferencesViewModel
+import com.jwp.app.feature.settings.screen.SettingsScreen
+import com.jwp.app.feature.shell.navigation.AppTab
+import com.jwp.app.feature.shell.navigation.Route
+import com.jwp.app.feature.shell.navigation.SheetRequest
+import com.jwp.app.feature.shell.navigation.ShellActions
 import com.jwp.app.feature.today.TodayScreen
 import com.jwp.app.feature.today.TodayViewModel
-import com.jwp.app.feature.transactions.TransactionFormSheet
-import com.jwp.app.feature.transactions.TransactionsScreen
-import com.jwp.app.feature.transactions.TransactionsViewModel
-import com.jwp.app.ui.components.JwpIcon
-import com.jwp.app.ui.components.JwpIconView
-import com.jwp.app.ui.glass.Aurora
-import com.jwp.app.ui.glass.GlassButton
-import com.jwp.app.ui.glass.GlassHost
-import com.jwp.app.ui.glass.GlassTabBar
-import com.jwp.app.ui.glass.GlassTopBar
-import com.jwp.app.ui.theme.Dimens
+import com.jwp.app.feature.transactions.list.TransactionsScreen
+import com.jwp.app.feature.transactions.list.TransactionsViewModel
+import com.jwp.app.R
+import com.jwp.app.ui.components.icon.JwpIcon
+import com.jwp.app.ui.components.icon.JwpIconView
+import com.jwp.app.ui.glass.aurora.Aurora
+import com.jwp.app.ui.glass.button.GlassButton
+import com.jwp.app.ui.glass.surface.GlassHost
+import com.jwp.app.ui.glass.tabbar.GlassTabBar
+import com.jwp.app.ui.glass.topbar.GlassTopBar
+import com.jwp.app.ui.theme.dimension.Dimens
 import com.jwp.app.ui.theme.JwpTheme
-import uniffi.jwp_core.Flow
+import com.jwp.app.feature.shell.navigation.toEditRequest
 
 /** Thời gian chuyển tab (ms). Ngắn để đổi qua lại nhanh không bị chờ. */
 private const val TAB_FADE_MS = 140
@@ -58,7 +65,8 @@ private const val TAB_FADE_MS = 140
 /**
  * Khung app: nền loang + nội dung từng tab nằm trong lớp được kính làm mờ; thanh tiêu đề,
  * thanh tab và nút + nổi phía trên bằng kính. ViewModel của mỗi tab sống ở cấp Activity
- * nên đổi tab không dựng lại hay tải lại dữ liệu.
+ * nên đổi tab không dựng lại hay tải lại dữ liệu. Màn phủ (chi tiết ví, danh mục) và bảng trượt
+ * (form nhập) nằm trên cùng.
  */
 @Composable
 fun AppShell(preferencesViewModel: PreferencesViewModel) {
@@ -66,6 +74,17 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
     val preferences by preferencesViewModel.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(AppTab.TODAY) }
     var sheet by remember { mutableStateOf<SheetRequest?>(null) }
+    var routes by remember { mutableStateOf(emptyList<Route>()) }
+
+    val actions = remember {
+        ShellActions(
+            openSheet = { sheet = it },
+            openRoute = { routes = routes + it },
+            showTransactionsTab = { tab = AppTab.TRANSACTIONS },
+        )
+    }
+    val closeSheet = { sheet = null }
+    val popRoute = { routes = routes.dropLast(1) }
 
     SystemBarIcons(lightIcons = !colors.isDark)
 
@@ -81,12 +100,7 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
             Box(backdropModifier.fillMaxSize()) {
                 Aurora()
                 Crossfade(targetState = tab, animationSpec = tween(TAB_FADE_MS), label = "tabContent") { current ->
-                    TabContent(
-                        tab = current,
-                        preferencesViewModel = preferencesViewModel,
-                        onSeeAllTransactions = { tab = AppTab.TRANSACTIONS },
-                        onOpen = { sheet = it },
-                    )
+                    TabContent(current, preferencesViewModel, actions)
                 }
             }
 
@@ -102,7 +116,7 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
 
             if (tab == AppTab.TODAY || tab == AppTab.TRANSACTIONS) {
                 AddButton(
-                    onClick = { sheet = SheetRequest.AddTransaction(Flow.EXPENSE) },
+                    onClick = { sheet = SheetRequest.Entry(EntryRequest.New(EntryKind.EXPENSE)) },
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .graphicsLayer { alpha = chromeAlpha }
@@ -122,38 +136,74 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
                     .padding(horizontal = Dimens.TabBarMargin, vertical = Dimens.TabBarMargin),
             )
 
-            when (val current = sheet) {
-                is SheetRequest.AddTransaction ->
-                    TransactionFormSheet(initialKind = current.kind, onClose = { sheet = null })
-                SheetRequest.AddAccount -> AccountFormSheet(onClose = { sheet = null })
-                null -> Unit
-            }
+            // Màn phủ: chỉ vẽ màn trên cùng của ngăn xếp
+            routes.lastOrNull()?.let { route -> RouteContent(route, actions, onBack = popRoute) }
+
+            // Bảng trượt luôn nằm trên cùng
+            SheetHost(sheet, onClose = closeSheet)
         }
     }
 }
 
 @Composable
-private fun TabContent(
-    tab: AppTab,
-    preferencesViewModel: PreferencesViewModel,
-    onSeeAllTransactions: () -> Unit,
-    onOpen: (SheetRequest) -> Unit,
-) {
+private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, actions: ShellActions) {
     when (tab) {
         AppTab.TODAY -> TodayScreen(
             viewModel = appViewModel { TodayViewModel(it.gateway, it.changes) },
-            onSeeAll = onSeeAllTransactions,
-            onAddTransaction = { onOpen(SheetRequest.AddTransaction(it)) },
-            onAddAccount = { onOpen(SheetRequest.AddAccount) },
+            onSeeAll = actions.showTransactionsTab,
+            onAddEntry = { kind -> actions.openSheet(SheetRequest.Entry(EntryRequest.New(kind))) },
+            onAddAccount = { actions.openSheet(SheetRequest.AccountForm(null)) },
+            onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
         )
         AppTab.TRANSACTIONS -> TransactionsScreen(
             viewModel = appViewModel { TransactionsViewModel(it.gateway, it.changes) },
+            onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
         )
         AppTab.ACCOUNTS -> AccountsScreen(
             viewModel = appViewModel { AccountsViewModel(it.gateway, it.changes) },
-            onAddAccount = { onOpen(SheetRequest.AddAccount) },
+            onAddAccount = { actions.openSheet(SheetRequest.AccountForm(null)) },
+            onOpenAccount = { actions.openRoute(Route.AccountDetail(it)) },
         )
-        AppTab.SETTINGS -> SettingsScreen(viewModel = preferencesViewModel)
+        AppTab.SETTINGS -> SettingsScreen(
+            viewModel = preferencesViewModel,
+            onOpenCategories = { actions.openRoute(Route.Categories) },
+        )
+    }
+}
+
+@Composable
+private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit) {
+    when (route) {
+        is Route.AccountDetail -> AccountDetailScreen(
+            accountId = route.accountId,
+            onBack = onBack,
+            onEdit = { actions.openSheet(SheetRequest.AccountForm(route.accountId)) },
+            onAdjust = { actions.openSheet(SheetRequest.AdjustBalance(route.accountId)) },
+            onTransfer = {
+                actions.openSheet(SheetRequest.Entry(EntryRequest.New(EntryKind.TRANSFER, route.accountId)))
+            },
+            onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
+        )
+        Route.Categories -> CategoriesScreen(
+            onBack = onBack,
+            onOpenCategory = { id, kind -> actions.openSheet(SheetRequest.CategoryForm(id, kind)) },
+            onAddCategory = { kind -> actions.openSheet(SheetRequest.CategoryForm(null, kind)) },
+        )
+    }
+}
+
+@Composable
+private fun SheetHost(sheet: SheetRequest?, onClose: () -> Unit) {
+    when (sheet) {
+        is SheetRequest.Entry -> EntrySheet(request = sheet.request, onClose = onClose)
+        is SheetRequest.AccountForm -> AccountFormSheet(accountId = sheet.accountId, onClose = onClose)
+        is SheetRequest.AdjustBalance -> AdjustBalanceSheet(accountId = sheet.accountId, onClose = onClose)
+        is SheetRequest.CategoryForm -> CategoryFormSheet(
+            categoryId = sheet.categoryId,
+            kind = sheet.kind,
+            onClose = onClose,
+        )
+        null -> Unit
     }
 }
 

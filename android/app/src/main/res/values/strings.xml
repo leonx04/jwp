@@ -59,6 +59,61 @@
     <string name="tx_fee_note">phí %1$s</string>
     <string name="tx_need_account">Hãy tạo một ví trước khi thêm giao dịch.</string>
     <string name="transfer_route">%1$s → %2$s</string>
+    <string name="field_title">Tiêu đề</string>
+
+    <!-- Hành động bổ sung -->
+    <string name="action_back">Quay lại</string>
+    <string name="action_edit">Sửa</string>
+    <string name="action_done">Xong</string>
+    <string name="action_confirm_delete">Chạm lần nữa để xoá</string>
+
+    <!-- Chuyển tiền -->
+    <string name="transfer_title">Chuyển tiền</string>
+    <string name="transfer_from">Từ ví</string>
+    <string name="transfer_to">Đến ví</string>
+    <string name="transfer_swap">Đổi chiều</string>
+    <string name="transfer_fee">Phí chuyển</string>
+    <string name="transfer_fee_hint">Để trống nếu không mất phí</string>
+    <string name="transfer_frequent">Hay dùng</string>
+    <string name="transfer_need_two">Cần ít nhất hai ví để chuyển tiền.</string>
+
+    <!-- Ví: sửa, thẻ tín dụng, điều chỉnh số dư -->
+    <string name="accounts_edit">Sửa ví</string>
+    <string name="accounts_color">Màu</string>
+    <string name="accounts_archive">Lưu trữ ví</string>
+    <string name="accounts_unarchive">Bỏ lưu trữ</string>
+    <string name="accounts_archived_badge">Đã lưu trữ</string>
+    <string name="accounts_not_in_total">Không tính vào tổng số dư</string>
+    <string name="accounts_invalid_input">Dữ liệu ví chưa hợp lệ. Kiểm tra số tiền và các ngày (1 đến 31).</string>
+    <string name="accounts_credit_limit">Hạn mức</string>
+    <string name="accounts_statement_day">Ngày chốt sao kê</string>
+    <string name="accounts_due_day">Ngày đến hạn thanh toán</string>
+    <string name="accounts_day_hint">1 đến 31</string>
+    <string name="accounts_payment_account">Ví dùng để trả bill</string>
+    <string name="accounts_payment_none">Chưa chọn</string>
+    <string name="accounts_available_credit">Hạn mức còn lại:</string>
+    <string name="accounts_statement_on">Chốt sao kê ngày %1$d hằng tháng</string>
+    <string name="accounts_due_on">Đến hạn thanh toán ngày %1$d hằng tháng</string>
+    <string name="accounts_reorder">Sắp xếp</string>
+    <string name="accounts_show_archived">Hiện ví đã lưu trữ (%1$d)</string>
+    <string name="accounts_hide_archived">Ẩn ví đã lưu trữ (%1$d)</string>
+    <string name="accounts_adjust_title">Điều chỉnh số dư</string>
+    <string name="accounts_adjust_short">Điều chỉnh</string>
+    <string name="accounts_current_balance">Số dư hiện tại</string>
+    <string name="accounts_target_balance">Số dư thực tế</string>
+    <string name="accounts_adjust_hint">App sẽ ghi một khoản thu hoặc chi bù chênh lệch. Khoản này không tính vào thống kê.</string>
+    <string name="accounts_adjust_same">Số dư đã khớp, không cần điều chỉnh.</string>
+
+    <!-- Quản lý danh mục -->
+    <string name="categories_title">Danh mục</string>
+    <string name="categories_hint">Thêm, sửa tên, màu, ẩn hoặc hiện danh mục</string>
+    <string name="categories_add">Thêm danh mục</string>
+    <string name="categories_new">Thêm danh mục</string>
+    <string name="categories_edit">Sửa danh mục</string>
+    <string name="categories_archive">Ẩn danh mục</string>
+    <string name="categories_unarchive">Hiện lại danh mục</string>
+    <string name="categories_builtin_hint">Danh mục mặc định không đổi tên được, chỉ ẩn hoặc hiện lại. Giao dịch cũ vẫn giữ nguyên.</string>
+    <string name="settings_data">Dữ liệu</string>
 
     <!-- Ví -->
     <string name="accounts_title">Ví</string>

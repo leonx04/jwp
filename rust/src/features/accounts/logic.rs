@@ -10,11 +10,23 @@ use crate::core::{
 pub const MAX_NAME_LEN: usize = 60;
 
 /// Dữ liệu ví đã làm sạch, sẵn sàng ghi DB.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub struct CleanAccount {
     pub name: String,
     pub color: Option<String>,
     pub initial_balance: i64,
+    pub credit_limit: Option<i64>,
+    pub statement_day: Option<i64>,
+    pub due_day: Option<i64>,
+    pub payment_account_id: Option<i64>,
+}
+
+/// Ngày trong tháng phải từ 1 đến 31.
+fn check_day(day: Option<i64>) -> AppResult<Option<i64>> {
+    match day {
+        Some(d) if !(1..=31).contains(&d) => Err(AppError::InvalidInput("day of month".into())),
+        other => Ok(other),
+    }
 }
 
 pub fn clean(input: &AccountInput) -> AppResult<CleanAccount> {
@@ -22,10 +34,20 @@ pub fn clean(input: &AccountInput) -> AppResult<CleanAccount> {
     if input.initial_balance.unsigned_abs() > MAX_AMOUNT.unsigned_abs() {
         return Err(AppError::InvalidInput("initial balance".into()));
     }
+    if input
+        .credit_limit
+        .is_some_and(|l| !(0..=MAX_AMOUNT).contains(&l))
+    {
+        return Err(AppError::InvalidInput("credit limit".into()));
+    }
     Ok(CleanAccount {
         name: clean_name(&input.name, MAX_NAME_LEN)?,
         color: check_color(input.color.as_deref())?,
         initial_balance: input.initial_balance,
+        credit_limit: input.credit_limit,
+        statement_day: check_day(input.statement_day)?,
+        due_day: check_day(input.due_day)?,
+        payment_account_id: input.payment_account_id,
     })
 }
 
@@ -52,6 +74,10 @@ mod tests {
             initial_balance: balance,
             color: None,
             include_in_total: true,
+            credit_limit: None,
+            statement_day: None,
+            due_day: None,
+            payment_account_id: None,
         }
     }
 
@@ -65,7 +91,33 @@ mod tests {
             color: None,
             include_in_total: include,
             archived,
+            credit_limit: None,
+            statement_day: None,
+            due_day: None,
+            payment_account_id: None,
         }
+    }
+
+    #[test]
+    fn credit_fields_are_validated() {
+        let mut data = input("Thẻ", 0);
+        data.credit_limit = Some(10_000_000);
+        data.statement_day = Some(25);
+        data.due_day = Some(15);
+        let clean = clean(&data).unwrap();
+        assert_eq!(
+            (clean.credit_limit, clean.statement_day, clean.due_day),
+            (Some(10_000_000), Some(25), Some(15))
+        );
+
+        for bad_day in [0, 32, -1] {
+            let mut d = input("Thẻ", 0);
+            d.due_day = Some(bad_day);
+            assert!(super::clean(&d).is_err(), "ngày {bad_day}");
+        }
+        let mut negative_limit = input("Thẻ", 0);
+        negative_limit.credit_limit = Some(-1);
+        assert!(super::clean(&negative_limit).is_err());
     }
 
     #[test]

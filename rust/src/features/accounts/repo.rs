@@ -18,7 +18,8 @@ const SELECT_WITH_BALANCE: &str = "
              + COALESCE((SELECT SUM(f.amount) FROM transfers f WHERE f.to_account_id = a.id), 0)
              - COALESCE((SELECT SUM(f.amount + f.fee) FROM transfers f
                          WHERE f.from_account_id = a.id), 0) AS balance,
-           a.color, a.include_in_total, a.archived
+           a.color, a.include_in_total, a.archived,
+           a.credit_limit, a.statement_day, a.due_day, a.payment_account_id
     FROM accounts a";
 
 fn map_row(row: &Row<'_>) -> rusqlite::Result<Account> {
@@ -31,7 +32,35 @@ fn map_row(row: &Row<'_>) -> rusqlite::Result<Account> {
         color: row.get(5)?,
         include_in_total: row.get(6)?,
         archived: row.get(7)?,
+        credit_limit: row.get(8)?,
+        statement_day: row.get(9)?,
+        due_day: row.get(10)?,
+        payment_account_id: row.get(11)?,
     })
+}
+
+/// Ví thanh toán (nếu có) phải tồn tại và không phải chính ví đang sửa.
+fn check_payment_account(
+    conn: &Connection,
+    own_id: Option<i64>,
+    payment: Option<i64>,
+) -> AppResult<()> {
+    let Some(payment) = payment else {
+        return Ok(());
+    };
+    if Some(payment) == own_id {
+        return Err(AppError::InvalidInput("payment account is itself".into()));
+    }
+    let exists: bool = conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM accounts WHERE id = ?1)",
+        params![payment],
+        |r| r.get(0),
+    )?;
+    if exists {
+        Ok(())
+    } else {
+        Err(AppError::NotFound(format!("account {payment}")))
+    }
 }
 
 /// Danh sách ví (mặc định bỏ ví đã lưu trữ), theo thứ tự hiển thị.
@@ -60,6 +89,7 @@ pub fn insert(
     include_in_total: bool,
     now_ms: i64,
 ) -> AppResult<Account> {
+    check_payment_account(conn, None, data.payment_account_id)?;
     let next_order: i64 = conn.query_row(
         "SELECT COALESCE(MAX(sort_order), 0) + 1 FROM accounts",
         [],
@@ -67,8 +97,9 @@ pub fn insert(
     )?;
     conn.execute(
         "INSERT INTO accounts
-            (name, kind, initial_balance, color, include_in_total, sort_order, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)",
+            (name, kind, initial_balance, color, include_in_total, sort_order,
+             credit_limit, statement_day, due_day, payment_account_id, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11)",
         params![
             data.name,
             kind,
@@ -76,6 +107,10 @@ pub fn insert(
             data.color,
             include_in_total,
             next_order,
+            data.credit_limit,
+            data.statement_day,
+            data.due_day,
+            data.payment_account_id,
             now_ms
         ],
     )?;
@@ -90,10 +125,12 @@ pub fn update(
     include_in_total: bool,
     now_ms: i64,
 ) -> AppResult<Account> {
+    check_payment_account(conn, Some(id), data.payment_account_id)?;
     let changed = conn.execute(
         "UPDATE accounts
-         SET name = ?2, kind = ?3, initial_balance = ?4, color = ?5,
-             include_in_total = ?6, updated_at = ?7
+         SET name = ?2, kind = ?3, initial_balance = ?4, color = ?5, include_in_total = ?6,
+             credit_limit = ?7, statement_day = ?8, due_day = ?9, payment_account_id = ?10,
+             updated_at = ?11
          WHERE id = ?1",
         params![
             id,
@@ -102,6 +139,10 @@ pub fn update(
             data.initial_balance,
             data.color,
             include_in_total,
+            data.credit_limit,
+            data.statement_day,
+            data.due_day,
+            data.payment_account_id,
             now_ms
         ],
     )?;
@@ -109,6 +150,34 @@ pub fn update(
         return Err(AppError::NotFound(format!("account {id}")));
     }
     get(conn, id)
+}
+
+/// Đặt lại thứ tự hiển thị theo danh sách `ids` (vị trí trong danh sách = thứ tự mới).
+/// Ví không có trong danh sách xếp sau tất cả ví được nêu.
+pub fn reorder(conn: &Connection, ids: &[i64], now_ms: i64) -> AppResult<()> {
+    let tx = conn.unchecked_transaction()?;
+    for (index, id) in ids.iter().enumerate() {
+        let position = i64::try_from(index).unwrap_or(i64::MAX - 1_000_000) + 1;
+        let changed = tx.execute(
+            "UPDATE accounts SET sort_order = ?2, updated_at = ?3 WHERE id = ?1",
+            params![id, position, now_ms],
+        )?;
+        if changed == 0 {
+            return Err(AppError::NotFound(format!("account {id}")));
+        }
+    }
+    // Các ví không được nêu xếp sau theo id (thứ tự mới luôn lớn hơn mọi vị trí đã gán)
+    let offset = i64::try_from(ids.len()).unwrap_or(0);
+    tx.execute(
+        "UPDATE accounts SET sort_order = ?1 + id
+         WHERE id NOT IN (SELECT value FROM json_each(?2))",
+        params![
+            offset,
+            serde_json::to_string(ids).unwrap_or_else(|_| "[]".into())
+        ],
+    )?;
+    tx.commit()?;
+    Ok(())
 }
 
 /// Lưu trữ hoặc bỏ lưu trữ ví. Ví không bị xoá để giữ lịch sử giao dịch.
@@ -132,8 +201,8 @@ mod tests {
     fn clean(name: &str, balance: i64) -> CleanAccount {
         CleanAccount {
             name: name.into(),
-            color: None,
             initial_balance: balance,
+            ..Default::default()
         }
     }
 
@@ -186,6 +255,61 @@ mod tests {
             .collect();
         assert_eq!(names, ["B"]);
         assert_eq!(list(&conn, true).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn credit_fields_roundtrip_and_payment_account_is_checked() {
+        let conn = open_in_memory().unwrap();
+        let bank = insert(&conn, AccountKind::Bank, &clean("MB", 0), true, 1).unwrap();
+        let mut data = clean("SPayLater", 0);
+        data.credit_limit = Some(10_000_000);
+        data.statement_day = Some(25);
+        data.due_day = Some(10);
+        data.payment_account_id = Some(bank.id);
+        let card = insert(&conn, AccountKind::Credit, &data, true, 1).unwrap();
+        assert_eq!(
+            (
+                card.credit_limit,
+                card.statement_day,
+                card.due_day,
+                card.payment_account_id
+            ),
+            (Some(10_000_000), Some(25), Some(10), Some(bank.id))
+        );
+
+        // ví thanh toán không tồn tại hoặc chính nó
+        data.payment_account_id = Some(9999);
+        assert_eq!(
+            update(&conn, card.id, AccountKind::Credit, &data, true, 2)
+                .unwrap_err()
+                .code(),
+            "not_found"
+        );
+        data.payment_account_id = Some(card.id);
+        assert_eq!(
+            update(&conn, card.id, AccountKind::Credit, &data, true, 2)
+                .unwrap_err()
+                .code(),
+            "invalid_input"
+        );
+    }
+
+    #[test]
+    fn reorder_applies_given_order_and_puts_others_last() {
+        let conn = open_in_memory().unwrap();
+        let a = insert(&conn, AccountKind::Cash, &clean("A", 0), true, 1).unwrap();
+        let b = insert(&conn, AccountKind::Cash, &clean("B", 0), true, 1).unwrap();
+        let c = insert(&conn, AccountKind::Cash, &clean("C", 0), true, 1).unwrap();
+        reorder(&conn, &[c.id, a.id], 5).unwrap();
+        let names: Vec<_> = list(&conn, true)
+            .unwrap()
+            .into_iter()
+            .map(|x| x.name)
+            .collect();
+        assert_eq!(names, ["C", "A", "B"]);
+        assert_eq!(reorder(&conn, &[9999], 5).unwrap_err().code(), "not_found");
+        // B không bị đổi sau lỗi (transaction hoàn tác)
+        assert_eq!(list(&conn, true).unwrap().last().map(|x| x.id), Some(b.id));
     }
 
     #[test]
