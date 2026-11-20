@@ -18,4 +18,7 @@ sealed interface SheetRequest {
 
     /** Tạo nhãn mới (tagId rỗng) hoặc sửa nhãn. */
     data class TagForm(val tagId: Long?) : SheetRequest
+
+    /** Tạo ngân sách mới (budgetId rỗng) hoặc sửa ngân sách. */
+    data class BudgetForm(val budgetId: Long?) : SheetRequest
 }

@@ -98,3 +98,24 @@ P6-11,phase-6-tags-search-suggest,rust,"Tiêu đề ""50% off""","Gợi ý ""%""
 P6-12,phase-6-tags-search-suggest,rust,12 tiêu đề,Gợi ý limit 100,Tối đa 8,todo
 P6-13,phase-6-tags-search-suggest,ui,(máy) Form tạo mới,"Gõ ""phở 50k"" ở Nhập nhanh → Xong","Số tiền 50000, tiêu đề ""phở"", loại Chi",todo
 P6-14,phase-6-tags-search-suggest,ui,(máy) Có nhãn,Chọn nhãn khi lưu rồi lọc ở Giao dịch,Chỉ thấy giao dịch có nhãn đó,todo
+P7-01,phase-7-budgets-stats,rust,"Ngày 21/11/2026, ngân sách kỳ mùng 1",tính kỳ,từ 1/11 đến trước 1/12,todo
+P7-02,phase-7-budgets-stats,rust,"Ngày 10/11, kỳ bắt đầu ngày 15",tính kỳ,từ 15/10 đến trước 15/11,todo
+P7-03,phase-7-budgets-stats,rust,"Ngày bắt đầu 31, tháng 2",tính kỳ,kẹp về cuối tháng 2,todo
+P7-04,phase-7-budgets-stats,rust,Ngày bắt đầu 17 rơi thứ Bảy,quy tắc dời sang thứ Hai / lùi về thứ Sáu / giữ,"19/10, 16/10, 17/10",todo
+P7-05,phase-7-budgets-stats,rust,"Mọi quy tắc, mọi ngày bắt đầu, 800 ngày liên tiếp",tính kỳ từng ngày,"kỳ liền nhau, không hở, không chồng",todo
+P7-06,phase-7-budgets-stats,rust,Hạn mức 1.000,chi 500 / 800 / 1.000 / 1.001,Ok / Sắp hết / Sắp hết / Vượt,todo
+P7-07,phase-7-budgets-stats,rust,"Còn 10 ngày, còn 3.000",tính mỗi ngày,300; vượt thì 0,todo
+P7-08,phase-7-budgets-stats,rust,Mới 2 ngày vào kỳ,dự báo,bằng số đã chi (chưa nhân),todo
+P7-09,phase-7-budgets-stats,rust,Chi 2.000/3.000 sau 10 ngày của kỳ 30 ngày,dự báo,"6.000, ""sẽ vượt""",todo
+P7-10,phase-7-budgets-stats,rust,Hạn mức 0,chi 0 / chi 10,"Ok / Vượt, không chia cho 0",todo
+P7-11,phase-7-budgets-stats,rust,Ngân sách lọc danh mục 1,"chi khác danh mục, kỳ trước, kỳ sau, điều chỉnh số dư",chỉ tính khoản đúng danh mục trong kỳ,todo
+P7-12,phase-7-budgets-stats,rust,Ngân sách lọc ví A,chi ở ví B,không tính,todo
+P7-13,phase-7-budgets-stats,rust,Ngân sách có danh mục không tồn tại,tạo,"lỗi not_found, không lưu gì",todo
+P7-14,phase-7-budgets-stats,rust,Ngân sách gắn danh mục,xoá danh mục,"liên kết tự mất, ngân sách còn",todo
+P7-15,phase-7-budgets-stats,rust,"Chi nhiều danh mục, ví không tính vào tổng, điều chỉnh",thống kê theo danh mục,"nhóm đúng, lớn nhất trước, bỏ ví/điều chỉnh",todo
+P7-16,phase-7-budgets-stats,rust,Thu chi rải 3 tháng,chuỗi theo tháng,"tháng trống = 0, cũ nhất trước, qua năm đúng",todo
+P7-17,phase-7-budgets-stats,rust,Giao dịch 00:30 ngày 1/12 giờ VN,chuỗi theo tháng,tính vào tháng 12,todo
+P7-18,phase-7-budgets-stats,rust,4 khoản chi và 1 khoản thu,"khoản chi lớn nhất, giới hạn 3","900, 500, 120",todo
+P7-19,phase-7-budgets-stats,ui,(máy) Có giao dịch trong tháng,mở tab Phân tích,"thấy biểu đồ tròn, cột, khoản lớn",todo
+P7-20,phase-7-budgets-stats,ui,(máy) Tab Phân tích,bấm mũi tên tháng trước,"số liệu đổi theo tháng; tháng này không có nút ""tháng sau""",todo
+P7-21,phase-7-budgets-stats,ui,(máy) Phân tích → Quản lý,"thêm ngân sách ""Ăn uống"" 3tr",thanh tiến độ hiện đúng số đã chi,todo

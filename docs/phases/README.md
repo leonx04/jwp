@@ -20,6 +20,7 @@ Mỗi phase có một thư mục `phase-N-tên/` gồm `README.md` ghi rõ:
 | 4 | [phase-4-native-android](phase-4-native-android/README.md) | xong |
 | 5 | [phase-5-complete-crud](phase-5-complete-crud/README.md) | xong (build + test; chưa kiểm trên máy thật) |
 | 6 | [phase-6-tags-search-suggest](phase-6-tags-search-suggest/README.md) | xong (build + test; chưa kiểm trên máy thật) |
+| 7 | [phase-7-budgets-stats](phase-7-budgets-stats/README.md) | xong một phần (build + test; chưa có báo cáo, Sankey, Wrapped) |
 
 Kịch bản gom thành CSV để chạy tự động: xem [docs/testing](../testing/README.md).
 

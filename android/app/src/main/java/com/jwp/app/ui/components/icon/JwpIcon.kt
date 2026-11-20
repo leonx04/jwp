@@ -38,7 +38,8 @@ enum class JwpIcon(private val pathData: String) {
     UP("M6 15l6-6 6 6"),
     DOWN("M6 9l6 6 6-6"),
     CHEVRON_RIGHT("M9 6l6 6-6 6"),
-    EDIT("M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17zM14 7l3 3");
+    EDIT("M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17zM14 7l3 3"),
+    CHART("M5 20v-7M12 20V5M19 20v-10");
 
     /** Vector được dựng một lần cho mỗi icon rồi dùng lại. */
     val vector: ImageVector by lazy {

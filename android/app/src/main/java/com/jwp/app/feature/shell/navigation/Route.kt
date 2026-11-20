@@ -7,4 +7,6 @@ sealed interface Route {
     data object Categories : Route
 
     data object Tags : Route
+
+    data object Budgets : Route
 }

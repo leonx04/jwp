@@ -1,5 +1,6 @@
 //! Thành phần dùng chung cho mọi tính năng.
 
+pub mod calendar;
 pub mod clock;
 pub mod db;
 pub mod error;

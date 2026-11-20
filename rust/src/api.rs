@@ -20,12 +20,21 @@ use crate::{
             repo as accounts,
         },
         backup::{logic as backup_logic, model::ImportReport, repo as backup},
+        budgets::{
+            logic as budget_logic,
+            model::{Budget, BudgetInput, BudgetProgress},
+            repo as budgets,
+        },
         categories::{
             model::{Category, CategoryInput},
             repo as categories,
         },
         quickadd::{logic as quickadd_logic, model::QuickEntry},
         settings::repo as settings,
+        stats::{
+            model::{CategoryTotal, MonthTotal},
+            repo as stats,
+        },
         suggestions::{model::TitleSuggestion, repo as suggestions},
         tags::{
             logic as tag_logic,
@@ -195,6 +204,64 @@ impl JwpCore {
         let conn = self.state.db()?;
         transactions::get(&conn, transaction_id)?; // báo not_found nếu giao dịch không tồn tại
         tags::set_for_transaction(&conn, transaction_id, &tag_ids)
+    }
+
+    // ---- Ngân sách ----
+
+    pub fn list_budgets(&self) -> AppResult<Vec<Budget>> {
+        budgets::list(&*self.state.db()?)
+    }
+
+    pub fn create_budget(&self, input: BudgetInput) -> AppResult<Budget> {
+        let clean = budget_logic::clean(&input)?;
+        budgets::insert(&*self.state.db()?, &clean, self.state.now_ms())
+    }
+
+    pub fn update_budget(&self, id: i64, input: BudgetInput) -> AppResult<Budget> {
+        let clean = budget_logic::clean(&input)?;
+        budgets::update(&*self.state.db()?, id, &clean, self.state.now_ms())
+    }
+
+    pub fn delete_budget(&self, id: i64) -> AppResult<()> {
+        budgets::delete(&*self.state.db()?, id)
+    }
+
+    /// Tiến độ mọi ngân sách trong kỳ hiện tại. `default_start_day` là ngày bắt đầu kỳ chung
+    /// cho ngân sách không tự đặt (1 = đầu tháng).
+    pub fn budget_progress(&self, default_start_day: u32) -> AppResult<Vec<BudgetProgress>> {
+        budgets::progress_all(
+            &*self.state.db()?,
+            self.state.now_ms(),
+            default_start_day.clamp(1, 31),
+        )
+    }
+
+    // ---- Thống kê ----
+
+    /// Tổng theo danh mục trong `[from, to)`, lớn nhất trước.
+    pub fn category_breakdown(
+        &self,
+        from: i64,
+        to: i64,
+        kind: Flow,
+    ) -> AppResult<Vec<CategoryTotal>> {
+        stats::category_breakdown(&*self.state.db()?, from, to, kind)
+    }
+
+    /// Thu / chi theo tháng của `months` tháng gần nhất, cũ nhất trước.
+    pub fn monthly_series(&self, months: u32) -> AppResult<Vec<MonthTotal>> {
+        stats::monthly_series(&*self.state.db()?, self.state.now_ms(), months)
+    }
+
+    /// Các khoản thu hoặc chi lớn nhất trong `[from, to)`.
+    pub fn top_transactions(
+        &self,
+        from: i64,
+        to: i64,
+        kind: Flow,
+        limit: u32,
+    ) -> AppResult<Vec<Transaction>> {
+        stats::top_transactions(&*self.state.db()?, from, to, kind, limit)
     }
 
     // ---- Nhập nhanh & gợi ý ----

@@ -185,4 +185,37 @@
     <string name="suggest_title">Suggestions</string>
     <string name="filter_amount_min">From amount</string>
     <string name="filter_amount_max">To amount</string>
+    <string name="tab_insights">Insights</string>
+    <string name="stats_month">%1$d/%2$d</string>
+    <string name="stats_balance">Net</string>
+    <string name="stats_vs_prev_up">Spending up %1$d%% vs last month</string>
+    <string name="stats_vs_prev_down">Spending down %1$d%% vs last month</string>
+    <string name="stats_by_category">Spending by category</string>
+    <string name="stats_no_category">Uncategorized</string>
+    <string name="stats_last_months">Recent months</string>
+    <string name="stats_top_expenses">Largest expenses</string>
+    <string name="stats_empty">No spending this month yet</string>
+    <string name="stats_prev_month">Previous month</string>
+    <string name="stats_next_month">Next month</string>
+    <string name="budgets_title">Budgets</string>
+    <string name="budgets_hint">Set spending limits by category, wallet and your own cycle</string>
+    <string name="budgets_manage">Manage</string>
+    <string name="budgets_add">Add budget</string>
+    <string name="budgets_new">Add budget</string>
+    <string name="budgets_edit">Edit budget</string>
+    <string name="budgets_empty">No budgets yet</string>
+    <string name="budgets_spent_of">%1$s / %2$s</string>
+    <string name="budgets_days_left">%1$d days left</string>
+    <string name="budgets_per_day">You can spend %1$s per day</string>
+    <string name="budgets_over">Over by %1$s</string>
+    <string name="budgets_will_exceed">At this pace you will go over the limit</string>
+    <string name="budgets_amount">Limit per cycle</string>
+    <string name="budgets_start_day">Cycle start day (1–31, empty = the 1st)</string>
+    <string name="budgets_weekend">If that day falls on a weekend</string>
+    <string name="budgets_weekend_none">Keep it</string>
+    <string name="budgets_weekend_before">Move back to Friday</string>
+    <string name="budgets_weekend_after">Move to Monday</string>
+    <string name="budgets_categories">Categories (none = all spending)</string>
+    <string name="budgets_accounts">Wallets (none = all wallets)</string>
+    <string name="budgets_delete_hint">Deleting a budget does not affect transactions.</string>
 </resources>

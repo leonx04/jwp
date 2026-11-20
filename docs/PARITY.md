@@ -23,12 +23,12 @@ Trạng thái: ✅ xong · 🟡 một phần · ⬜ chưa làm. Cột "Phase" l�
 ## B. Phân tích
 | Tính năng | Trạng thái | Phase |
 |---|---|---|
-| Ngân sách theo danh mục/ví, chu kỳ theo ngày lương, thanh tiến độ, cảnh báo | ⬜ | 7 |
-| Thống kê: biểu đồ danh mục, theo tháng, so sánh kỳ trước | ⬜ | 7 |
+| Ngân sách theo danh mục/ví, chu kỳ theo ngày lương, thanh tiến độ, cảnh báo | 🟡 xong ngân sách, kỳ riêng, quy tắc cuối tuần, tiến độ, dự báo; chưa cảnh báo sau khi lưu giao dịch | 7 |
+| Thống kê: biểu đồ danh mục, theo tháng, so sánh kỳ trước | ✅ | 7 |
 | Báo cáo tháng + khoản chi lớn | ⬜ | 7 |
 | Dòng chảy đồng lương (Sankey) | ⬜ | 7 |
 | Tổng kết kỳ "Wrapped" | ⬜ | 7 |
-| Tab Phân tích (insights) / Kế hoạch (plan) | ⬜ | 7–8 |
+| Tab Phân tích (insights) / Kế hoạch (plan) | 🟡 tab Phân tích xong; Kế hoạch ở phase 8 | 7–8 |
 | Hôm nay được tiêu (số còn tiêu được mỗi ngày) | ⬜ | 8 |
 | Hỏi app bằng tiếng Việt ("tháng này ăn uống hết bao nhiêu?") | ⬜ | 13 |
 

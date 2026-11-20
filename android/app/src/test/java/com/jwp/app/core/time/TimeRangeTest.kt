@@ -35,4 +35,21 @@ class TimeRangeTest {
         val range = monthRange(ms(2028, 2, 10), zone)
         assertEquals(29L, (range.toMs - range.fromMs) / 86_400_000L)
     }
+
+    @Test
+    fun `thang truoc qua nam cu`() {
+        val range = monthRangeBack(ms(2026, 1, 15), 1, zone)
+        assertEquals(ms(2025, 12, 1), range.fromMs)
+        assertEquals(ms(2026, 1, 1), range.toMs)
+    }
+
+    @Test
+    fun `khong lui thi la thang nay`() {
+        assertEquals(monthRange(ms(2026, 11, 20), zone), monthRangeBack(ms(2026, 11, 20), 0, zone))
+    }
+
+    @Test
+    fun `nam thang cua mot moc thoi gian`() {
+        assertEquals(2026 to 11, yearMonthOf(ms(2026, 11, 30, 23, 59), zone))
+    }
 }

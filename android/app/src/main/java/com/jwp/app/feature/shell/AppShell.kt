@@ -40,7 +40,11 @@ import com.jwp.app.feature.entry.model.EntryRequest
 import com.jwp.app.feature.settings.preferences.PreferencesViewModel
 import com.jwp.app.feature.settings.screen.SettingsScreen
 import com.jwp.app.feature.shell.navigation.AppTab
+import com.jwp.app.feature.budgets.form.BudgetFormSheet
+import com.jwp.app.feature.budgets.list.BudgetsScreen
 import com.jwp.app.feature.shell.navigation.Route
+import com.jwp.app.feature.stats.overview.StatsScreen
+import com.jwp.app.feature.stats.overview.StatsViewModel
 import com.jwp.app.feature.shell.navigation.SheetRequest
 import com.jwp.app.feature.tags.form.TagFormSheet
 import com.jwp.app.feature.tags.list.TagsScreen
@@ -166,6 +170,11 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onAddAccount = { actions.openSheet(SheetRequest.AccountForm(null)) },
             onOpenAccount = { actions.openRoute(Route.AccountDetail(it)) },
         )
+        AppTab.INSIGHTS -> StatsScreen(
+            viewModel = appViewModel { StatsViewModel(it.gateway, it.changes) },
+            onOpenBudgets = { actions.openRoute(Route.Budgets) },
+            onOpenBudget = { actions.openSheet(SheetRequest.BudgetForm(it)) },
+        )
         AppTab.SETTINGS -> SettingsScreen(
             viewModel = preferencesViewModel,
             onOpenCategories = { actions.openRoute(Route.Categories) },
@@ -186,6 +195,11 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
                 actions.openSheet(SheetRequest.Entry(EntryRequest.New(EntryKind.TRANSFER, route.accountId)))
             },
             onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
+        )
+        Route.Budgets -> BudgetsScreen(
+            onBack = onBack,
+            onOpenBudget = { actions.openSheet(SheetRequest.BudgetForm(it)) },
+            onAddBudget = { actions.openSheet(SheetRequest.BudgetForm(null)) },
         )
         Route.Tags -> TagsScreen(
             onBack = onBack,
@@ -211,6 +225,7 @@ private fun SheetHost(sheet: SheetRequest?, onClose: () -> Unit) {
             kind = sheet.kind,
             onClose = onClose,
         )
+        is SheetRequest.BudgetForm -> BudgetFormSheet(budgetId = sheet.budgetId, onClose = onClose)
         is SheetRequest.TagForm -> TagFormSheet(tagId = sheet.tagId, onClose = onClose)
         null -> Unit
     }
