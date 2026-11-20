@@ -1,0 +1,5 @@
+{
+  "app": { "name": "JWP", "tagline": "Personal expense manager" },
+  "language": { "label": "Language", "vi": "Tiếng Việt", "en": "English" },
+  "action": { "save": "Save", "cancel": "Cancel", "delete": "Delete", "edit": "Edit", "add": "Add" }
+}

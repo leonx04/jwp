@@ -1,0 +1,6 @@
+{
+  "unknown": "Something went wrong. Please try again.",
+  "database": "Could not read or write data on this device.",
+  "not_found": "Data not found.",
+  "invalid_input": "The input is not valid."
+}

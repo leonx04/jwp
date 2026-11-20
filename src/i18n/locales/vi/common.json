@@ -1,0 +1,5 @@
+{
+  "app": { "name": "JWP", "tagline": "Quản lý chi tiêu cá nhân" },
+  "language": { "label": "Ngôn ngữ", "vi": "Tiếng Việt", "en": "English" },
+  "action": { "save": "Lưu", "cancel": "Huỷ", "delete": "Xoá", "edit": "Sửa", "add": "Thêm" }
+}
