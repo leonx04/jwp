@@ -171,4 +171,18 @@
     <string name="a11y_hide_balance">Hide balances</string>
     <string name="a11y_show_balance">Show balances</string>
     <string name="a11y_add_transaction">Add transaction</string>
+    <string name="tags_title">Tags</string>
+    <string name="tags_hint">Tag transactions to group them by trip, event…</string>
+    <string name="tags_add">Add tag</string>
+    <string name="tags_new">Add tag</string>
+    <string name="tags_edit">Edit tag</string>
+    <string name="tags_empty">No tags yet</string>
+    <string name="tags_usage">%1$d transactions</string>
+    <string name="tags_duplicate">This tag already exists</string>
+    <string name="tags_delete_hint">Deleting a tag only removes it from transactions; the transactions stay.</string>
+    <string name="quick_title">Quick add</string>
+    <string name="quick_hint">e.g. pho 50k, +salary 15tr</string>
+    <string name="suggest_title">Suggestions</string>
+    <string name="filter_amount_min">From amount</string>
+    <string name="filter_amount_max">To amount</string>
 </resources>

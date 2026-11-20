@@ -5,4 +5,6 @@ sealed interface Route {
     data class AccountDetail(val accountId: Long) : Route
 
     data object Categories : Route
+
+    data object Tags : Route
 }

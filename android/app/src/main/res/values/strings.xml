@@ -171,4 +171,18 @@
     <string name="a11y_hide_balance">Ẩn số dư</string>
     <string name="a11y_show_balance">Hiện số dư</string>
     <string name="a11y_add_transaction">Thêm giao dịch</string>
+    <string name="tags_title">Nhãn</string>
+    <string name="tags_hint">Gắn nhãn để gom giao dịch theo chuyến đi, sự kiện…</string>
+    <string name="tags_add">Thêm nhãn</string>
+    <string name="tags_new">Thêm nhãn</string>
+    <string name="tags_edit">Sửa nhãn</string>
+    <string name="tags_empty">Chưa có nhãn nào</string>
+    <string name="tags_usage">%1$d giao dịch</string>
+    <string name="tags_duplicate">Nhãn này đã tồn tại</string>
+    <string name="tags_delete_hint">Xoá nhãn chỉ gỡ nhãn khỏi giao dịch, giao dịch vẫn giữ nguyên.</string>
+    <string name="quick_title">Nhập nhanh</string>
+    <string name="quick_hint">vd: phở 50k, +lương 15tr</string>
+    <string name="suggest_title">Gợi ý</string>
+    <string name="filter_amount_min">Từ số tiền</string>
+    <string name="filter_amount_max">Đến số tiền</string>
 </resources>

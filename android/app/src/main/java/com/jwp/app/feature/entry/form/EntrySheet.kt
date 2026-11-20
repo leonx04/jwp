@@ -23,6 +23,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.core.di.appViewModel
 import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.entry.model.EntryRequest
+import com.jwp.app.feature.entry.quickadd.QuickAddField
+import com.jwp.app.feature.entry.suggest.TitleSuggestions
+import com.jwp.app.feature.entry.tagpicker.TagPicker
 import com.jwp.app.feature.lookup.category.displayName
 import com.jwp.app.R
 import com.jwp.app.ui.components.button.ButtonKind
@@ -79,6 +82,14 @@ fun EntrySheet(request: EntryRequest, onClose: () -> Unit) {
             )
         }
 
+        if (!state.editing) {
+            QuickAddField(
+                value = state.quickText,
+                onValueChange = viewModel::setQuickText,
+                onApply = viewModel::applyQuickText,
+            )
+        }
+
         JwpTextField(
             label = stringResource(R.string.field_amount),
             value = state.amountText,
@@ -100,6 +111,7 @@ fun EntrySheet(request: EntryRequest, onClose: () -> Unit) {
             value = state.title,
             onValueChange = viewModel::setTitle,
         )
+        TitleSuggestions(items = state.suggestions, onPick = viewModel::applySuggestion)
         JwpTextField(
             label = stringResource(R.string.field_note),
             value = state.note,
@@ -172,6 +184,8 @@ private fun TransactionFields(state: EntryFormState, viewModel: EntryFormViewMod
             )
         }
     }
+
+    TagPicker(tags = state.tags, selected = state.tagIds, onToggle = viewModel::toggleTag)
 }
 
 @OptIn(ExperimentalLayoutApi::class)

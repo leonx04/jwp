@@ -9,6 +9,7 @@ use crate::{
     core::{
         db,
         error::AppResult,
+        flow::Flow,
         money::{self, parse_signed_amount},
         state::AppState,
     },
@@ -23,7 +24,14 @@ use crate::{
             model::{Category, CategoryInput},
             repo as categories,
         },
+        quickadd::{logic as quickadd_logic, model::QuickEntry},
         settings::repo as settings,
+        suggestions::{model::TitleSuggestion, repo as suggestions},
+        tags::{
+            logic as tag_logic,
+            model::{Tag, TagInput},
+            repo as tags,
+        },
         transactions::{
             logic as transaction_logic,
             model::{FlowSummary, Transaction, TransactionFilter, TransactionInput},
@@ -155,6 +163,55 @@ impl JwpCore {
 
     pub fn archive_category(&self, id: i64, archived: bool) -> AppResult<Category> {
         categories::set_archived(&*self.state.db()?, id, archived, self.state.now_ms())
+    }
+
+    // ---- Tag ----
+
+    pub fn list_tags(&self) -> AppResult<Vec<Tag>> {
+        tags::list(&*self.state.db()?)
+    }
+
+    pub fn create_tag(&self, input: TagInput) -> AppResult<Tag> {
+        let clean = tag_logic::clean(&input)?;
+        tags::insert(&*self.state.db()?, &clean, self.state.now_ms())
+    }
+
+    pub fn update_tag(&self, id: i64, input: TagInput) -> AppResult<Tag> {
+        let clean = tag_logic::clean(&input)?;
+        tags::update(&*self.state.db()?, id, &clean, self.state.now_ms())
+    }
+
+    pub fn delete_tag(&self, id: i64) -> AppResult<()> {
+        tags::delete(&*self.state.db()?, id)
+    }
+
+    /// Mã các tag đang gắn vào một giao dịch.
+    pub fn transaction_tag_ids(&self, transaction_id: i64) -> AppResult<Vec<i64>> {
+        tags::ids_of(&*self.state.db()?, transaction_id)
+    }
+
+    /// Đặt đúng tập tag cho giao dịch (thay toàn bộ).
+    pub fn set_transaction_tags(&self, transaction_id: i64, tag_ids: Vec<i64>) -> AppResult<()> {
+        let conn = self.state.db()?;
+        transactions::get(&conn, transaction_id)?; // báo not_found nếu giao dịch không tồn tại
+        tags::set_for_transaction(&conn, transaction_id, &tag_ids)
+    }
+
+    // ---- Nhập nhanh & gợi ý ----
+
+    /// Hiểu câu nhập nhanh như "phở 50k" (không đụng DB).
+    pub fn parse_quick_entry(&self, text: String) -> QuickEntry {
+        quickadd_logic::parse(&text)
+    }
+
+    /// Gợi ý tiêu đề từ lịch sử, theo tiền tố.
+    pub fn suggest_titles(
+        &self,
+        prefix: String,
+        kind: Option<Flow>,
+        limit: u32,
+    ) -> AppResult<Vec<TitleSuggestion>> {
+        suggestions::suggest(&*self.state.db()?, &prefix, kind, limit)
     }
 
     // ---- Giao dịch ----

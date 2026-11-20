@@ -3,6 +3,7 @@ package com.jwp.app.feature.transactions.list
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -33,6 +34,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, onOpenItem: (TimelineIt
     val state by viewModel.state.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val search by viewModel.search.collectAsStateWithLifecycle()
+    val advanced by viewModel.advanced.collectAsStateWithLifecycle()
 
     LazyColumn(
         contentPadding = rememberContentPadding(),
@@ -50,6 +52,39 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, onOpenItem: (TimelineIt
                         onClick = { viewModel.setFilter(option) },
                     )
                 }
+            }
+        }
+        val tags = (state as? TransactionsUiState.Ready)?.tags.orEmpty()
+        if (tags.isNotEmpty()) {
+            item(key = "tags", contentType = "tags") {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    tags.forEach { tag ->
+                        JwpChip(
+                            text = tag.name,
+                            selected = advanced.tagId == tag.id,
+                            onClick = { viewModel.setTag(tag.id) },
+                        )
+                    }
+                }
+            }
+        }
+        item(key = "amounts", contentType = "amounts") {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                JwpTextField(
+                    label = stringResource(R.string.filter_amount_min),
+                    value = advanced.minAmountText,
+                    onValueChange = viewModel::setMinAmount,
+                    modifier = Modifier.weight(1f),
+                )
+                JwpTextField(
+                    label = stringResource(R.string.filter_amount_max),
+                    value = advanced.maxAmountText,
+                    onValueChange = viewModel::setMaxAmount,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
         item(key = "search", contentType = "search") {

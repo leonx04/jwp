@@ -47,7 +47,16 @@ pub struct TransactionFilter {
     /// Đến thời điểm này (không bao gồm), UTC ms.
     #[uniffi(default = None)]
     pub to: Option<i64>,
-    /// Tìm trong ghi chú.
+    /// Chỉ giao dịch gắn tag này.
+    #[uniffi(default = None)]
+    pub tag_id: Option<i64>,
+    /// Số tiền tối thiểu (bao gồm), đồng.
+    #[uniffi(default = None)]
+    pub min_amount: Option<i64>,
+    /// Số tiền tối đa (bao gồm), đồng.
+    #[uniffi(default = None)]
+    pub max_amount: Option<i64>,
+    /// Tìm trong tiêu đề và ghi chú (không phân biệt dấu).
     #[uniffi(default = None)]
     pub search: Option<String>,
     #[uniffi(default = None)]

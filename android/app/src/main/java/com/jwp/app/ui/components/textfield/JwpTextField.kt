@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.SolidColor
@@ -28,6 +29,7 @@ fun JwpTextField(
     modifier: Modifier = Modifier,
     placeholder: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
     textStyle: TextStyle = JwpTheme.type.body,
     singleLine: Boolean = true,
     minHeight: androidx.compose.ui.unit.Dp = Dimens.MinTouchTarget,
@@ -40,6 +42,7 @@ fun JwpTextField(
             onValueChange = onValueChange,
             singleLine = singleLine,
             keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions,
             textStyle = textStyle.copy(color = colors.text),
             cursorBrush = SolidColor(colors.accent),
             modifier = Modifier.fillMaxWidth(),

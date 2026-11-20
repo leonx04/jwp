@@ -6,6 +6,8 @@ import com.jwp.app.feature.entry.model.EntryKind
 import uniffi.jwp_core.Account
 import uniffi.jwp_core.Category
 import uniffi.jwp_core.Flow
+import uniffi.jwp_core.Tag
+import uniffi.jwp_core.TitleSuggestion
 import uniffi.jwp_core.TransferPair
 
 /** Trạng thái form nhập chi / thu / chuyển tiền (cả tạo mới lẫn sửa). */
@@ -29,6 +31,13 @@ data class EntryFormState(
     val accounts: List<Account> = emptyList(),
     val categories: List<Category> = emptyList(),
     val frequentPairs: List<TransferPair> = emptyList(),
+    /** Mọi nhãn có sẵn và các nhãn đang gắn vào giao dịch này. */
+    val tags: List<Tag> = emptyList(),
+    val tagIds: Set<Long> = emptySet(),
+    /** Gợi ý tiêu đề từ lịch sử, theo chữ đang gõ. */
+    val suggestions: List<TitleSuggestion> = emptyList(),
+    /** Câu nhập nhanh người dùng đang gõ (vd "phở 50k"). */
+    val quickText: String = "",
     val loading: Boolean = true,
     val saving: Boolean = false,
     /** Đã bấm xoá một lần; lần bấm thứ hai mới xoá thật. */

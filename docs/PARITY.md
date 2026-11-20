@@ -14,10 +14,10 @@ Trạng thái: ✅ xong · 🟡 một phần · ⬜ chưa làm. Cột "Phase" l�
 | Chuyển tiền giữa ví + phí; sửa; xoá; cặp ví hay dùng | ✅ | 5 |
 | Điều chỉnh số dư | ✅ | 5 |
 | Chi tiết ví (số dư, lịch sử riêng) | ✅ | 5 |
-| Tìm kiếm không dấu, lọc theo ví/danh mục/thời gian | 🟡 tìm không dấu xong; chưa lọc ví/danh mục/ngày | 6 |
-| Tag nhiều-nhiều, gợi ý tag, dọn tag | ⬜ | 6 |
-| Gợi ý thông minh (tiêu đề, danh mục, tag theo lịch sử và số tiền tương tự) | ⬜ | 6 |
-| Nhập nhanh bằng câu ("cafe 35k hôm qua momo") | ⬜ | 6 |
+| Tìm kiếm không dấu, lọc theo ví/danh mục/thời gian | 🟡 tìm không dấu, lọc nhãn và số tiền xong; lọc ví/danh mục/ngày ở lõi, chưa có giao diện | 6 |
+| Tag nhiều-nhiều, gợi ý tag, dọn tag | 🟡 nhãn nhiều-nhiều, quản lý, lọc xong; chưa gợi ý nhãn tự động | 6 |
+| Gợi ý thông minh (tiêu đề, danh mục, tag theo lịch sử và số tiền tương tự) | 🟡 gợi ý tiêu đề (kèm số tiền, ví, danh mục lần gần nhất) xong | 6 |
+| Nhập nhanh bằng câu ("cafe 35k hôm qua momo") | 🟡 số tiền, tiêu đề, thu/chi; chưa hiểu ngày và ví | 6 |
 | Đổ xăng (giá/lít, gợi ý lần trước) | ⬜ | 11 |
 
 ## B. Phân tích

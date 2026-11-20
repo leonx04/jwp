@@ -8,6 +8,8 @@ import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.entry.model.EntryRequest
 import com.jwp.app.R
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +19,8 @@ import uniffi.jwp_core.Account
 import uniffi.jwp_core.AppException
 import uniffi.jwp_core.Category
 import uniffi.jwp_core.Flow
+import uniffi.jwp_core.Tag
+import uniffi.jwp_core.TitleSuggestion
 import uniffi.jwp_core.parseAmount
 import uniffi.jwp_core.Transaction
 import uniffi.jwp_core.TransactionInput
@@ -27,11 +31,17 @@ import uniffi.jwp_core.TransferPair
 /** Số cặp ví hay chuyển gợi ý trong form. */
 private const val PAIR_SUGGESTIONS = 4u
 
+/** Số gợi ý tiêu đề tối đa và độ trễ chờ người dùng gõ xong. */
+private const val TITLE_SUGGESTIONS = 5u
+private const val SUGGEST_DEBOUNCE_MS = 200L
+
 /** Dữ liệu cần tải để dựng form: danh sách chọn và (khi sửa) bản ghi đang sửa. */
 private class EntryData(
     val accounts: List<Account>,
     val categories: List<Category>,
     val pairs: List<TransferPair>,
+    val tags: List<Tag>,
+    val tagIds: Set<Long>,
     val transaction: Transaction?,
     val transfer: Transfer?,
 )
@@ -72,6 +82,8 @@ class EntryFormViewModel(
                     accounts = accounts,
                     categories = core.listCategories(includeArchived = false),
                     pairs = core.frequentTransferPairs(PAIR_SUGGESTIONS),
+                    tags = core.listTags(),
+                    tagIds = transaction?.let { core.transactionTagIds(it.id).toSet() }.orEmpty(),
                     transaction = transaction,
                     transfer = transfer,
                 )
@@ -89,6 +101,8 @@ class EntryFormViewModel(
             accounts = data.accounts,
             categories = data.categories,
             frequentPairs = data.pairs,
+            tags = data.tags,
+            tagIds = data.tagIds,
             loading = false,
         )
         data.transaction?.let { tx ->
@@ -119,11 +133,84 @@ class EntryFormViewModel(
 
     // ---- Chỉnh sửa trường ----
 
-    fun setKind(value: EntryKind) = _state.update { it.copy(kind = value, errorRes = null) }
+    fun setKind(value: EntryKind) {
+        _state.update { it.copy(kind = value, errorRes = null) }
+        refreshSuggestions(_state.value.title)
+    }
 
     fun setAmount(value: String) = _state.update { it.copy(amountText = value, errorRes = null) }
 
-    fun setTitle(value: String) = _state.update { it.copy(title = value) }
+    private var suggestJob: Job? = null
+
+    fun setTitle(value: String) {
+        _state.update { it.copy(title = value) }
+        refreshSuggestions(value)
+    }
+
+    /** Gợi ý tiêu đề cũ khi tạo giao dịch mới; chờ một nhịp để không gọi DB theo từng phím. */
+    private fun refreshSuggestions(prefix: String) {
+        suggestJob?.cancel()
+        val current = _state.value
+        if (current.editing || current.isTransfer) {
+            _state.update { it.copy(suggestions = emptyList()) }
+            return
+        }
+        val flow = current.flow
+        suggestJob = viewModelScope.launch {
+            delay(SUGGEST_DEBOUNCE_MS)
+            val found = try {
+                gateway.query { it.suggestTitles(prefix.trim(), flow, TITLE_SUGGESTIONS) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emptyList()
+            }
+            // Bỏ gợi ý trùng đúng chữ đã gõ (không còn gì để gợi ý thêm)
+            _state.update { s -> s.copy(suggestions = found.filter { it.title != s.title.trim() }) }
+        }
+    }
+
+    /** Chọn một gợi ý: điền tiêu đề, và số tiền / ví / danh mục nếu người dùng chưa chọn. */
+    fun applySuggestion(item: TitleSuggestion) = _state.update {
+        val accountOk = it.accounts.any { account -> account.id == item.accountId }
+        it.copy(
+            title = item.title,
+            suggestions = emptyList(),
+            amountText = it.amountText.ifBlank { item.amount.toString() },
+            accountId = if (accountOk && it.accountId == null) item.accountId else it.accountId,
+            categoryId = it.categoryId ?: item.categoryId,
+        )
+    }
+
+    fun toggleTag(id: Long) = _state.update {
+        it.copy(tagIds = if (id in it.tagIds) it.tagIds - id else it.tagIds + id)
+    }
+
+    fun setQuickText(value: String) = _state.update { it.copy(quickText = value) }
+
+    /** Hiểu câu nhập nhanh và điền sẵn vào form (số tiền, tiêu đề, thu/chi). */
+    fun applyQuickText() {
+        val text = _state.value.quickText.trim()
+        if (text.isEmpty()) return
+        viewModelScope.launch {
+            val parsed = try {
+                gateway.query { it.parseQuickEntry(text) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                return@launch
+            }
+            _state.update {
+                it.copy(
+                    quickText = "",
+                    amountText = parsed.amount?.toString() ?: it.amountText,
+                    title = parsed.title.ifEmpty { it.title },
+                    kind = if (it.isTransfer) it.kind else parsed.kind.toEntryKind(),
+                    errorRes = null,
+                )
+            }
+        }
+    }
 
     fun setNote(value: String) = _state.update { it.copy(note = value) }
 
@@ -199,10 +286,11 @@ class EntryFormViewModel(
                 note = note,
                 occurredAt = s.whenMs,
             )
-            when (request) {
+            val saved = when (request) {
                 is EntryRequest.EditTransaction -> core.updateTransaction(request.id, input)
                 else -> core.createTransaction(input)
             }
+            core.setTransactionTags(saved.id, s.tagIds.toList())
         }
     }
 
@@ -233,3 +321,5 @@ class EntryFormViewModel(
         }
     }
 }
+
+private fun Flow.toEntryKind(): EntryKind = if (this == Flow.INCOME) EntryKind.INCOME else EntryKind.EXPENSE

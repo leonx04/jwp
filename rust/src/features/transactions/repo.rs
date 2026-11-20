@@ -230,8 +230,11 @@ pub fn list(conn: &Connection, filter: &TransactionFilter) -> AppResult<Vec<Tran
            AND (?4 IS NULL OR occurred_at >= ?4)
            AND (?5 IS NULL OR occurred_at < ?5)
            AND (?6 IS NULL OR search_key LIKE ?6 ESCAPE '{LIKE_ESCAPE}')
+           AND (?7 IS NULL OR id IN (SELECT transaction_id FROM transaction_tags WHERE tag_id = ?7))
+           AND (?8 IS NULL OR amount >= ?8)
+           AND (?9 IS NULL OR amount <= ?9)
          ORDER BY occurred_at DESC, id DESC
-         LIMIT ?7 OFFSET ?8"
+         LIMIT ?10 OFFSET ?11"
     );
     let mut stmt = conn.prepare(&sql)?;
     let rows = stmt.query_map(
@@ -242,6 +245,9 @@ pub fn list(conn: &Connection, filter: &TransactionFilter) -> AppResult<Vec<Tran
             filter.from,
             filter.to,
             search_pattern,
+            filter.tag_id,
+            filter.min_amount,
+            filter.max_amount,
             limit,
             offset
         ],
@@ -577,5 +583,37 @@ mod tests {
         let found = list(&conn, &hit).unwrap();
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].occurred_at, 1000);
+    }
+
+    #[test]
+    fn list_filters_by_tag_and_amount_range() {
+        let conn = open_in_memory().unwrap();
+        let acc = make_account(&conn, "A");
+        let small = add(&conn, &input(acc, Flow::Expense, 10_000, 1));
+        let big = add(&conn, &input(acc, Flow::Expense, 90_000, 2));
+        conn.execute(
+            "INSERT INTO tags (name, name_key, created_at, updated_at) VALUES ('T', 't', 1, 1)",
+            [],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO transaction_tags (transaction_id, tag_id) VALUES (?1, 1)",
+            params![big.id],
+        )
+        .unwrap();
+
+        let by_tag = TransactionFilter {
+            tag_id: Some(1),
+            ..Default::default()
+        };
+        assert_eq!(list(&conn, &by_tag).unwrap().len(), 1);
+        let range = TransactionFilter {
+            min_amount: Some(5_000),
+            max_amount: Some(10_000),
+            ..Default::default()
+        };
+        let got = list(&conn, &range).unwrap();
+        assert_eq!(got.len(), 1);
+        assert_eq!(got[0].id, small.id);
     }
 }

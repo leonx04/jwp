@@ -15,4 +15,7 @@ sealed interface SheetRequest {
 
     /** Tạo danh mục mới (`categoryId == null`, chọn chiều bằng `kind`) hoặc sửa danh mục. */
     data class CategoryForm(val categoryId: Long?, val kind: Flow) : SheetRequest
+
+    /** Tạo nhãn mới (tagId rỗng) hoặc sửa nhãn. */
+    data class TagForm(val tagId: Long?) : SheetRequest
 }

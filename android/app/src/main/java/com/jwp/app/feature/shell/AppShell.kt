@@ -42,6 +42,8 @@ import com.jwp.app.feature.settings.screen.SettingsScreen
 import com.jwp.app.feature.shell.navigation.AppTab
 import com.jwp.app.feature.shell.navigation.Route
 import com.jwp.app.feature.shell.navigation.SheetRequest
+import com.jwp.app.feature.tags.form.TagFormSheet
+import com.jwp.app.feature.tags.list.TagsScreen
 import com.jwp.app.feature.shell.navigation.ShellActions
 import com.jwp.app.feature.today.TodayScreen
 import com.jwp.app.feature.today.TodayViewModel
@@ -167,6 +169,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
         AppTab.SETTINGS -> SettingsScreen(
             viewModel = preferencesViewModel,
             onOpenCategories = { actions.openRoute(Route.Categories) },
+            onOpenTags = { actions.openRoute(Route.Tags) },
         )
     }
 }
@@ -183,6 +186,11 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
                 actions.openSheet(SheetRequest.Entry(EntryRequest.New(EntryKind.TRANSFER, route.accountId)))
             },
             onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
+        )
+        Route.Tags -> TagsScreen(
+            onBack = onBack,
+            onOpenTag = { actions.openSheet(SheetRequest.TagForm(it)) },
+            onAddTag = { actions.openSheet(SheetRequest.TagForm(null)) },
         )
         Route.Categories -> CategoriesScreen(
             onBack = onBack,
@@ -203,6 +211,7 @@ private fun SheetHost(sheet: SheetRequest?, onClose: () -> Unit) {
             kind = sheet.kind,
             onClose = onClose,
         )
+        is SheetRequest.TagForm -> TagFormSheet(tagId = sheet.tagId, onClose = onClose)
         null -> Unit
     }
 }

@@ -50,7 +50,7 @@ private fun ThemeMode.labelRes(): Int = when (this) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(viewModel: PreferencesViewModel, onOpenCategories: () -> Unit) {
+fun SettingsScreen(viewModel: PreferencesViewModel, onOpenCategories: () -> Unit, onOpenTags: () -> Unit) {
     val preferences by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var language by remember { mutableStateOf(AppLanguages.current(context)) }
@@ -65,6 +65,11 @@ fun SettingsScreen(viewModel: PreferencesViewModel, onOpenCategories: () -> Unit
                     title = stringResource(R.string.categories_title),
                     hint = stringResource(R.string.categories_hint),
                     onClick = onOpenCategories,
+                )
+                NavigationRow(
+                    title = stringResource(R.string.tags_title),
+                    hint = stringResource(R.string.tags_hint),
+                    onClick = onOpenTags,
                 )
             }
         }

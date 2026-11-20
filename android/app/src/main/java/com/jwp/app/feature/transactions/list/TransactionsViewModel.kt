@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.FlowPreview
 import uniffi.jwp_core.Flow
+import uniffi.jwp_core.parseAmount
 import uniffi.jwp_core.TransactionFilter
 import uniffi.jwp_core.TransferFilter
 
@@ -41,14 +42,17 @@ class TransactionsViewModel(
     private val _search = MutableStateFlow("")
     val search: StateFlow<String> = _search.asStateFlow()
 
+    private val _advanced = MutableStateFlow(AdvancedFilter())
+    val advanced: StateFlow<AdvancedFilter> = _advanced.asStateFlow()
+
     private val _limit = MutableStateFlow(PAGE_SIZE)
 
     /** Xoá chữ tìm thì áp dụng ngay; đang gõ thì chờ một nhịp. */
     private val debouncedSearch = _search.debounce { if (it.isEmpty()) 0L else SEARCH_DEBOUNCE_MS }
 
     val state: StateFlow<TransactionsUiState> =
-        combine(changes.version, _filter, debouncedSearch, _limit) { _, filter, search, limit ->
-            TransactionsQuery(filter, search.trim(), limit)
+        combine(changes.version, _filter, debouncedSearch, _limit, _advanced) { _, filter, search, limit, advanced ->
+            TransactionsQuery(filter, search.trim(), limit, advanced)
         }
             .mapLatest { load(it) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TransactionsUiState.Loading)
@@ -60,6 +64,17 @@ class TransactionsViewModel(
 
     fun setSearch(value: String) {
         _search.value = value
+        _limit.value = PAGE_SIZE
+    }
+
+    fun setTag(id: Long?) = updateAdvanced { it.copy(tagId = if (it.tagId == id) null else id) }
+
+    fun setMinAmount(value: String) = updateAdvanced { it.copy(minAmountText = value) }
+
+    fun setMaxAmount(value: String) = updateAdvanced { it.copy(maxAmountText = value) }
+
+    private fun updateAdvanced(change: (AdvancedFilter) -> AdvancedFilter) {
+        _advanced.update(change)
         _limit.value = PAGE_SIZE
     }
 
@@ -76,13 +91,20 @@ class TransactionsViewModel(
                 else -> null
             }
             val showTransactions = query.filter != TimelineFilter.TRANSFER
-            // Chuyển tiền không có ghi chú tìm kiếm, nên ẩn khi đang tìm.
-            val showTransfers = query.search.isEmpty() &&
+            // Chuyển tiền không có nhãn / số tiền kiểu này / ghi chú tìm kiếm, nên ẩn khi đang lọc.
+            val showTransfers = query.search.isEmpty() && !query.advanced.isActive &&
                 (query.filter == TimelineFilter.ALL || query.filter == TimelineFilter.TRANSFER)
 
             val transactions = if (showTransactions) {
                 core.listTransactions(
-                    TransactionFilter(kind = kind, search = query.search.ifEmpty { null }, limit = fetch),
+                    TransactionFilter(
+                        kind = kind,
+                        search = query.search.ifEmpty { null },
+                        tagId = query.advanced.tagId,
+                        minAmount = amountOrNull(query.advanced.minAmountText),
+                        maxAmount = amountOrNull(query.advanced.maxAmountText),
+                        limit = fetch,
+                    ),
                 )
             } else {
                 emptyList()
@@ -94,6 +116,7 @@ class TransactionsViewModel(
                 groups = groupByDay(merged.take(query.limit)),
                 lookups = core.loadLookups(),
                 canLoadMore = merged.size > query.limit,
+                tags = core.listTags(),
             )
         }
     } catch (e: CancellationException) {
@@ -102,3 +125,7 @@ class TransactionsViewModel(
         TransactionsUiState.Failure(e.errorMessageRes())
     }
 }
+
+/** Số tiền người dùng gõ; bỏ qua nếu trống hoặc chưa hợp lệ (đang gõ dở). */
+private fun amountOrNull(text: String): Long? =
+    text.trim().takeIf { it.isNotEmpty() }?.let { runCatching { parseAmount(it) }.getOrNull() }
