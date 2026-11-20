@@ -6,13 +6,16 @@ use super::{
     logic::{self, CleanFilter, CleanTransaction, LIKE_ESCAPE},
     model::{Transaction, TransactionFilter, TransactionInput},
 };
-use crate::core::{
-    error::{AppError, AppResult},
-    flow::Flow,
+use crate::{
+    core::{
+        error::{AppError, AppResult},
+        flow::Flow,
+    },
+    features::accounts::repo as accounts,
 };
 
 const SELECT: &str = "
-    SELECT id, account_id, category_id, kind, amount, note, occurred_at
+    SELECT id, account_id, category_id, kind, amount, note, occurred_at, is_adjustment
     FROM transactions";
 
 fn map_row(row: &Row<'_>) -> rusqlite::Result<Transaction> {
@@ -24,6 +27,7 @@ fn map_row(row: &Row<'_>) -> rusqlite::Result<Transaction> {
         amount: row.get(4)?,
         note: row.get(5)?,
         occurred_at: row.get(6)?,
+        is_adjustment: row.get(7)?,
     })
 }
 
@@ -90,6 +94,35 @@ pub fn insert(
         ],
     )?;
     get(conn, conn.last_insert_rowid())
+}
+
+/// Đưa số dư ví về đúng `target` bằng một giao dịch bù chênh lệch (không danh mục).
+/// Trả `None` nếu số dư đã khớp, không cần điều chỉnh.
+pub fn adjust_balance(
+    conn: &Connection,
+    account_id: i64,
+    target: i64,
+    occurred_at: i64,
+    now_ms: i64,
+) -> AppResult<Option<Transaction>> {
+    let account = accounts::get(conn, account_id)?;
+    if account.archived {
+        return Err(AppError::InvalidInput("account archived".into()));
+    }
+    if occurred_at <= 0 {
+        return Err(AppError::InvalidInput("occurred_at".into()));
+    }
+    let Some((kind, amount)) = logic::adjustment(account.balance, target)? else {
+        return Ok(None);
+    };
+    conn.execute(
+        "INSERT INTO transactions
+            (account_id, category_id, kind, amount, note, occurred_at, is_adjustment,
+             created_at, updated_at)
+         VALUES (?1, NULL, ?2, ?3, NULL, ?4, 1, ?5, ?5)",
+        params![account_id, kind, amount, occurred_at, now_ms],
+    )?;
+    get(conn, conn.last_insert_rowid()).map(Some)
 }
 
 pub fn update(
@@ -250,6 +283,48 @@ mod tests {
         assert_eq!(get_account(&conn, acc).unwrap().balance, 750_000);
         delete(&conn, spend.id).unwrap();
         assert_eq!(get_account(&conn, acc).unwrap().balance, 1_000_000);
+    }
+
+    #[test]
+    fn adjust_balance_makes_balance_match_target() {
+        let conn = open_in_memory().unwrap();
+        let acc = make_account(&conn, "A");
+        add(&conn, &input(acc, Flow::Income, 1_000, 1000));
+
+        let up = adjust_balance(&conn, acc, 1_500, 2000, 1).unwrap().unwrap();
+        assert_eq!(
+            (up.kind, up.amount, up.is_adjustment),
+            (Flow::Income, 500, true)
+        );
+        assert_eq!(get_account(&conn, acc).unwrap().balance, 1_500);
+
+        let down = adjust_balance(&conn, acc, 200, 3000, 1).unwrap().unwrap();
+        assert_eq!((down.kind, down.amount), (Flow::Expense, 1_300));
+        assert_eq!(get_account(&conn, acc).unwrap().balance, 200);
+
+        assert!(adjust_balance(&conn, acc, 200, 4000, 1).unwrap().is_none());
+    }
+
+    #[test]
+    fn adjust_balance_rejects_archived_and_unknown() {
+        let conn = open_in_memory().unwrap();
+        let acc = make_account(&conn, "A");
+        set_archived(&conn, acc, true, 2).unwrap();
+        assert_eq!(
+            adjust_balance(&conn, acc, 5, 1000, 1).unwrap_err().code(),
+            "invalid_input"
+        );
+        assert_eq!(
+            adjust_balance(&conn, 999, 5, 1000, 1).unwrap_err().code(),
+            "not_found"
+        );
+    }
+
+    #[test]
+    fn manual_transactions_are_not_adjustments() {
+        let conn = open_in_memory().unwrap();
+        let acc = make_account(&conn, "A");
+        assert!(!add(&conn, &input(acc, Flow::Income, 5, 1000)).is_adjustment);
     }
 
     #[test]

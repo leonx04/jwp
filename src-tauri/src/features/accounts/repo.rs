@@ -8,14 +8,18 @@ use super::{
 };
 use crate::core::error::{AppError, AppResult};
 
-/// Số dư = số dư ban đầu + tổng thu − tổng chi.
+/// Số dư = số dư ban đầu + thu − chi + tiền chuyển đến − (tiền chuyển đi + phí).
+/// Dùng truy vấn con riêng cho từng bảng để các phép JOIN không nhân đôi dòng.
 const SELECT_WITH_BALANCE: &str = "
     SELECT a.id, a.name, a.kind, a.initial_balance,
-           a.initial_balance + COALESCE(SUM(
-               CASE t.kind WHEN 'income' THEN t.amount ELSE -t.amount END), 0) AS balance,
+           a.initial_balance
+             + COALESCE((SELECT SUM(CASE t.kind WHEN 'income' THEN t.amount ELSE -t.amount END)
+                         FROM transactions t WHERE t.account_id = a.id), 0)
+             + COALESCE((SELECT SUM(f.amount) FROM transfers f WHERE f.to_account_id = a.id), 0)
+             - COALESCE((SELECT SUM(f.amount + f.fee) FROM transfers f
+                         WHERE f.from_account_id = a.id), 0) AS balance,
            a.color, a.include_in_total, a.archived
-    FROM accounts a
-    LEFT JOIN transactions t ON t.account_id = a.id";
+    FROM accounts a";
 
 fn map_row(row: &Row<'_>) -> rusqlite::Result<Account> {
     Ok(Account {
@@ -35,7 +39,7 @@ pub fn list(conn: &Connection, include_archived: bool) -> AppResult<Vec<Account>
     let sql = format!(
         "{SELECT_WITH_BALANCE}
          WHERE (?1 OR a.archived = 0)
-         GROUP BY a.id ORDER BY a.sort_order, a.id"
+         ORDER BY a.sort_order, a.id"
     );
     let mut stmt = conn.prepare(&sql)?;
     let rows = stmt.query_map(params![include_archived], map_row)?;
@@ -43,7 +47,7 @@ pub fn list(conn: &Connection, include_archived: bool) -> AppResult<Vec<Account>
 }
 
 pub fn get(conn: &Connection, id: i64) -> AppResult<Account> {
-    let sql = format!("{SELECT_WITH_BALANCE} WHERE a.id = ?1 GROUP BY a.id");
+    let sql = format!("{SELECT_WITH_BALANCE} WHERE a.id = ?1");
     conn.query_row(&sql, params![id], map_row)
         .optional()?
         .ok_or_else(|| AppError::NotFound(format!("account {id}")))

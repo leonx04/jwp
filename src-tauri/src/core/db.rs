@@ -10,6 +10,7 @@ use super::error::{AppError, AppResult};
 const MIGRATIONS: &[&str] = &[
     include_str!("../../migrations/0001_init.sql"),
     include_str!("../../migrations/0002_accounts_transactions.sql"),
+    include_str!("../../migrations/0003_transfers.sql"),
 ];
 
 /// Mở (hoặc tạo) file DB rồi chạy các migration còn thiếu.

@@ -3,6 +3,7 @@
 use super::model::{TransactionFilter, TransactionInput};
 use crate::core::{
     error::{AppError, AppResult},
+    flow::Flow,
     money::MAX_AMOUNT,
     validate::clean_optional_text,
 };
@@ -27,6 +28,26 @@ pub fn clean(input: &TransactionInput) -> AppResult<CleanTransaction> {
     Ok(CleanTransaction {
         note: clean_optional_text(input.note.as_deref(), MAX_NOTE_LEN)?,
     })
+}
+
+/// Giao dịch cần tạo để đưa số dư từ `current` về `target`.
+/// Trả `None` nếu đã khớp. Thiếu tiền thì ghi thu, thừa tiền thì ghi chi.
+pub fn adjustment(current: i64, target: i64) -> AppResult<Option<(Flow, i64)>> {
+    if target.unsigned_abs() > MAX_AMOUNT.unsigned_abs() {
+        return Err(AppError::InvalidInput("target balance".into()));
+    }
+    let diff = target
+        .checked_sub(current)
+        .ok_or_else(|| AppError::InvalidInput("balance overflow".into()))?;
+    if diff == 0 {
+        return Ok(None);
+    }
+    let flow = if diff > 0 {
+        Flow::Income
+    } else {
+        Flow::Expense
+    };
+    Ok(Some((flow, diff.abs())))
 }
 
 /// Bộ lọc đã chuẩn hoá để đưa vào SQL.
@@ -103,6 +124,16 @@ mod tests {
         );
         assert_eq!(clean(&input(1, Some("   "))).unwrap().note, None);
         assert!(clean(&input(1, Some(&"a".repeat(MAX_NOTE_LEN + 1)))).is_err());
+    }
+
+    #[test]
+    fn adjustment_direction_and_size() {
+        assert_eq!(adjustment(100, 100).unwrap(), None);
+        assert_eq!(adjustment(100, 350).unwrap(), Some((Flow::Income, 250)));
+        assert_eq!(adjustment(100, 40).unwrap(), Some((Flow::Expense, 60)));
+        assert_eq!(adjustment(-50, 25).unwrap(), Some((Flow::Income, 75)));
+        assert!(adjustment(0, MAX_AMOUNT + 1).is_err());
+        assert!(adjustment(i64::MIN, MAX_AMOUNT).is_err());
     }
 
     #[test]

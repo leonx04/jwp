@@ -16,3 +16,19 @@ export function updateTransaction(id: number, input: TransactionInput): Promise<
 export function deleteTransaction(id: number): Promise<void> {
   return invoke<void>('delete_transaction', { id });
 }
+
+/**
+ * Đưa số dư ví về đúng `targetBalance` bằng một giao dịch bù chênh lệch.
+ * Trả `null` nếu số dư đã khớp.
+ */
+export function adjustAccountBalance(
+  accountId: number,
+  targetBalance: number,
+  occurredAt: number,
+): Promise<Transaction | null> {
+  return invoke<Transaction | null>('adjust_account_balance', {
+    accountId,
+    targetBalance,
+    occurredAt,
+  });
+}

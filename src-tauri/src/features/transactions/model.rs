@@ -14,6 +14,8 @@ pub struct Transaction {
     pub note: Option<String>,
     /// Thời điểm xảy ra, UTC mili-giây.
     pub occurred_at: i64,
+    /// Giao dịch sinh ra khi điều chỉnh số dư; thống kê nên bỏ qua loại này.
+    pub is_adjustment: bool,
 }
 
 /// Dữ liệu tạo hoặc sửa giao dịch.

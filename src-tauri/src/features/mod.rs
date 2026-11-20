@@ -5,3 +5,4 @@ pub mod categories;
 pub mod money;
 pub mod settings;
 pub mod transactions;
+pub mod transfers;

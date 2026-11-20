@@ -33,10 +33,16 @@ pub fn run() {
             features::money::commands::parse_amount,
             features::settings::commands::get_setting,
             features::settings::commands::set_setting,
+            features::transactions::commands::adjust_account_balance,
             features::transactions::commands::create_transaction,
             features::transactions::commands::delete_transaction,
             features::transactions::commands::list_transactions,
             features::transactions::commands::update_transaction,
+            features::transfers::commands::create_transfer,
+            features::transfers::commands::delete_transfer,
+            features::transfers::commands::get_frequent_transfer_pairs,
+            features::transfers::commands::list_transfers,
+            features::transfers::commands::update_transfer,
         ])
         .run(tauri::generate_context!());
 
