@@ -11,7 +11,8 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
     "check:rust": "cargo fmt --manifest-path src-tauri/Cargo.toml --check && cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --manifest-path src-tauri/Cargo.toml",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "check:web": "npm run check:i18n && tsc --noEmit && prettier --check \"src/**/*.{ts,tsx,css}\"",
+    "test:web": "vitest run",
+    "check:web": "npm run check:i18n && tsc --noEmit && vitest run && prettier --check \"src/**/*.{ts,tsx,css}\"",
     "check": "npm run check:rust && npm run check:web"
   },
   "dependencies": {
@@ -29,6 +30,7 @@
     "@vitejs/plugin-react": "^6.0.2",
     "prettier": "^3.10.1",
     "typescript": "~6.0.3",
-    "vite": "^8.0.16"
+    "vite": "^8.0.16",
+    "vitest": "^5.1.1"
   }
 }

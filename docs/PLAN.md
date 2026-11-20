@@ -13,8 +13,8 @@ Tham khảo tính năng từ app JWP (Expo) ở `../JWP`, viết lại logic b�
 ## Phase
 | # | Phase | Kết quả kiểm tra được |
 |---|---|---|
-| 0 | Nền tảng: khung Tauri, `cargo test`, build desktop, target Android | `cargo test` + `tauri dev` chạy |
-| 1 | Lõi dữ liệu: SQLite, migration, định dạng tiền VND | test money + migration |
+| 0 ✅ | Nền tảng: khung Tauri, `cargo test`, build desktop, target Android | `cargo test` + `tauri dev` chạy |
+| 1 ✅ | Lõi dữ liệu: SQLite, migration, định dạng tiền VND | test money + migration |
 | 2 | Ví, danh mục, giao dịch thu/chi (CRUD) + số dư | test số dư |
 | 3 | Chuyển tiền giữa ví, phí, điều chỉnh số dư | test chuyển ví |
 | 4 | UI chính: Hôm nay / Giao dịch / Ví, theme sáng-tối, ẩn số dư | chạy trên desktop |
