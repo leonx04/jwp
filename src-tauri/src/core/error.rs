@@ -9,10 +9,6 @@ pub type AppResult<T> = Result<T, AppError>;
 pub enum AppError {
     #[error("database error: {0}")]
     Database(#[from] rusqlite::Error),
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "sẽ dùng từ Phase 2 (ví, giao dịch)")
-    )]
     #[error("not found: {0}")]
     NotFound(String),
     #[error("invalid input: {0}")]

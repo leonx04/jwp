@@ -80,7 +80,6 @@ fn parse_decimal(num: &str, multiplier: i64) -> Option<i64> {
     Some(value)
 }
 
-#[cfg_attr(not(test), expect(dead_code, reason = "sẽ dùng từ Phase 2 (số dư ví)"))]
 /// Cộng nhiều khoản, báo lỗi nếu tràn số thay vì cộng sai âm thầm.
 pub fn checked_sum(values: impl IntoIterator<Item = i64>) -> AppResult<i64> {
     values

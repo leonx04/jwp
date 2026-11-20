@@ -7,7 +7,10 @@ use rusqlite::Connection;
 use super::error::{AppError, AppResult};
 
 /// Danh sách migration theo thứ tự. KHÔNG sửa migration đã phát hành, chỉ thêm mới.
-const MIGRATIONS: &[&str] = &[include_str!("../../migrations/0001_init.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("../../migrations/0001_init.sql"),
+    include_str!("../../migrations/0002_accounts_transactions.sql"),
+];
 
 /// Mở (hoặc tạo) file DB rồi chạy các migration còn thiếu.
 pub fn open(path: &Path) -> AppResult<Connection> {

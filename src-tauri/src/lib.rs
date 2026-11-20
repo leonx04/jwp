@@ -21,9 +21,22 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            features::accounts::commands::archive_account,
+            features::accounts::commands::create_account,
+            features::accounts::commands::get_total_balance,
+            features::accounts::commands::list_accounts,
+            features::accounts::commands::update_account,
+            features::categories::commands::archive_category,
+            features::categories::commands::create_category,
+            features::categories::commands::list_categories,
+            features::categories::commands::update_category,
             features::money::commands::parse_amount,
             features::settings::commands::get_setting,
             features::settings::commands::set_setting,
+            features::transactions::commands::create_transaction,
+            features::transactions::commands::delete_transaction,
+            features::transactions::commands::list_transactions,
+            features::transactions::commands::update_transaction,
         ])
         .run(tauri::generate_context!());
 

@@ -1,0 +1,19 @@
+{
+  "expense": {
+    "food": "Ăn uống",
+    "transport": "Di chuyển",
+    "shopping": "Mua sắm",
+    "bills": "Hoá đơn",
+    "housing": "Nhà ở",
+    "health": "Sức khoẻ",
+    "entertainment": "Giải trí",
+    "education": "Giáo dục",
+    "other_expense": "Chi khác"
+  },
+  "income": {
+    "salary": "Lương",
+    "bonus": "Thưởng",
+    "gift": "Quà tặng",
+    "other_income": "Thu khác"
+  }
+}

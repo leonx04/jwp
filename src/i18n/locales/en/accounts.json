@@ -1,0 +1,9 @@
+{
+  "kind": {
+    "cash": "Cash",
+    "bank": "Bank",
+    "ewallet": "E-wallet",
+    "credit": "Credit card",
+    "other": "Other"
+  }
+}

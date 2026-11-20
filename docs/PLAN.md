@@ -15,7 +15,7 @@ Tham khảo tính năng từ app JWP (Expo) ở `../JWP`, viết lại logic b�
 |---|---|---|
 | 0 ✅ | Nền tảng: khung Tauri, `cargo test`, kiểm tra tự động (target Android dời sang Phase 10; chạy `tauri dev` kiểm ở Phase 4) | `npm run check` xanh |
 | 1 ✅ | Lõi dữ liệu: SQLite, migration, định dạng tiền VND | test money + migration |
-| 2 | Ví, danh mục, giao dịch thu/chi (CRUD) + số dư | test số dư |
+| 2 ✅ | Ví, danh mục, giao dịch thu/chi (CRUD) + số dư | test số dư |
 | 3 | Chuyển tiền giữa ví, phí, điều chỉnh số dư | test chuyển ví |
 | 4 | UI chính: Hôm nay / Giao dịch / Ví, theme sáng-tối, ẩn số dư | chạy trên desktop |
 | 5 | Tag, tìm kiếm, lọc, gợi ý theo lịch sử | test gợi ý |
