@@ -1,9 +1,0 @@
-{
-  "kind": {
-    "cash": "Tiền mặt",
-    "bank": "Ngân hàng",
-    "ewallet": "Ví điện tử",
-    "credit": "Thẻ tín dụng",
-    "other": "Khác"
-  }
-}

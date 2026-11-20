@@ -1,0 +1,27 @@
+package com.jwp.app.feature.today
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
+import com.jwp.app.core.timeline.DayGroup
+import com.jwp.app.feature.lookup.Lookups
+
+/** Số dòng "Gần đây" trên màn Hôm nay. */
+const val RECENT_COUNT = 5
+
+/** Trạng thái màn Hôm nay. */
+sealed interface TodayUiState {
+    data object Loading : TodayUiState
+
+    @Immutable
+    data class Ready(
+        val totalBalance: Long,
+        val monthIncome: Long,
+        val monthExpense: Long,
+        /** Chưa có ví nào: hiện hướng dẫn tạo ví thay vì số liệu. */
+        val hasAccounts: Boolean,
+        val recent: List<DayGroup>,
+        val lookups: Lookups,
+    ) : TodayUiState
+
+    data class Failure(@StringRes val messageRes: Int) : TodayUiState
+}

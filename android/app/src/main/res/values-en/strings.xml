@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English. Every key must also exist in values/strings.xml (Vietnamese); a unit test checks this. -->
+<resources>
+    <string name="app_name">JWP</string>
+    <string name="app_tagline">Personal expense manager</string>
+
+    <!-- Tabs -->
+    <string name="tab_today">Today</string>
+    <string name="tab_transactions">Transactions</string>
+    <string name="tab_accounts">Accounts</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Common actions and states -->
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_close">Close</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_add">Add</string>
+    <string name="state_loading">Loading…</string>
+    <string name="state_saving">Saving…</string>
+
+    <!-- Fields -->
+    <string name="field_amount">Amount</string>
+    <string name="field_note">Note</string>
+    <string name="field_name">Name</string>
+    <string name="field_account">Account</string>
+    <string name="field_category">Category</string>
+    <string name="field_date">Date &amp; time</string>
+
+    <!-- Income / expense -->
+    <string name="flow_income">Income</string>
+    <string name="flow_expense">Expense</string>
+    <string name="flow_transfer">Transfer</string>
+    <string name="flow_all">All</string>
+
+    <!-- Today -->
+    <string name="today_total_balance">Total balance</string>
+    <string name="today_income_month">Income this month</string>
+    <string name="today_expense_month">Expenses this month</string>
+    <string name="today_recent">Recent</string>
+    <string name="today_see_all">See all</string>
+    <string name="today_add_expense">Add expense</string>
+    <string name="today_add_income">Add income</string>
+    <string name="today_no_accounts_title">Start with an account</string>
+    <string name="today_no_accounts_hint">Create an account (cash, bank...) to start tracking.</string>
+    <string name="today_create_account">Create your first account</string>
+    <string name="today_no_transactions">No transactions yet.</string>
+
+    <!-- Transactions -->
+    <string name="tx_title_new">Add transaction</string>
+    <string name="tx_title_edit">Edit transaction</string>
+    <string name="tx_amount_hint">Type 50k, 1.5m or 1,500,000</string>
+    <string name="tx_invalid_amount">That amount is not valid.</string>
+    <string name="tx_no_category">No category</string>
+    <string name="tx_uncategorized">Uncategorized</string>
+    <string name="tx_empty">No transactions.</string>
+    <string name="tx_adjustment">Balance adjustment</string>
+    <string name="tx_fee_note">fee %1$s</string>
+    <string name="tx_need_account">Create an account before adding transactions.</string>
+    <string name="transfer_route">%1$s → %2$s</string>
+
+    <!-- Accounts -->
+    <string name="accounts_title">Accounts</string>
+    <string name="accounts_total">Total balance</string>
+    <string name="accounts_new">Add account</string>
+    <string name="accounts_kind">Account type</string>
+    <string name="accounts_initial_balance">Starting balance</string>
+    <string name="accounts_include_in_total">Include in total balance</string>
+    <string name="accounts_empty">No accounts yet.</string>
+    <string name="account_kind_cash">Cash</string>
+    <string name="account_kind_bank">Bank</string>
+    <string name="account_kind_ewallet">E-wallet</string>
+    <string name="account_kind_credit">Credit card</string>
+    <string name="account_kind_other">Other</string>
+
+    <!-- Default categories (match the keys in the database) -->
+    <string name="category_food">Food &amp; drink</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_bills">Bills</string>
+    <string name="category_housing">Housing</string>
+    <string name="category_health">Health</string>
+    <string name="category_entertainment">Entertainment</string>
+    <string name="category_education">Education</string>
+    <string name="category_other_expense">Other expenses</string>
+    <string name="category_salary">Salary</string>
+    <string name="category_bonus">Bonus</string>
+    <string name="category_gift">Gifts</string>
+    <string name="category_other_income">Other income</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_amoled">AMOLED</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system">System</string>
+    <string name="language_vi">Tiếng Việt</string>
+    <string name="language_en">English</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_hide_balance">Hide balances</string>
+    <string name="settings_hide_balance_hint">Mask money amounts with dots.</string>
+    <string name="settings_about">Your data stays on this device and is never sent anywhere.</string>
+
+    <!-- Errors (match the error kinds of the Rust core) -->
+    <string name="error_database">Could not read or write data on this device.</string>
+    <string name="error_not_found">Data not found.</string>
+    <string name="error_invalid_input">The input is not valid.</string>
+    <string name="error_unknown">Something went wrong. Please try again.</string>
+
+    <!-- Accessibility -->
+    <string name="a11y_hide_balance">Hide balances</string>
+    <string name="a11y_show_balance">Show balances</string>
+    <string name="a11y_add_transaction">Add transaction</string>
+</resources>

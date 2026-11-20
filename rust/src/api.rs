@@ -1,0 +1,217 @@
+//! Giao diện công khai cho Kotlin (UniFFI). Lớp mỏng: kiểm tra đầu vào (logic) rồi gọi repo.
+//!
+//! Mọi hàm ở đây chạy đồng bộ; phía Kotlin gọi từ luồng nền (`Dispatchers.IO`),
+//! không bao giờ gọi trên luồng giao diện.
+
+use std::{path::Path, sync::Arc};
+
+use crate::{
+    core::{
+        db,
+        error::AppResult,
+        money::{self, parse_signed_amount},
+        state::AppState,
+    },
+    features::{
+        accounts::{
+            logic as account_logic,
+            model::{Account, AccountInput},
+            repo as accounts,
+        },
+        categories::{
+            model::{Category, CategoryInput},
+            repo as categories,
+        },
+        settings::repo as settings,
+        transactions::{
+            logic as transaction_logic,
+            model::{FlowSummary, Transaction, TransactionFilter, TransactionInput},
+            repo as transactions,
+        },
+        transfers::{
+            logic as transfer_logic,
+            model::{Transfer, TransferFilter, TransferInput, TransferPair},
+            repo as transfers,
+        },
+    },
+};
+
+/// Số cặp ví gợi ý mặc định khi chuyển tiền.
+const DEFAULT_PAIR_LIMIT: u32 = 5;
+
+/// Lõi ứng dụng: giữ kết nối SQLite và đồng hồ. Tạo một lần khi app khởi động.
+#[derive(uniffi::Object)]
+pub struct JwpCore {
+    state: AppState,
+}
+
+#[uniffi::export]
+impl JwpCore {
+    /// Mở (hoặc tạo) file dữ liệu tại `db_path` và chạy các migration còn thiếu.
+    #[uniffi::constructor]
+    pub fn open(db_path: String) -> AppResult<Arc<Self>> {
+        let conn = db::open(Path::new(&db_path))?;
+        Ok(Arc::new(Self {
+            state: AppState::new(conn),
+        }))
+    }
+
+    // ---- Cài đặt ----
+
+    /// Đọc một cài đặt; `None` nếu chưa đặt.
+    pub fn get_setting(&self, key: String) -> AppResult<Option<String>> {
+        settings::get(&*self.state.db()?, &key)
+    }
+
+    pub fn set_setting(&self, key: String, value: String) -> AppResult<()> {
+        settings::set(&*self.state.db()?, &key, &value, self.state.now_ms())
+    }
+
+    // ---- Ví ----
+
+    pub fn list_accounts(&self, include_archived: bool) -> AppResult<Vec<Account>> {
+        accounts::list(&*self.state.db()?, include_archived)
+    }
+
+    pub fn create_account(&self, input: AccountInput) -> AppResult<Account> {
+        let clean = account_logic::clean(&input)?;
+        accounts::insert(
+            &*self.state.db()?,
+            input.kind,
+            &clean,
+            input.include_in_total,
+            self.state.now_ms(),
+        )
+    }
+
+    pub fn update_account(&self, id: i64, input: AccountInput) -> AppResult<Account> {
+        let clean = account_logic::clean(&input)?;
+        accounts::update(
+            &*self.state.db()?,
+            id,
+            input.kind,
+            &clean,
+            input.include_in_total,
+            self.state.now_ms(),
+        )
+    }
+
+    /// Lưu trữ hoặc bỏ lưu trữ ví (không xoá để giữ lịch sử).
+    pub fn archive_account(&self, id: i64, archived: bool) -> AppResult<Account> {
+        accounts::set_archived(&*self.state.db()?, id, archived, self.state.now_ms())
+    }
+
+    /// Tổng số dư các ví được tính vào tổng.
+    pub fn total_balance(&self) -> AppResult<i64> {
+        account_logic::total_balance(&accounts::list(&*self.state.db()?, false)?)
+    }
+
+    // ---- Danh mục ----
+
+    pub fn list_categories(&self, include_archived: bool) -> AppResult<Vec<Category>> {
+        categories::list(&*self.state.db()?, include_archived)
+    }
+
+    pub fn create_category(&self, input: CategoryInput) -> AppResult<Category> {
+        categories::insert(
+            &*self.state.db()?,
+            &input.name,
+            input.kind,
+            input.color.as_deref(),
+            self.state.now_ms(),
+        )
+    }
+
+    pub fn update_category(&self, id: i64, input: CategoryInput) -> AppResult<Category> {
+        categories::update(
+            &*self.state.db()?,
+            id,
+            &input.name,
+            input.color.as_deref(),
+            self.state.now_ms(),
+        )
+    }
+
+    pub fn archive_category(&self, id: i64, archived: bool) -> AppResult<Category> {
+        categories::set_archived(&*self.state.db()?, id, archived, self.state.now_ms())
+    }
+
+    // ---- Giao dịch ----
+
+    pub fn list_transactions(&self, filter: TransactionFilter) -> AppResult<Vec<Transaction>> {
+        transactions::list(&*self.state.db()?, &filter)
+    }
+
+    pub fn create_transaction(&self, input: TransactionInput) -> AppResult<Transaction> {
+        let clean = transaction_logic::clean(&input)?;
+        transactions::insert(&*self.state.db()?, &input, &clean, self.state.now_ms())
+    }
+
+    pub fn update_transaction(&self, id: i64, input: TransactionInput) -> AppResult<Transaction> {
+        let clean = transaction_logic::clean(&input)?;
+        transactions::update(&*self.state.db()?, id, &input, &clean, self.state.now_ms())
+    }
+
+    pub fn delete_transaction(&self, id: i64) -> AppResult<()> {
+        transactions::delete(&*self.state.db()?, id)
+    }
+
+    /// Đưa số dư ví về đúng `target_balance` bằng một giao dịch bù chênh lệch.
+    /// Trả `None` nếu số dư đã khớp.
+    pub fn adjust_balance(
+        &self,
+        account_id: i64,
+        target_balance: i64,
+        occurred_at: i64,
+    ) -> AppResult<Option<Transaction>> {
+        transactions::adjust_balance(
+            &*self.state.db()?,
+            account_id,
+            target_balance,
+            occurred_at,
+            self.state.now_ms(),
+        )
+    }
+
+    /// Tổng thu/chi trong `[from, to)` (UTC ms); bỏ qua điều chỉnh số dư.
+    pub fn flow_summary(&self, from: i64, to: i64) -> AppResult<FlowSummary> {
+        transactions::summary(&*self.state.db()?, from, to)
+    }
+
+    // ---- Chuyển tiền ----
+
+    pub fn list_transfers(&self, filter: TransferFilter) -> AppResult<Vec<Transfer>> {
+        transfers::list(&*self.state.db()?, &filter)
+    }
+
+    pub fn create_transfer(&self, input: TransferInput) -> AppResult<Transfer> {
+        let clean = transfer_logic::clean(&input)?;
+        transfers::insert(&*self.state.db()?, &input, &clean, self.state.now_ms())
+    }
+
+    pub fn update_transfer(&self, id: i64, input: TransferInput) -> AppResult<Transfer> {
+        let clean = transfer_logic::clean(&input)?;
+        transfers::update(&*self.state.db()?, id, &input, &clean, self.state.now_ms())
+    }
+
+    pub fn delete_transfer(&self, id: i64) -> AppResult<()> {
+        transfers::delete(&*self.state.db()?, id)
+    }
+
+    /// Các cặp ví hay chuyển nhất, để gợi ý nhanh.
+    pub fn frequent_transfer_pairs(&self, limit: Option<u32>) -> AppResult<Vec<TransferPair>> {
+        transfers::frequent_pairs(&*self.state.db()?, limit.unwrap_or(DEFAULT_PAIR_LIMIT))
+    }
+}
+
+/// Đọc số tiền người dùng gõ (`1,5tr`, `50k`, `1.500.000`) thành số đồng. Không âm.
+#[uniffi::export]
+pub fn parse_amount(input: String) -> AppResult<i64> {
+    money::parse_amount(&input)
+}
+
+/// Như `parse_amount` nhưng cho phép dấu `-` phía trước (số dư có thể âm).
+#[uniffi::export]
+pub fn parse_amount_signed(input: String) -> AppResult<i64> {
+    parse_signed_amount(&input)
+}

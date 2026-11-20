@@ -1,95 +1,125 @@
-# Quy tắc code — JWP-Rust
+# Quy tắc code: JWP-Rust
+
+App Android: giao diện Kotlin + Jetpack Compose, lõi Rust (SQLite, nghiệp vụ) nối qua UniFFI.
 
 ## 1. Cấu trúc thư mục
 
-Chia theo **tính năng** (feature), mỗi tính năng tự chứa đủ các tầng. Phần dùng chung nằm ở `core/` (Rust) và `lib/`, `components/` (React).
+Chia theo **tính năng**. Phần dùng chung nằm ở `core/` (Rust, Kotlin) và `ui/` (Kotlin).
 
 ```
 JWP-Rust/
-├── docs/                      # PLAN.md, CONVENTIONS.md, quyết định kiến trúc
-├── src/                       # Giao diện React + TypeScript
-│   ├── app/                   # Khởi tạo: providers, router, layout gốc
-│   ├── features/<tên>/        # Mỗi tính năng một thư mục
-│   │   ├── components/        # Component riêng của tính năng
-│   │   ├── hooks/             # Hook riêng
-│   │   ├── api.ts             # DUY NHẤT nơi gọi invoke() cho tính năng này
-│   │   ├── types.ts           # Kiểu dữ liệu khớp với Rust
-│   │   └── index.ts           # Export công khai của tính năng
-│   ├── components/ui/         # Component dùng chung (Button, Card, AmountText...)
-│   ├── i18n/                  # Đa ngôn ngữ: index.ts, resources.ts, locales/<mã>/<namespace>.json
-│   ├── lib/                   # Hàm thuần dùng chung (format tiền, ngày), có test
-│   ├── theme/                 # Màu, token, sáng/tối/AMOLED
-│   └── main.tsx
-└── src-tauri/                 # Lõi Rust
-    ├── migrations/            # SQL đánh số: 0001_init.sql ... KHÔNG sửa file đã phát hành
-    └── src/
-        ├── main.rs            # Chỉ gọi lib::run()
-        ├── lib.rs             # Dựng app, đăng ký command
-        ├── core/              # Dùng chung: error.rs, money.rs, db.rs, clock.rs
-        └── features/<tên>/    # accounts, transactions, budgets, debts, ...
-            ├── mod.rs         # Export công khai
-            ├── model.rs       # Struct dữ liệu (serde)
-            ├── logic.rs       # Nghiệp vụ THUẦN: không đọc DB, không IO, dễ test
-            ├── repo.rs        # Câu lệnh SQL
-            └── commands.rs    # #[tauri::command] — lớp mỏng, chỉ gọi repo/logic
+├── docs/
+│   ├── PLAN.md, CONVENTIONS.md
+│   └── phases/phase-N-tên/README.md   # Mỗi phase xong có một thư mục mô tả đã làm gì + kịch bản test
+├── scripts/build-rust.ps1             # Build .so cho Android + sinh mã Kotlin
+├── rust/                              # Lõi Rust (crate jwp-core)
+│   ├── migrations/                    # SQL đánh số 0001_*.sql, KHÔNG sửa file đã phát hành
+│   └── src/
+│       ├── lib.rs                     # Khai báo module + uniffi::setup_scaffolding!()
+│       ├── api.rs                     # Đối tượng JwpCore: lớp mỏng Kotlin gọi
+│       ├── core/                      # Dùng chung: error, money, db, clock, state, validate, flow, sql_enum
+│       └── features/<tên>/            # accounts, categories, transactions, transfers, settings...
+│           ├── mod.rs
+│           ├── model.rs               # Kiểu dữ liệu (uniffi::Record / Enum)
+│           ├── logic.rs               # Nghiệp vụ THUẦN: không đọc DB, không IO
+│           └── repo.rs                # Câu lệnh SQL
+└── android/                           # App Kotlin
+    └── app/src/main/
+        ├── java/com/jwp/app/
+        │   ├── MainActivity.kt, JwpApplication.kt
+        │   ├── core/                  # AppContainer, data/CoreGateway, format/, time/, timeline/, error/
+        │   ├── ui/
+        │   │   ├── theme/             # JwpColors, JwpTypography, Dimens, ThemeMode
+        │   │   ├── glass/             # Kính: GlassModifier, GlassTabBar, GlassTopBar, Aurora
+        │   │   └── components/        # Thành phần dùng chung (nút, ô nhập, thẻ, bảng trượt...)
+        │   ├── feature/<tên>/         # today, transactions, accounts, settings, shell, lookup...
+        │   └── uniffi/                # TỰ SINH, không sửa tay, không commit
+        ├── jniLibs/                   # TỰ SINH (.so), không commit
+        └── res/                       # values (vi, mặc định), values-en, font, drawable...
 ```
 
-**Hướng phụ thuộc (một chiều):** `commands → repo → core`, `commands → logic → core`. `logic` không gọi `repo`. Tính năng này không `use` nội bộ của tính năng khác, chỉ dùng thứ được `mod.rs` export.
+**Hướng phụ thuộc (một chiều):**
+- Rust: `api → repo → core`, `api → logic → core`. `logic` không gọi `repo`. Tính năng này không dùng nội bộ của tính năng khác.
+- Kotlin: `ui → feature → core`. `feature/X` không import `feature/Y` (chỉ qua `shell`). `core` không biết gì về Compose.
 
 ## 2. Quy tắc Rust
 
 - **Tiền là `i64` (đồng)**, không bao giờ `f64`. Mọi phép tính tiền đi qua `core::money`.
 - **Không `unwrap()` / `expect()` / `panic!`** trong code chạy thật. Dùng `?` và `AppError` (`thiserror`). Chỉ cho phép trong test.
-- Command trả `Result<T, AppError>`; `AppError` serialize thành `{ code, message }` để UI hiển thị.
 - **Không SQL ghép chuỗi.** Luôn dùng tham số (`?1`, `params![]`).
-- Thời gian lấy qua `core::clock` (để test đặt giờ giả), lưu UTC dạng epoch mili-giây, hiển thị đổi sang giờ Việt Nam ở UI.
+- Thời gian lấy qua `core::clock` (đặt giờ giả khi test), lưu UTC mili-giây.
 - Mỗi migration chạy trong transaction; có test chạy toàn bộ migration trên DB trong bộ nhớ.
-- Hàm công khai có doc comment `///` nêu rõ ý nghĩa và đơn vị (đồng, ms...).
-- `cargo fmt` và `cargo clippy -- -D warnings` phải sạch. Cấm `#[allow(...)]` nếu không ghi lý do ngay bên cạnh.
+- Hàm công khai có doc comment `///` nêu ý nghĩa và đơn vị (đồng, ms...).
+- `cargo fmt` và `cargo clippy --all-targets -- -D warnings` phải sạch. Cấm `#[allow(...)]` nếu không ghi lý do ngay bên cạnh.
 - Đặt tên: module/hàm `snake_case`, kiểu `PascalCase`, hằng `SCREAMING_SNAKE`. Một file một trách nhiệm, tránh quá ~300 dòng.
+- **Rust không trả câu chữ cho người dùng**: chỉ trả loại lỗi (`AppException.NotFound`...), Kotlin dịch.
 
-## 3. Quy tắc TypeScript / React
+## 3. Quy tắc Kotlin / Compose
 
-- `strict: true`, **cấm `any`**; dữ liệu từ Rust có kiểu rõ ràng trong `types.ts`.
-- **Chỉ `api.ts` được gọi `invoke()`.** Component và hook gọi hàm trong `api.ts`, không gọi `invoke` trực tiếp.
-- Component là function component + hook, một component chính mỗi file, tên file = tên component (`PascalCase.tsx`); hook bắt đầu bằng `use`.
-- Tiền luôn hiển thị qua `lib/money` (`1.500.000 ₫`), không tự nối chuỗi.
-- Không đặt logic nghiệp vụ trong component: logic tính toán nằm ở Rust (`logic.rs`) hoặc `lib/`.
-- **Không viết chữ cứng trong JSX.** Mọi chuỗi hiển thị lấy qua `t('namespace.key')` (react-i18next). Key có kiểm tra kiểu, gõ sai là lỗi biên dịch.
-- Prettier định dạng; không import vòng; import từ `index.ts` của tính năng, không đào vào file bên trong.
+### 3.1 Tách khai báo (mỗi loại một chỗ)
+- **`enum class`** nằm trong file riêng hoặc file cùng tên enum, không lẫn với composable (vd. `ThemeMode.kt`, `AppTab.kt`, `TimelineFilter.kt`).
+- **Dữ liệu và trạng thái** (`data class`, `sealed interface` của UiState) nằm trong `XxxUiState.kt` / `XxxState.kt`, tách khỏi ViewModel và Screen.
+- **Hằng số** có tên và có chú thích (không số/chuỗi "ma thuật" rải rác), đặt ở đầu file dùng nó hoặc trong `Dimens`, `Constants`.
+- Mỗi tính năng gồm: `XxxUiState.kt` + `XxxViewModel.kt` + `XxxScreen.kt` (+ `XxxFormSheet.kt`...). Một composable công khai chính mỗi file.
 
-## 3b. Đa ngôn ngữ (i18n)
+### 3.2 Chống treo, giật
+- **Mọi lệnh gọi Rust đi qua `CoreGateway`** (chạy `Dispatchers.IO`), không bao giờ trên luồng giao diện.
+- ViewModel dùng `StateFlow` + `mapLatest` để huỷ lần tải cũ khi có lần mới; `stateIn(WhileSubscribed(5000))`; giữ dữ liệu cũ trên màn hình trong lúc tải để không nháy.
+- ViewModel của tab sống cấp Activity: đổi tab không dựng lại, không tải lại.
+- Danh sách dài dùng `LazyColumn` với `key` và `contentType` ổn định.
+- Hoạt ảnh chỉ đổi `graphicsLayer`/`offset { }` (bước vẽ/bố trí), không đổi state gây compose lại cả cây.
+- Ô tìm kiếm có `debounce`, không gọi DB theo từng phím.
 
-- Ngôn ngữ gốc là **tiếng Việt (`vi`)**, có sẵn **tiếng Anh (`en`)**. Mặc định theo ngôn ngữ hệ thống, không hỗ trợ thì dùng `vi`; lựa chọn của người dùng được ghi nhớ.
-- File dịch: `src/i18n/locales/<mã>/<namespace>.json`. Mỗi tính năng có namespace riêng (`accounts`, `budgets`...), đăng ký trong `resources.ts`. Key dạng lồng, đặt theo ý nghĩa (`action.save`), không đặt theo câu chữ.
-- Thêm ngôn ngữ: tạo thư mục `locales/<mã>/` đủ file + thêm vào `SUPPORTED_LANGUAGES`. `npm run check:i18n` báo lỗi nếu thiếu/thừa file hay key so với `vi`.
-- Số nhiều và biến chèn dùng tính năng của i18next (`{{count}}`, `_one`/`_other`), **không nối chuỗi tay**.
-- **Rust không trả câu chữ cho người dùng.** `AppError` chỉ trả `code` ổn định (`not_found`, `invalid_input`...), UI dịch qua namespace `errors`. Thêm lỗi mới = thêm code + thêm key ở mọi ngôn ngữ.
-- Ngày, số, tiền định dạng bằng `Intl` theo ngôn ngữ đang chọn, qua `lib/` (không tự ghép dấu chấm/phẩy). Kiểu lưu trữ không đổi theo ngôn ngữ: tiền luôn `i64` đồng, thời gian luôn UTC ms.
-- Tên dữ liệu do người dùng nhập (ví, danh mục) giữ nguyên, không dịch. Danh mục/ví mặc định lưu bằng **mã** (`key`) rồi dịch khi hiển thị, không lưu chữ đã dịch vào DB.
+### 3.3 Khác
+- Tiền hiển thị qua `MoneyText` / `MoneyFormatter` (ICU theo ngôn ngữ), không tự ghép dấu.
+- Màu, cỡ chữ lấy từ `JwpTheme.colors` / `JwpTheme.type` / `Dimens`; không dùng màu cứng trong component.
+- Kính (`glass`) chỉ cho lớp điều hướng nổi (thanh tiêu đề, thanh tab, nút +, bảng trượt). Nội dung giữ phẳng. Không xếp kính chồng kính.
+- Thân thiện trợ năng: có `contentDescription`, vùng chạm tối thiểu 48dp, vai trò (`Role`) cho phần tử bấm được.
 
-## 4. Test
+## 4. Đa ngôn ngữ
 
-- Logic thuần (`logic.rs`, `core/money.rs`, `lib/`) **bắt buộc có unit test**, test nằm cạnh code (`#[cfg(test)]` / `*.test.ts`).
-- Repo test trên SQLite `:memory:` đã chạy đủ migration.
+- Ngôn ngữ gốc là **tiếng Việt** (`values/strings.xml`), kèm **tiếng Anh** (`values-en/strings.xml`). Thêm ngôn ngữ: thêm `values-xx/strings.xml` + dòng trong `res/xml/locales_config.xml` + giá trị trong `AppLanguage`.
+- **Không viết chữ cứng trong code giao diện**: luôn `stringResource(R.string.xxx)`.
+- Có test `StringsParityTest`: mọi key phải có ở cả hai ngôn ngữ và cùng số tham số `%1$s`. Thiếu là test đỏ.
+- Số nhiều/tham số dùng `%1$s`, `plurals`; không nối chuỗi tay.
+- Ngày, số, tiền định dạng bằng ICU theo ngôn ngữ đang chọn (`DateFormatter`, `MoneyFormatter`).
+- Tên do người dùng nhập (ví, danh mục tự tạo) giữ nguyên. Danh mục mặc định lưu bằng `key` rồi dịch khi hiển thị; không lưu chữ đã dịch vào DB.
+- Đổi ngôn ngữ trong app dùng `LocaleManager` của hệ thống (Android 13+).
+
+## 5. Test
+
+- Logic thuần **bắt buộc có unit test**: Rust `#[cfg(test)]` cạnh code; Kotlin ở `android/app/src/test`.
+- Repo Rust test trên SQLite `:memory:` đã chạy đủ migration.
 - Sửa lỗi thì thêm test tái hiện lỗi trước.
+- Mỗi phase xong phải có `docs/phases/phase-N-*/README.md` với bảng kịch bản `ID | Cho trước | Khi | Thì` để viết test tự động.
 
-## 5. Git
+## 6. Git
 
-- Một phase / một thay đổi lớn = một nhánh hoặc một nhóm commit nhỏ, có nghĩa.
-- Commit theo dạng `loại(phạm-vi): mô tả` — `feat`, `fix`, `refactor`, `test`, `docs`, `chore`. Ví dụ: `feat(accounts): thêm ví và số dư`.
-- Không commit: `node_modules`, `target`, `dist`, file `.env`, file sao lưu dữ liệu cá nhân (`*.jwp.json`, `IvyWalletBackup_*`).
-- Trước khi coi là xong: `npm run check` (xem mục 6) phải xanh.
+- Commit theo dạng `loại(phạm-vi): mô tả`: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`.
+- Không commit: `rust/target`, `android/build`, `jniLibs`, `uniffi/` (tự sinh), file `.env`, file sao lưu dữ liệu cá nhân.
+- Trước khi coi là xong: chạy mục 7 và phải xanh.
 
-## 6. Lệnh kiểm tra
+## 7. Lệnh kiểm tra
 
-```bash
-npm run check        # fmt + clippy + cargo test + i18n + tsc + prettier --check
-npm run tauri dev    # chạy desktop
+```powershell
+# Rust
+cd rust
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+
+# Build lõi cho Android + sinh mã Kotlin (cần chạy lại sau khi sửa Rust)
+.\scripts\build-rust.ps1            # hoặc -Abis arm64-v8a cho nhanh
+
+# Android
+cd android
+.\gradlew.bat testDebugUnitTest     # test JVM (kể cả StringsParityTest)
+.\gradlew.bat assembleDebug         # build APK
 ```
 
-## 7. Bảo mật & riêng tư
+## 8. Bảo mật và riêng tư
 
 - Dữ liệu chỉ nằm trên máy. Không thêm gọi mạng, analytics hay log dữ liệu tài chính ra ngoài.
-- Tauri capabilities: chỉ bật quyền thật sự cần (theo nguyên tắc tối thiểu).
-- Không log số tiền, tên ví, ghi chú ở mức `info` trở lên.
+- Manifest không xin quyền nào ngoài thứ thật sự cần (hiện không cần quyền nào).
+- Không log số tiền, tên ví, ghi chú.
+- `allowBackup=false`: dữ liệu không tự lên đám mây qua sao lưu của Android.

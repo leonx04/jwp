@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tiếng Việt (mặc định). Bản tiếng Anh ở values-en; mọi key phải có ở cả hai (có test kiểm tra). -->
+<resources>
+    <string name="app_name">JWP</string>
+    <string name="app_tagline">Quản lý chi tiêu cá nhân</string>
+
+    <!-- Tab -->
+    <string name="tab_today">Hôm nay</string>
+    <string name="tab_transactions">Giao dịch</string>
+    <string name="tab_accounts">Ví</string>
+    <string name="tab_settings">Cài đặt</string>
+
+    <!-- Hành động và trạng thái chung -->
+    <string name="action_save">Lưu</string>
+    <string name="action_cancel">Huỷ</string>
+    <string name="action_delete">Xoá</string>
+    <string name="action_close">Đóng</string>
+    <string name="action_retry">Thử lại</string>
+    <string name="action_add">Thêm</string>
+    <string name="state_loading">Đang tải…</string>
+    <string name="state_saving">Đang lưu…</string>
+
+    <!-- Trường nhập -->
+    <string name="field_amount">Số tiền</string>
+    <string name="field_note">Ghi chú</string>
+    <string name="field_name">Tên</string>
+    <string name="field_account">Ví</string>
+    <string name="field_category">Danh mục</string>
+    <string name="field_date">Thời gian</string>
+
+    <!-- Thu / chi -->
+    <string name="flow_income">Thu</string>
+    <string name="flow_expense">Chi</string>
+    <string name="flow_transfer">Chuyển</string>
+    <string name="flow_all">Tất cả</string>
+
+    <!-- Hôm nay -->
+    <string name="today_total_balance">Tổng số dư</string>
+    <string name="today_income_month">Thu tháng này</string>
+    <string name="today_expense_month">Chi tháng này</string>
+    <string name="today_recent">Gần đây</string>
+    <string name="today_see_all">Xem tất cả</string>
+    <string name="today_add_expense">Thêm khoản chi</string>
+    <string name="today_add_income">Thêm khoản thu</string>
+    <string name="today_no_accounts_title">Bắt đầu bằng một chiếc ví</string>
+    <string name="today_no_accounts_hint">Tạo ví (tiền mặt, ngân hàng...) để ghi lại thu chi.</string>
+    <string name="today_create_account">Tạo ví đầu tiên</string>
+    <string name="today_no_transactions">Chưa có giao dịch nào.</string>
+
+    <!-- Giao dịch -->
+    <string name="tx_title_new">Thêm giao dịch</string>
+    <string name="tx_title_edit">Sửa giao dịch</string>
+    <string name="tx_amount_hint">Gõ 50k, 1,5tr hoặc 1.500.000</string>
+    <string name="tx_invalid_amount">Số tiền chưa hợp lệ.</string>
+    <string name="tx_no_category">Không chọn danh mục</string>
+    <string name="tx_uncategorized">Chưa phân loại</string>
+    <string name="tx_empty">Không có giao dịch nào.</string>
+    <string name="tx_adjustment">Điều chỉnh số dư</string>
+    <string name="tx_fee_note">phí %1$s</string>
+    <string name="tx_need_account">Hãy tạo một ví trước khi thêm giao dịch.</string>
+    <string name="transfer_route">%1$s → %2$s</string>
+
+    <!-- Ví -->
+    <string name="accounts_title">Ví</string>
+    <string name="accounts_total">Tổng số dư</string>
+    <string name="accounts_new">Thêm ví</string>
+    <string name="accounts_kind">Loại ví</string>
+    <string name="accounts_initial_balance">Số dư ban đầu</string>
+    <string name="accounts_include_in_total">Tính vào tổng số dư</string>
+    <string name="accounts_empty">Chưa có ví nào.</string>
+    <string name="account_kind_cash">Tiền mặt</string>
+    <string name="account_kind_bank">Ngân hàng</string>
+    <string name="account_kind_ewallet">Ví điện tử</string>
+    <string name="account_kind_credit">Thẻ tín dụng</string>
+    <string name="account_kind_other">Khác</string>
+
+    <!-- Danh mục mặc định (khớp key trong cơ sở dữ liệu) -->
+    <string name="category_food">Ăn uống</string>
+    <string name="category_transport">Di chuyển</string>
+    <string name="category_shopping">Mua sắm</string>
+    <string name="category_bills">Hoá đơn</string>
+    <string name="category_housing">Nhà ở</string>
+    <string name="category_health">Sức khoẻ</string>
+    <string name="category_entertainment">Giải trí</string>
+    <string name="category_education">Giáo dục</string>
+    <string name="category_other_expense">Chi khác</string>
+    <string name="category_salary">Lương</string>
+    <string name="category_bonus">Thưởng</string>
+    <string name="category_gift">Quà tặng</string>
+    <string name="category_other_income">Thu khác</string>
+
+    <!-- Cài đặt -->
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_appearance">Giao diện</string>
+    <string name="settings_theme">Chủ đề</string>
+    <string name="theme_system">Theo hệ thống</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_dark">Tối</string>
+    <string name="theme_amoled">AMOLED</string>
+    <string name="settings_language">Ngôn ngữ</string>
+    <string name="language_system">Theo hệ thống</string>
+    <string name="language_vi">Tiếng Việt</string>
+    <string name="language_en">English</string>
+    <string name="settings_privacy">Riêng tư</string>
+    <string name="settings_hide_balance">Ẩn số dư</string>
+    <string name="settings_hide_balance_hint">Che các số tiền bằng dấu chấm.</string>
+    <string name="settings_about">Dữ liệu chỉ nằm trên máy này, không gửi đi đâu.</string>
+
+    <!-- Lỗi (khớp các loại lỗi của lõi Rust) -->
+    <string name="error_database">Không đọc hoặc ghi được dữ liệu trên máy.</string>
+    <string name="error_not_found">Không tìm thấy dữ liệu.</string>
+    <string name="error_invalid_input">Dữ liệu nhập chưa hợp lệ.</string>
+    <string name="error_unknown">Đã có lỗi xảy ra. Vui lòng thử lại.</string>
+
+    <!-- Trợ năng -->
+    <string name="a11y_hide_balance">Ẩn số dư</string>
+    <string name="a11y_show_balance">Hiện số dư</string>
+    <string name="a11y_add_transaction">Thêm giao dịch</string>
+</resources>

@@ -1,0 +1,27 @@
+# Tài liệu theo phase
+
+Mỗi phase có một thư mục `phase-N-tên/` gồm `README.md` ghi rõ:
+
+1. **Mục tiêu** và **đã làm gì**
+2. **File chính** (để biết sửa ở đâu)
+3. **API** mà phase đưa ra (Rust → Kotlin)
+4. **Test hiện có** (tên, nằm ở đâu, kiểm cái gì)
+5. **Kịch bản kiểm thử tự động**: bảng `ID | Cho trước | Khi | Thì`. Đây là đầu vào để viết test tự động (unit, instrumented, UI). ID ổn định, không đổi số khi thêm kịch bản mới.
+6. **Chưa làm / hạn chế**
+
+## Danh sách
+
+| Phase | Thư mục | Trạng thái |
+|---|---|---|
+| 0 | [phase-0-foundation](phase-0-foundation/README.md) | xong |
+| 1 | [phase-1-core-data](phase-1-core-data/README.md) | xong |
+| 2 | [phase-2-wallets-transactions](phase-2-wallets-transactions/README.md) | xong |
+| 3 | [phase-3-transfers](phase-3-transfers/README.md) | xong |
+| 4 | [phase-4-native-android](phase-4-native-android/README.md) | xong (chưa kiểm trên máy thật) |
+
+## Quy ước khi thêm phase mới
+
+- Tạo thư mục ngay khi **kết thúc** phase, trước lúc commit phase đó.
+- Mỗi tính năng người dùng thấy được phải có ít nhất một kịch bản trong bảng.
+- Khi sửa hành vi của phase cũ, cập nhật kịch bản tương ứng ở phase đó (không viết lại lịch sử).
+- Cách chạy toàn bộ test: xem mục "Chạy test" trong [docs/CONVENTIONS.md](../CONVENTIONS.md).

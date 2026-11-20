@@ -1,0 +1,42 @@
+[package]
+name = "jwp-core"
+version = "0.1.0"
+description = "Lõi dữ liệu của JWP: SQLite, nghiệp vụ, và giao diện UniFFI cho Kotlin"
+edition = "2024"
+publish = false
+
+[lib]
+name = "jwp_core"
+# cdylib: thư viện .so nạp vào app Android; rlib: để chạy cargo test
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Chỉ cần khi sinh mã Kotlin: cargo run --features cli --bin uniffi-bindgen
+cli = ["uniffi/cli"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "uniffi-bindgen.rs"
+required-features = ["cli"]
+
+[dependencies]
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+thiserror = "2.0.21"
+uniffi = "0.32.2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+strip = true
+# Không dùng panic = "abort": UniFFI cần bắt panic để không làm sập cả app.
+
+[lints.rust]
+# Mã UniFFI sinh ra có `unsafe`; code của dự án không tự viết unsafe.
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
