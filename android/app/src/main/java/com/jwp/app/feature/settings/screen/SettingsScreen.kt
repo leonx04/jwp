@@ -59,6 +59,7 @@ fun SettingsScreen(
     onOpenDebts: () -> Unit,
     onOpenLoan: () -> Unit,
     onOpenDataCheck: () -> Unit,
+    onOpenBackup: () -> Unit,
 ) {
     val preferences by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -98,6 +99,11 @@ fun SettingsScreen(
                     title = stringResource(R.string.loan_title),
                     hint = stringResource(R.string.loan_hint),
                     onClick = onOpenLoan,
+                )
+                NavigationRow(
+                    title = stringResource(R.string.backup_title),
+                    hint = stringResource(R.string.backup_hint),
+                    onClick = onOpenBackup,
                 )
                 NavigationRow(
                     title = stringResource(R.string.datacheck_title),

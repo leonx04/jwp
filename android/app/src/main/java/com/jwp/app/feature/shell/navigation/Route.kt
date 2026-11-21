@@ -17,4 +17,6 @@ sealed interface Route {
     data object LoanCalculator : Route
 
     data object DataCheck : Route
+
+    data object Backup : Route
 }

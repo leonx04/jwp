@@ -10,6 +10,7 @@ pub mod debts;
 pub mod detection;
 pub mod export;
 pub mod forecast;
+pub mod ivy;
 pub mod loans;
 pub mod quickadd;
 pub mod reconcile;

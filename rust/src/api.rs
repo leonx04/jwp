@@ -46,6 +46,7 @@ use crate::{
             model::{CashflowForecast, SafeToSpend},
             repo as forecast,
         },
+        ivy::{logic as ivy_logic, model::IvyReport, repo as ivy},
         loans::{
             logic as loan_logic,
             model::{LoanInput, LoanSchedule},
@@ -482,6 +483,12 @@ impl JwpCore {
         category_labels: std::collections::HashMap<String, String>,
     ) -> AppResult<String> {
         export::transactions_csv(&*self.state.db()?, from, to, &category_labels)
+    }
+
+    /// Nhập bản sao lưu của Ivy Wallet (JSON đã giải mã thành UTF-8). Nhập lại không nhân đôi.
+    pub fn import_ivy_backup(&self, json: String) -> AppResult<IvyReport> {
+        let backup = ivy_logic::parse(&json)?;
+        ivy::import(&*self.state.db()?, &backup, self.state.now_ms())
     }
 
     // ---- Ngân sách ----

@@ -44,6 +44,7 @@ import com.jwp.app.feature.shell.navigation.AppTab
 import com.jwp.app.core.viewmodel.ProvideDisposableViewModelStore
 import com.jwp.app.feature.budgets.form.BudgetFormSheet
 import com.jwp.app.feature.budgets.list.BudgetsScreen
+import com.jwp.app.feature.backup.screen.BackupScreen
 import com.jwp.app.feature.datacheck.DataCheckScreen
 import com.jwp.app.feature.debts.detail.DebtDetailSheet
 import com.jwp.app.feature.debts.form.DebtFormSheet
@@ -195,6 +196,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onOpenDebts = { actions.openRoute(Route.Debts) },
             onOpenLoan = { actions.openRoute(Route.LoanCalculator) },
             onOpenDataCheck = { actions.openRoute(Route.DataCheck) },
+            onOpenBackup = { actions.openRoute(Route.Backup) },
         )
     }
 }
@@ -219,6 +221,7 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
             onAddDebt = { actions.openSheet(SheetRequest.DebtForm) },
         )
         Route.LoanCalculator -> LoanScreen(onBack = onBack)
+        Route.Backup -> BackupScreen(onBack = onBack)
         Route.DataCheck -> DataCheckScreen(
             onBack = onBack,
             onOpenTransaction = { actions.openSheet(SheetRequest.Entry(EntryRequest.EditTransaction(it))) },
