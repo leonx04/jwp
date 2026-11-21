@@ -1,15 +1,4 @@
-use crate::core::sql_enum::sql_enum;
-
-sql_enum! {
-    /// Ngày bắt đầu kỳ rơi vào cuối tuần thì xử lý thế nào:
-    /// `None` giữ nguyên, `Before` lùi về thứ Sáu trước đó, `After` dời sang thứ Hai sau đó.
-    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, uniffi::Enum)]
-    pub enum WeekendRule {
-        None => "none",
-        Before => "before",
-        After => "after",
-    }
-}
+pub use crate::core::weekend::WeekendRule;
 
 /// Mức dùng của một ngân sách.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]

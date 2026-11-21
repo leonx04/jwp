@@ -57,13 +57,7 @@ pub fn clean(input: &BudgetInput) -> AppResult<CleanBudget> {
 /// Ngày bắt đầu kỳ của tháng chứa `month_of`, đã áp quy tắc cuối tuần.
 fn cycle_start(month_of: Date, start_day: u32, rule: WeekendRule) -> Date {
     let raw = Date::clamped(month_of.year, month_of.month, start_day);
-    match (rule, raw.weekday()) {
-        (WeekendRule::Before, 5) => raw.add_days(-1),
-        (WeekendRule::Before, 6) => raw.add_days(-2),
-        (WeekendRule::After, 5) => raw.add_days(2),
-        (WeekendRule::After, 6) => raw.add_days(1),
-        _ => raw,
-    }
+    crate::core::weekend::apply(raw, rule)
 }
 
 /// Kỳ chứa `date`: `[đầu kỳ, đầu kỳ kế tiếp)`. Quy tắc cuối tuần có thể kéo ngày bắt đầu

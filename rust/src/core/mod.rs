@@ -10,3 +10,4 @@ pub mod sql_enum;
 pub mod state;
 pub mod text;
 pub mod validate;
+pub mod weekend;

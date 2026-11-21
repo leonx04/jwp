@@ -7,6 +7,7 @@ use std::{path::Path, sync::Arc};
 
 use crate::{
     core::{
+        calendar::{Date, local_date},
         db,
         error::AppResult,
         flow::Flow,
@@ -29,7 +30,17 @@ use crate::{
             model::{Category, CategoryInput},
             repo as categories,
         },
+        detection::{model::RecurringSuggestion, repo as detection},
+        forecast::{
+            model::{CashflowForecast, SafeToSpend},
+            repo as forecast,
+        },
         quickadd::{logic as quickadd_logic, model::QuickEntry},
+        schedules::{
+            logic as schedule_logic,
+            model::{Reminder, Schedule, ScheduleInput, ScheduledItem},
+            repo as schedules,
+        },
         settings::repo as settings,
         stats::{
             model::{CategoryTotal, MonthTotal},
@@ -213,6 +224,130 @@ impl JwpCore {
         tags::set_for_transaction(&conn, transaction_id, &tag_ids)
     }
 
+    // ---- Lịch định kỳ ----
+
+    pub fn list_schedules(&self, include_inactive: bool) -> AppResult<Vec<Schedule>> {
+        schedules::list(&*self.state.db()?, include_inactive)
+    }
+
+    pub fn get_schedule(&self, id: i64) -> AppResult<Schedule> {
+        schedules::get(&*self.state.db()?, id)
+    }
+
+    pub fn create_schedule(&self, input: ScheduleInput) -> AppResult<Schedule> {
+        let (clean, time) = schedule_logic::clean(&input)?;
+        schedules::insert(
+            &*self.state.db()?,
+            &input,
+            &clean,
+            &time,
+            self.state.now_ms(),
+        )
+    }
+
+    pub fn update_schedule(&self, id: i64, input: ScheduleInput) -> AppResult<Schedule> {
+        let (clean, time) = schedule_logic::clean(&input)?;
+        schedules::update(
+            &*self.state.db()?,
+            id,
+            &input,
+            &clean,
+            &time,
+            self.state.now_ms(),
+        )
+    }
+
+    pub fn set_schedule_active(&self, id: i64, active: bool) -> AppResult<Schedule> {
+        schedules::set_active(&*self.state.db()?, id, active, self.state.now_ms())
+    }
+
+    pub fn delete_schedule(&self, id: i64) -> AppResult<()> {
+        schedules::delete(&*self.state.db()?, id)
+    }
+
+    /// Các kỳ có ngày hiệu lực trong `[from, to]` (`YYYY-MM-DD`). `include_done` thêm kỳ đã trả / bỏ qua.
+    pub fn scheduled_items(
+        &self,
+        from: String,
+        to: String,
+        include_done: bool,
+    ) -> AppResult<Vec<ScheduledItem>> {
+        let (from, to) = (parse_date(&from)?, parse_date(&to)?);
+        schedules::scheduled_items(&*self.state.db()?, from, to, include_done)
+    }
+
+    /// Thanh toán một kỳ: ghi giao dịch tại `occurred_at`. `amount` bắt buộc với lịch ước tính.
+    pub fn pay_scheduled(
+        &self,
+        schedule_id: i64,
+        due_date: String,
+        amount: Option<i64>,
+        occurred_at: i64,
+    ) -> AppResult<Transaction> {
+        schedules::pay(
+            &*self.state.db()?,
+            schedule_id,
+            parse_date(&due_date)?,
+            amount,
+            occurred_at,
+            self.state.now_ms(),
+        )
+    }
+
+    pub fn skip_scheduled(&self, schedule_id: i64, due_date: String) -> AppResult<()> {
+        schedules::skip(
+            &*self.state.db()?,
+            schedule_id,
+            parse_date(&due_date)?,
+            self.state.now_ms(),
+        )
+    }
+
+    pub fn reschedule_scheduled(
+        &self,
+        schedule_id: i64,
+        due_date: String,
+        new_date: String,
+    ) -> AppResult<()> {
+        schedules::reschedule(
+            &*self.state.db()?,
+            schedule_id,
+            parse_date(&due_date)?,
+            parse_date(&new_date)?,
+            self.state.now_ms(),
+        )
+    }
+
+    pub fn undo_scheduled(&self, schedule_id: i64, due_date: String) -> AppResult<()> {
+        schedules::undo(&*self.state.db()?, schedule_id, parse_date(&due_date)?)
+    }
+
+    /// Tự ghi các kỳ đã đến hạn của lịch bật "tự ghi". Trả số giao dịch đã ghi.
+    pub fn auto_post_due_schedules(&self) -> AppResult<u32> {
+        let now = self.state.now_ms();
+        schedules::auto_post_due(&*self.state.db()?, local_date(now), now)
+    }
+
+    /// Các nhắc nhở cần báo hôm nay.
+    pub fn due_reminders(&self) -> AppResult<Vec<Reminder>> {
+        schedules::due_reminders(&*self.state.db()?, local_date(self.state.now_ms()))
+    }
+
+    // ---- Dự báo ----
+
+    pub fn cashflow_forecast(&self, days: u32) -> AppResult<CashflowForecast> {
+        forecast::cashflow(&*self.state.db()?, local_date(self.state.now_ms()), days)
+    }
+
+    pub fn safe_to_spend(&self) -> AppResult<SafeToSpend> {
+        forecast::safe_to_spend(&*self.state.db()?, local_date(self.state.now_ms()))
+    }
+
+    /// Gợi ý các khoản lặp hằng tháng trong lịch sử.
+    pub fn detect_recurring(&self) -> AppResult<Vec<RecurringSuggestion>> {
+        detection::detect(&*self.state.db()?, local_date(self.state.now_ms()))
+    }
+
     // ---- Ngân sách ----
 
     pub fn list_budgets(&self) -> AppResult<Vec<Budget>> {
@@ -374,4 +509,9 @@ pub fn parse_amount(input: String) -> AppResult<i64> {
 #[uniffi::export]
 pub fn parse_amount_signed(input: String) -> AppResult<i64> {
     parse_signed_amount(&input)
+}
+
+/// Đọc ngày `YYYY-MM-DD` từ giao diện; sai định dạng là lỗi đầu vào.
+fn parse_date(text: &str) -> AppResult<Date> {
+    Date::parse_iso(text).ok_or_else(|| crate::core::error::AppError::InvalidInput("date".into()))
 }

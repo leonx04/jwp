@@ -9,7 +9,7 @@ pub const VN_OFFSET_MS: i64 = 7 * 60 * 60 * 1000;
 const MS_PER_DAY: i64 = 24 * 60 * 60 * 1000;
 
 /// Một ngày dương lịch.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Date {
     pub year: i32,
     pub month: u32,
@@ -72,6 +72,25 @@ impl Date {
         let year = index.div_euclid(12);
         let month = u32::try_from(index.rem_euclid(12)).unwrap_or(0) + 1;
         Self::clamped(year, month, self.day)
+    }
+
+    /// Dạng `YYYY-MM-DD`, dùng để lưu trong DB và trao đổi với giao diện.
+    pub fn to_iso(self) -> String {
+        format!("{:04}-{:02}-{:02}", self.year, self.month, self.day)
+    }
+
+    /// Đọc `YYYY-MM-DD`; sai định dạng hoặc ngày không có thật thì `None`.
+    pub fn parse_iso(text: &str) -> Option<Self> {
+        let mut parts = text.trim().split('-');
+        let year: i32 = parts.next()?.parse().ok()?;
+        let month: u32 = parts.next()?.parse().ok()?;
+        let day: u32 = parts.next()?.parse().ok()?;
+        if parts.next().is_some() || !(1..=12).contains(&month) {
+            return None;
+        }
+        (1..=days_in_month(year, month))
+            .contains(&day)
+            .then_some(Self { year, month, day })
     }
 
     /// Mùng 1 của tháng chứa ngày này.
@@ -165,5 +184,25 @@ mod tests {
     fn clamped_never_panics_on_bad_input() {
         assert_eq!(Date::clamped(2025, 2, 31), d(2025, 2, 28));
         assert_eq!(Date::clamped(2025, 13, 0), d(2025, 12, 1));
+    }
+
+    #[test]
+    fn iso_roundtrip_and_rejects_bad_text() {
+        let date = d(2026, 2, 8);
+        assert_eq!(date.to_iso(), "2026-02-08");
+        assert_eq!(Date::parse_iso("2026-02-08"), Some(date));
+        assert_eq!(Date::parse_iso(" 2024-02-29 "), Some(d(2024, 2, 29)));
+        for bad in [
+            "2026-02-30",
+            "2025-02-29",
+            "2026-13-01",
+            "2026-00-10",
+            "2026-1",
+            "abc",
+            "",
+            "2026-01-01-01",
+        ] {
+            assert_eq!(Date::parse_iso(bad), None, "{bad}");
+        }
     }
 }
