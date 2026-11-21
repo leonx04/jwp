@@ -2,10 +2,12 @@ package com.jwp.app.feature.entry.form
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
+import com.jwp.app.feature.entry.fuel.isFuelText
 import com.jwp.app.feature.entry.model.EntryKind
 import uniffi.jwp_core.Account
 import uniffi.jwp_core.Category
 import uniffi.jwp_core.Flow
+import uniffi.jwp_core.LastFuel
 import uniffi.jwp_core.Tag
 import uniffi.jwp_core.TitleSuggestion
 import uniffi.jwp_core.TransferPair
@@ -38,6 +40,11 @@ data class EntryFormState(
     val suggestions: List<TitleSuggestion> = emptyList(),
     /** Câu nhập nhanh người dùng đang gõ (vd "phở 50k"). */
     val quickText: String = "",
+    /** Giá xăng mỗi lít và số km công tơ mét (chỉ khi là khoản đổ xăng). */
+    val fuelPriceText: String = "",
+    val fuelOdometerText: String = "",
+    /** Lần đổ xăng trước, để gợi ý giá. */
+    val lastFuel: LastFuel? = null,
     val loading: Boolean = true,
     val saving: Boolean = false,
     /** Đã bấm xoá một lần; lần bấm thứ hai mới xoá thật. */
@@ -46,6 +53,9 @@ data class EntryFormState(
     val done: Boolean = false,
 ) {
     val isTransfer: Boolean get() = kind == EntryKind.TRANSFER
+
+    /** Khoản chi có tiêu đề đổ xăng: hiện ô giá xăng. */
+    val isFuel: Boolean get() = kind == EntryKind.EXPENSE && isFuelText(title)
 
     /** Chiều thu/chi của giao dịch; `null` nếu là chuyển tiền. */
     val flow: Flow?

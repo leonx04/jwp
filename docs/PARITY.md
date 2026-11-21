@@ -18,7 +18,7 @@ Trạng thái: ✅ xong · 🟡 một phần · ⬜ chưa làm. Cột "Phase" l�
 | Tag nhiều-nhiều, gợi ý tag, dọn tag | 🟡 nhãn nhiều-nhiều, quản lý, lọc xong; chưa gợi ý nhãn tự động | 6 |
 | Gợi ý thông minh (tiêu đề, danh mục, tag theo lịch sử và số tiền tương tự) | 🟡 gợi ý tiêu đề (kèm số tiền, ví, danh mục lần gần nhất) xong | 6 |
 | Nhập nhanh bằng câu ("cafe 35k hôm qua momo") | 🟡 số tiền, tiêu đề, thu/chi; chưa hiểu ngày và ví | 6 |
-| Đổ xăng (giá/lít, gợi ý lần trước) | ⬜ | 11 |
+| Đổ xăng (giá/lít, gợi ý lần trước) | 🟡 giá/lít, gợi ý lần trước, thống kê ở lõi; form có ô giá xăng (giao diện chưa build); chưa màn thống kê | 11 |
 
 ## B. Phân tích
 | Tính năng | Trạng thái | Phase |
@@ -57,15 +57,15 @@ Trạng thái: ✅ xong · 🟡 một phần · ⬜ chưa làm. Cột "Phase" l�
 | Sao lưu/khôi phục JSON (thay thế, gộp), xem trước | 🟡 sao lưu, xem trước, khôi phục thay thế xong (giao diện chưa build); chưa kiểu gộp | 10 |
 | Xuất CSV, chia sẻ file | 🟡 xuất CSV xong (giao diện chưa build); chưa chia sẻ | 10 |
 | Tự sao lưu vào thư mục đã chọn + nhắc bật | 🟡 tự sao lưu hằng ngày vào thư mục chọn xong (giao diện chưa build); chưa nhắc bật | 10 |
-| Nhập từ app JWP cũ (đọc file sao lưu) | 🟡 lõi Rust có; chưa có giao diện | 10 |
+| Nhập từ app JWP cũ (đọc file sao lưu) | 🟡 giao diện xong (chưa build); chưa nhập ngân sách / lịch / nợ / nhãn từ app cũ | 10 |
 | Nhập từ Ivy Wallet (UTF-16BE) | 🟡 ví, danh mục, giao dịch, chuyển tiền, nhãn, khoản vay xong; chưa ngân sách / lịch | 10 |
 
 ## F. Mục tiêu và mô phỏng
 | Tính năng | Trạng thái | Phase |
 |---|---|---|
-| Quỹ / mục tiêu tiết kiệm | ⬜ | 11 |
-| Quỹ Tết & thưởng cuối năm (lịch âm) | ⬜ | 11 |
-| Mô phỏng tăng lương | ⬜ | 11 |
+| Quỹ / mục tiêu tiết kiệm | 🟡 xong lõi + màn hình (giao diện chưa build); chưa hiệu ứng ăn mừng | 11 |
+| Quỹ Tết & thưởng cuối năm (lịch âm) | 🟡 xong lõi + màn hình (giao diện chưa build) | 11 |
+| Mô phỏng tăng lương | 🟡 xong lõi + màn hình cơ bản (giao diện chưa build) | 11 |
 
 ## G. Hệ thống
 | Tính năng | Trạng thái | Phase |

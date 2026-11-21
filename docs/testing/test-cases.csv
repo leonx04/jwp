@@ -36,6 +36,40 @@ P10-22,phase-10-backup-export-import,ui,(máy) Sao lưu ngay → chọn nơi lư
 P10-23,phase-10-backup-export-import,ui,(máy) Khôi phục từ file vừa sao lưu,chọn file,"thấy số dòng, cảnh báo, bấm xác nhận thì dữ liệu được khôi phục",todo
 P10-24,phase-10-backup-export-import,ui,(máy) Xuất CSV,chọn khoảng,"mở được bằng Excel / Google Sheets, tiếng Việt không lỗi",todo
 P10-25,phase-10-backup-export-import,ui,(máy) Chọn thư mục tự sao lưu,chờ việc nền,"có file `jwp-backup-…json`, tối đa 7 file",todo
+P11-01,phase-11-goals-salary-tet-fuel,rust,"Mục tiêu 30tr, đã có 10tr, còn 100 ngày",xem tiến độ,"thiếu 20tr, 33%, còn 4 tháng, cần góp 5tr/tháng",todo
+P11-02,phase-11-goals-salary-tet-fuel,rust,"Thiếu 10 đồng, còn 3 tháng",xem tiến độ,cần góp 4 đồng/tháng (làm tròn lên),todo
+P11-03,phase-11-goals-salary-tet-fuel,rust,Mục tiêu đã đủ / quá hạn / hạn hôm nay / không hạn,xem tiến độ,xong không còn kế hoạch; quá hạn bị đánh dấu; hôm nay còn 1 tháng; không hạn thì không kế hoạch,todo
+P11-04,phase-11-goals-salary-tet-fuel,rust,"Mục tiêu gắn ví 5tr, mục tiêu 10tr",xem tiến độ,50%; ví âm thì coi là 0,todo
+P11-05,phase-11-goals-salary-tet-fuel,rust,Mục tiêu góp tay,"góp 300, rút 100, rút quá số đang có, góp 0",200; hai lần sau lỗi `InvalidInput`,todo
+P11-06,phase-11-goals-salary-tet-fuel,rust,Mục tiêu gắn ví,góp tay,lỗi; xoá ví thì mục tiêu thành góp tay,todo
+P11-07,phase-11-goals-salary-tet-fuel,rust,Lương gộp 15tr,đổi sang thực nhận,"bảo hiểm 1.575.000, không thuế, thực nhận 13.425.000",todo
+P11-08,phase-11-goals-salary-tet-fuel,rust,Thu nhập tính thuế 10tr / 20tr / 30tr / 50tr / 110tr,tính thuế,luỹ tiến từng bậc đúng,todo
+P11-09,phase-11-goals-salary-tet-fuel,rust,"Lương 50tr, có / không người phụ thuộc",tính thuế,có người phụ thuộc thì thuế thấp hơn; gộp = thực nhận + bảo hiểm + thuế,todo
+P11-10,phase-11-goals-salary-tet-fuel,rust,Lương rất cao,tính bảo hiểm,chạm trần 20 lần lương cơ sở,todo
+P11-11,phase-11-goals-salary-tet-fuel,rust,Thực nhận 10tr / 30tr / 80tr,đổi sang lương gộp,đổi ngược khớp với chiều xuôi; thấp hơn 1 đồng thì không đủ,todo
+P11-12,phase-11-goals-salary-tet-fuel,rust,"Tăng lương 15tr → 18tr từ 12/2026, chi 10tr, 30% tăng thêm tiêu thêm",mô phỏng 12 tháng,"dư thêm 2,1tr/tháng, tổng 21tr, tỉ lệ tiết kiệm 33% → 39%",todo
+P11-13,phase-11-goals-salary-tet-fuel,rust,"Tăng thêm 10%/năm, lạm phát 10%/năm",mô phỏng 24 tháng,tăng đúng sau đủ một năm; chi phí tăng ở cả hai kịch bản,todo
+P11-14,phase-11-goals-salary-tet-fuel,rust,Quỹ còn thiếu 60tr,mô phỏng,"đạt sớm hơn một số tháng; không còn dư thì ""không bao giờ""",todo
+P11-15,phase-11-goals-salary-tet-fuel,rust,"Tham số sai (ngày, tháng 0 hoặc > 120, số âm, NaN)",mô phỏng,`InvalidInput`,todo
+P11-16,phase-11-goals-salary-tet-fuel,rust,Ngày dương lịch đã biết,đổi sang âm lịch,"khớp lịch Việt Nam: Tết 2024–2027, Trung thu, Giỗ Tổ",todo
+P11-17,phase-11-goals-salary-tet-fuel,rust,"Tháng nhuận 2020, 2023, 2025",đổi sang âm lịch,đánh dấu nhuận đúng,todo
+P11-18,phase-11-goals-salary-tet-fuel,rust,Tết 1985 và 2007,đổi sang âm lịch,"theo giờ Việt Nam (UTC+7), khác lịch Trung Quốc",todo
+P11-19,phase-11-goals-salary-tet-fuel,rust,800 ngày liên tiếp,đổi sang âm lịch,luôn là ngày kế tiếp hoặc mùng 1 tháng mới,todo
+P11-20,phase-11-goals-salary-tet-fuel,rust,Hôm nay các ngày trước và sau Tết,tìm Tết sắp tới,"giữ Tết hiện tại đến 7 ngày sau, rồi chuyển sang Tết năm sau",todo
+P11-21,phase-11-goals-salary-tet-fuel,rust,"60 ngày thường chi 100k/ngày, kỳ Tết chi 7tr",ước tính Tết trước,"chi thêm 4,1tr; ít lịch sử thì không ước tính; không bao giờ âm",todo
+P11-22,phase-11-goals-salary-tet-fuel,rust,"Hôm nay 21/11, chi dự kiến 20tr, đã có 5tr",kế hoạch Tết,"hạn 30/1, còn 3 tháng, cần 5tr/tháng",todo
+P11-23,phase-11-goals-salary-tet-fuel,rust,Thưởng dự kiến 12tr,kế hoạch Tết có / không tính thưởng,"mục tiêu giảm còn 8tr / giữ 20tr; thưởng đủ thì ""đã đủ""",todo
+P11-24,phase-11-goals-salary-tet-fuel,rust,"Giá 21.350 đ/lít, tiền 60.000",ghi đổ xăng,"tự tính 2,81 lít; ghi đè được; thay và xoá được",todo
+P11-25,phase-11-goals-salary-tet-fuel,rust,Khoản thu / khoản chi không tồn tại / giá 0,ghi đổ xăng,`InvalidInput` / `not_found` / `InvalidInput`,todo
+P11-26,phase-11-goals-salary-tet-fuel,rust,Hai lần đổ giá khác nhau,lấy giá lần trước (bỏ qua khoản đang sửa),trả đúng giá và thời điểm lần trước,todo
+P11-27,phase-11-goals-salary-tet-fuel,rust,Xoá giao dịch đổ xăng,—,nhật ký xoá theo,todo
+P11-28,phase-11-goals-salary-tet-fuel,rust,Ba lần đổ có số km 1.000 → 1.400,thống kê,"quãng đường 400 km, 50.000 đ và 2 lít mỗi 100 km (không tính xăng của lần đổ cuối)",todo
+P11-29,phase-11-goals-salary-tet-fuel,rust,"Tiêu đề ""Đổ xăng"", ""xăng xe"", ""Nhiên liệu""",nhận diện,"đúng; ""Phở bò"", ""xangxe"" không nhận nhầm",todo
+P11-30,phase-11-goals-salary-tet-fuel,ui,"(máy) Cài đặt → Mục tiêu → thêm ""Laptop"" 30tr hạn 3 tháng",lưu,hiện thanh tiến độ và số cần góp mỗi tháng,todo
+P11-31,phase-11-goals-salary-tet-fuel,ui,(máy) Mở mục tiêu góp tay,góp 5tr,"tiến độ tăng, thanh cập nhật",todo
+P11-32,phase-11-goals-salary-tet-fuel,ui,(máy) Cài đặt → Lương,nhập 30tr gộp → Tính,"thấy thực nhận, bảo hiểm, thuế",todo
+P11-33,phase-11-goals-salary-tet-fuel,ui,(máy) Cài đặt → Quỹ Tết,nhập chi dự kiến → Tính,"thấy ngày Tết, số cần để dành mỗi tháng",todo
+P11-34,phase-11-goals-salary-tet-fuel,ui,"(máy) Form chi, tiêu đề ""Đổ xăng""",nhập giá 21.350,"hiện giá lần trước, tăng/giảm, số lít ước tính; lưu rồi mở lại vẫn giữ giá",todo
 P2-01,phase-2-wallets-transactions,rust,Chưa có ví,"tạo ví ""Tiền mặt"" số dư ban đầu 100.000",số dư ví là 100.000,todo
 P2-02,phase-2-wallets-transactions,rust,Ví số dư 100.000,thêm thu 500.000 và chi 120.000,số dư 480.000,todo
 P2-03,phase-2-wallets-transactions,rust,"Hai ví A, B",thêm thu cho A,số dư B không đổi,todo

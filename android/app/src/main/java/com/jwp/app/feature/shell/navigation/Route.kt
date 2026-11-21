@@ -19,4 +19,10 @@ sealed interface Route {
     data object DataCheck : Route
 
     data object Backup : Route
+
+    data object Goals : Route
+
+    data object Salary : Route
+
+    data object Tet : Route
 }

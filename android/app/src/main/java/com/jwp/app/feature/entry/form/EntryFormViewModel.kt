@@ -19,6 +19,9 @@ import uniffi.jwp_core.Account
 import uniffi.jwp_core.AppException
 import uniffi.jwp_core.Category
 import uniffi.jwp_core.Flow
+import uniffi.jwp_core.FuelInput
+import uniffi.jwp_core.FuelLog
+import uniffi.jwp_core.LastFuel
 import uniffi.jwp_core.Tag
 import uniffi.jwp_core.TitleSuggestion
 import uniffi.jwp_core.parseAmount
@@ -84,6 +87,8 @@ class EntryFormViewModel(
                     pairs = core.frequentTransferPairs(PAIR_SUGGESTIONS),
                     tags = core.listTags(),
                     tagIds = transaction?.let { core.transactionTagIds(it.id).toSet() }.orEmpty(),
+                    lastFuel = core.lastFuelPrice((request as? EntryRequest.EditTransaction)?.id),
+                    fuelLog = transaction?.let { core.getFuelLog(it.id) },
                     transaction = transaction,
                     transfer = transfer,
                 )
@@ -103,6 +108,9 @@ class EntryFormViewModel(
             frequentPairs = data.pairs,
             tags = data.tags,
             tagIds = data.tagIds,
+            lastFuel = data.lastFuel,
+            fuelPriceText = data.fuelLog?.pricePerLiter?.toString().orEmpty(),
+            fuelOdometerText = data.fuelLog?.odometerKm?.toString().orEmpty(),
             loading = false,
         )
         data.transaction?.let { tx ->
@@ -181,6 +189,10 @@ class EntryFormViewModel(
             categoryId = it.categoryId ?: item.categoryId,
         )
     }
+
+    fun setFuelPrice(value: String) = _state.update { it.copy(fuelPriceText = value, errorRes = null) }
+
+    fun setFuelOdometer(value: String) = _state.update { it.copy(fuelOdometerText = value, errorRes = null) }
 
     fun toggleTag(id: Long) = _state.update {
         it.copy(tagIds = if (id in it.tagIds) it.tagIds - id else it.tagIds + id)
@@ -291,6 +303,19 @@ class EntryFormViewModel(
                 else -> core.createTransaction(input)
             }
             core.setTransactionTags(saved.id, s.tagIds.toList())
+            val price = s.fuelPriceText.trim().takeIf { it.isNotEmpty() }?.let(::parseAmount)
+            if (s.isFuel && price != null) {
+                core.setFuelLog(
+                    saved.id,
+                    FuelInput(
+                        pricePerLiter = price,
+                        milliLiters = null,
+                        odometerKm = s.fuelOdometerText.trim().takeIf { it.isNotEmpty() }?.toLongOrNull(),
+                    ),
+                )
+            } else {
+                core.clearFuelLog(saved.id)
+            }
         }
     }
 

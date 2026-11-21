@@ -37,4 +37,7 @@ sealed interface SheetRequest {
 
     /** Đối chiếu số dư thật của một ví. */
     data class Reconcile(val accountId: Long) : SheetRequest
+
+    /** Tạo mục tiêu tiết kiệm (goalId rỗng) hoặc sửa / góp / xoá mục tiêu. */
+    data class GoalForm(val goalId: Long?) : SheetRequest
 }

@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.core.di.appViewModel
 import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.entry.model.EntryRequest
+import com.jwp.app.feature.entry.fuel.FuelFields
 import com.jwp.app.feature.entry.quickadd.QuickAddField
 import com.jwp.app.feature.entry.suggest.TitleSuggestions
 import com.jwp.app.feature.entry.tagpicker.TagPicker
@@ -119,6 +120,9 @@ fun EntrySheet(request: EntryRequest, onClose: () -> Unit) {
             onValueChange = viewModel::setNote,
             singleLine = false,
         )
+        if (state.isFuel) {
+            FuelFields(state, viewModel)
+        }
         DateTimeField(
             label = stringResource(R.string.field_date),
             valueMs = state.whenMs,

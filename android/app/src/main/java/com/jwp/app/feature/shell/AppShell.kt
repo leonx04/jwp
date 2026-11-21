@@ -46,6 +46,10 @@ import com.jwp.app.feature.budgets.form.BudgetFormSheet
 import com.jwp.app.feature.budgets.list.BudgetsScreen
 import com.jwp.app.feature.backup.screen.BackupScreen
 import com.jwp.app.feature.datacheck.DataCheckScreen
+import com.jwp.app.feature.goals.form.GoalFormSheet
+import com.jwp.app.feature.goals.list.GoalsScreen
+import com.jwp.app.feature.salary.SalaryScreen
+import com.jwp.app.feature.tet.TetScreen
 import com.jwp.app.feature.debts.detail.DebtDetailSheet
 import com.jwp.app.feature.debts.form.DebtFormSheet
 import com.jwp.app.feature.debts.list.DebtsScreen
@@ -197,6 +201,9 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onOpenLoan = { actions.openRoute(Route.LoanCalculator) },
             onOpenDataCheck = { actions.openRoute(Route.DataCheck) },
             onOpenBackup = { actions.openRoute(Route.Backup) },
+            onOpenGoals = { actions.openRoute(Route.Goals) },
+            onOpenSalary = { actions.openRoute(Route.Salary) },
+            onOpenTet = { actions.openRoute(Route.Tet) },
         )
     }
 }
@@ -222,6 +229,13 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
         )
         Route.LoanCalculator -> LoanScreen(onBack = onBack)
         Route.Backup -> BackupScreen(onBack = onBack)
+        Route.Goals -> GoalsScreen(
+            onBack = onBack,
+            onOpenGoal = { actions.openSheet(SheetRequest.GoalForm(it)) },
+            onAddGoal = { actions.openSheet(SheetRequest.GoalForm(null)) },
+        )
+        Route.Salary -> SalaryScreen(onBack = onBack)
+        Route.Tet -> TetScreen(onBack = onBack)
         Route.DataCheck -> DataCheckScreen(
             onBack = onBack,
             onOpenTransaction = { actions.openSheet(SheetRequest.Entry(EntryRequest.EditTransaction(it))) },
@@ -269,6 +283,7 @@ private fun SheetContent(sheet: SheetRequest, onClose: () -> Unit) {
             onClose = onClose,
         )
         SheetRequest.DebtForm -> DebtFormSheet(onClose = onClose)
+        is SheetRequest.GoalForm -> GoalFormSheet(goalId = sheet.goalId, onClose = onClose)
         is SheetRequest.DebtDetail -> DebtDetailSheet(debtId = sheet.debtId, onClose = onClose)
         is SheetRequest.Reconcile -> ReconcileSheet(accountId = sheet.accountId, onClose = onClose)
         is SheetRequest.ScheduleForm -> ScheduleFormSheet(
