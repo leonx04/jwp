@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,6 +41,7 @@ import com.jwp.app.feature.entry.model.EntryRequest
 import com.jwp.app.feature.settings.preferences.PreferencesViewModel
 import com.jwp.app.feature.settings.screen.SettingsScreen
 import com.jwp.app.feature.shell.navigation.AppTab
+import com.jwp.app.core.viewmodel.ProvideDisposableViewModelStore
 import com.jwp.app.feature.budgets.form.BudgetFormSheet
 import com.jwp.app.feature.budgets.list.BudgetsScreen
 import com.jwp.app.feature.shell.navigation.Route
@@ -216,6 +218,13 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
 
 @Composable
 private fun SheetHost(sheet: SheetRequest?, onClose: () -> Unit) {
+    if (sheet == null) return
+    // Mỗi lần mở có kho ViewModel riêng, đóng là xoá: form luôn bắt đầu mới, không dùng lại trạng thái "đã xong".
+    key(sheet) { ProvideDisposableViewModelStore { SheetContent(sheet, onClose) } }
+}
+
+@Composable
+private fun SheetContent(sheet: SheetRequest, onClose: () -> Unit) {
     when (sheet) {
         is SheetRequest.Entry -> EntrySheet(request = sheet.request, onClose = onClose)
         is SheetRequest.AccountForm -> AccountFormSheet(accountId = sheet.accountId, onClose = onClose)
@@ -227,7 +236,6 @@ private fun SheetHost(sheet: SheetRequest?, onClose: () -> Unit) {
         )
         is SheetRequest.BudgetForm -> BudgetFormSheet(budgetId = sheet.budgetId, onClose = onClose)
         is SheetRequest.TagForm -> TagFormSheet(tagId = sheet.tagId, onClose = onClose)
-        null -> Unit
     }
 }
 

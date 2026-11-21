@@ -50,7 +50,7 @@ fun DonutChart(
         slices.forEach { slice ->
             val sweep = slice.value / total * 360f
             // Phần quá nhỏ thì bỏ khoảng hở để vẫn thấy được
-            val gap = if (sweep > GAP_DEGREES * 2) GAP_DEGREES else 0f
+            val gap = if (slices.size > 1 && sweep > GAP_DEGREES * 2) GAP_DEGREES else 0f
             drawArc(
                 color = slice.color,
                 startAngle = start + gap / 2f,

@@ -1,5 +1,6 @@
 package com.jwp.app.feature.accounts.list
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,12 +20,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.R
+import com.jwp.app.ui.components.iconcatalog.iconForAccount
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.icon.JwpIcon
@@ -166,10 +169,11 @@ private fun AccountCard(
             modifier = Modifier.size(44.dp).background(accent, RoundedCornerShape(14.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            JwpText(
-                text = account.name.take(1).uppercase(),
-                style = JwpTheme.type.bodyStrong,
-                color = colors.onAccent,
+            Image(
+                imageVector = iconForAccount(account.icon, account.kind),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(colors.onAccent),
+                modifier = Modifier.size(24.dp),
             )
         }
         Column(Modifier.weight(1f)) {

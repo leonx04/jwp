@@ -20,6 +20,9 @@ import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.button.JwpChip
 import com.jwp.app.ui.components.colorpicker.ColorSwatches
+import com.jwp.app.ui.components.iconcatalog.iconForAccount
+import com.jwp.app.ui.components.iconpicker.IconPicker
+import com.jwp.app.ui.theme.palette.parseHexColor
 import com.jwp.app.ui.components.sheet.JwpSheet
 import com.jwp.app.ui.components.text.JwpText
 import com.jwp.app.ui.components.textfield.JwpTextField
@@ -73,6 +76,14 @@ fun AccountFormSheet(accountId: Long?, onClose: () -> Unit) {
 
         JwpText(text = stringResource(R.string.accounts_color), style = JwpTheme.type.caption, color = colors.textMuted)
         ColorSwatches(selected = state.color, onSelect = viewModel::setColor)
+
+        JwpText(text = stringResource(R.string.icon_title), style = JwpTheme.type.caption, color = colors.textMuted)
+        IconPicker(
+            selected = state.icon,
+            preview = iconForAccount(state.icon, state.kind),
+            accent = parseHexColor(state.color) ?: colors.accent,
+            onSelect = viewModel::setIcon,
+        )
 
         JwpChip(
             text = stringResource(R.string.accounts_include_in_total),

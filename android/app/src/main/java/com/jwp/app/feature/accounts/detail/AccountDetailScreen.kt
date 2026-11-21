@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -19,6 +20,8 @@ import com.jwp.app.core.di.appViewModel
 import com.jwp.app.core.timeline.TimelineItem
 import com.jwp.app.feature.timeline.timelineSection
 import com.jwp.app.R
+import com.jwp.app.ui.components.iconbadge.IconBadge
+import com.jwp.app.ui.components.iconcatalog.iconForAccount
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.layout.OVERLAY_BOTTOM_INSET
@@ -101,12 +104,15 @@ private fun SummaryCard(state: AccountDetailUiState.Ready) {
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        JwpText(
-            text = stringResource(account.kind.labelRes()) +
-                if (account.archived) " · " + stringResource(R.string.accounts_archived_badge) else "",
-            style = JwpTheme.type.caption,
-            color = accent,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            IconBadge(icon = iconForAccount(account.icon, account.kind), color = accent, size = 34.dp)
+            JwpText(
+                text = stringResource(account.kind.labelRes()) +
+                    if (account.archived) " · " + stringResource(R.string.accounts_archived_badge) else "",
+                style = JwpTheme.type.caption,
+                color = accent,
+            )
+        }
         MoneyText(amount = account.balance, style = JwpTheme.type.hero, color = colors.text)
         if (!account.includeInTotal) {
             JwpText(

@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -25,9 +26,12 @@ import com.jwp.app.core.timeline.DayGroup
 import com.jwp.app.core.timeline.TimelineItem
 import com.jwp.app.core.timeline.TransactionItem
 import com.jwp.app.core.timeline.TransferItem
+import com.jwp.app.feature.lookup.category.displayColorOrNull
 import com.jwp.app.feature.lookup.category.displayName
 import com.jwp.app.feature.lookup.data.Lookups
 import com.jwp.app.R
+import com.jwp.app.ui.components.iconbadge.IconBadge
+import com.jwp.app.ui.components.iconcatalog.iconVector
 import com.jwp.app.ui.components.formatters.LocalDateFormatter
 import com.jwp.app.ui.components.formatters.LocalMoneyFormatter
 import com.jwp.app.ui.components.money.MoneySign
@@ -142,6 +146,8 @@ private fun TransactionRowContent(tx: Transaction, lookups: Lookups) {
         subtitle = listOfNotNull(subtitleCategory, accountName, time).joinToString(SEPARATOR),
         tone = if (isIncome) RowTone.INCOME else RowTone.EXPENSE,
         leading = if (tx.isAdjustment) "±" else null,
+        icon = category?.iconVector() ?: iconVector(if (isIncome) "trending_up" else "category"),
+        iconColor = category?.displayColorOrNull(),
     ) {
         MoneyText(
             amount = tx.amount,
@@ -184,6 +190,8 @@ private fun RowLayout(
     subtitle: String,
     tone: RowTone,
     leading: String?,
+    icon: ImageVector? = null,
+    iconColor: Color? = null,
     amount: @Composable () -> Unit,
 ) {
     val colors = JwpTheme.colors
@@ -199,17 +207,21 @@ private fun RowLayout(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(
-            Modifier
-                .size(38.dp)
-                .background(toneColor.copy(alpha = 0.16f), CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            JwpText(
-                text = leading ?: initialsOf(title),
-                style = JwpTheme.type.label,
-                color = toneColor,
-            )
+        if (icon != null && leading == null) {
+            IconBadge(icon = icon, color = iconColor ?: toneColor)
+        } else {
+            Box(
+                Modifier
+                    .size(38.dp)
+                    .background(toneColor.copy(alpha = 0.16f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                JwpText(
+                    text = leading ?: initialsOf(title),
+                    style = JwpTheme.type.label,
+                    color = toneColor,
+                )
+            }
         }
         Column(Modifier.weight(1f)) {
             JwpText(text = title, style = JwpTheme.type.bodyMedium, maxLines = 1)

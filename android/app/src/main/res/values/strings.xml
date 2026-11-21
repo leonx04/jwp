@@ -218,4 +218,20 @@
     <string name="budgets_categories">Danh mục (không chọn là mọi khoản chi)</string>
     <string name="budgets_accounts">Ví (không chọn là mọi ví)</string>
     <string name="budgets_delete_hint">Xoá ngân sách không ảnh hưởng đến giao dịch.</string>
+    <string name="icon_group_food">Ăn uống</string>
+    <string name="icon_group_transport">Đi lại</string>
+    <string name="icon_group_home">Nhà cửa</string>
+    <string name="icon_group_shopping">Mua sắm</string>
+    <string name="icon_group_health">Sức khoẻ, gia đình</string>
+    <string name="icon_group_fun">Giải trí</string>
+    <string name="icon_group_work">Công việc, thu nhập</string>
+    <string name="icon_group_money">Tiền, ví</string>
+    <string name="icon_group_other">Khác</string>
+    <string name="icon_title">Biểu tượng</string>
+    <string name="icon_search">Tìm biểu tượng</string>
+    <string name="icon_none_found">Không có biểu tượng nào khớp</string>
+    <string name="icon_default_hint">Chạm lại biểu tượng đang chọn để dùng biểu tượng mặc định.</string>
+    <string name="categories_move_up">Đưa lên</string>
+    <string name="categories_move_down">Đưa xuống</string>
+    <string name="icon_change">Đổi biểu tượng</string>
 </resources>

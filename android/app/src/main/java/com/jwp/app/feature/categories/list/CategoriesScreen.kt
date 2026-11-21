@@ -14,6 +14,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
@@ -22,10 +25,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.core.di.appViewModel
+import com.jwp.app.feature.lookup.category.displayColorOrNull
 import com.jwp.app.feature.lookup.category.displayName
 import com.jwp.app.R
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
+import com.jwp.app.ui.components.iconbadge.IconBadge
+import com.jwp.app.ui.components.iconcatalog.iconVector
+import com.jwp.app.ui.components.icon.JwpIcon
+import com.jwp.app.ui.components.icon.JwpIconView
 import com.jwp.app.ui.components.layout.OVERLAY_BOTTOM_INSET
 import com.jwp.app.ui.components.layout.rememberContentPadding
 import com.jwp.app.ui.components.overlay.OverlayScaffold
@@ -47,6 +55,7 @@ fun CategoriesScreen(
 ) {
     val viewModel = appViewModel(key = "categories") { CategoriesViewModel(it.gateway, it.changes) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var reordering by remember { mutableStateOf(false) }
 
     OverlayScaffold(title = stringResource(R.string.categories_title), onBack = onBack) {
         LazyColumn(
@@ -59,8 +68,16 @@ fun CategoriesScreen(
                     ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
                 }
                 is CategoriesUiState.Ready -> {
-                    section(R.string.flow_expense, Flow.EXPENSE, current.expense, onOpenCategory, onAddCategory)
-                    section(R.string.flow_income, Flow.INCOME, current.income, onOpenCategory, onAddCategory)
+                    section(R.string.flow_expense, Flow.EXPENSE, current.expense, reordering, viewModel::move, onOpenCategory, onAddCategory)
+                    section(R.string.flow_income, Flow.INCOME, current.income, reordering, viewModel::move, onOpenCategory, onAddCategory)
+                    item(key = "reorder") {
+                        JwpButton(
+                            text = stringResource(if (reordering) R.string.action_done else R.string.accounts_reorder),
+                            onClick = { reordering = !reordering },
+                            kind = ButtonKind.TONAL,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
         }
@@ -71,6 +88,8 @@ private fun LazyListScope.section(
     titleRes: Int,
     kind: Flow,
     categories: List<Category>,
+    reordering: Boolean,
+    onMove: (id: Long, kind: Flow, delta: Int) -> Unit,
     onOpen: (Long, Flow) -> Unit,
     onAdd: (Flow) -> Unit,
 ) {
@@ -83,7 +102,14 @@ private fun LazyListScope.section(
     }
     items(count = categories.size, key = { categories[it].id }) { index ->
         val category = categories[index]
-        CategoryRow(category, onClick = { onOpen(category.id, kind) })
+        CategoryRow(
+            category = category,
+            reordering = reordering,
+            canMoveUp = index > 0,
+            canMoveDown = index < categories.lastIndex,
+            onMove = { delta -> onMove(category.id, kind, delta) },
+            onClick = { onOpen(category.id, kind) },
+        )
     }
     item(key = "add-${kind.name}") {
         JwpButton(
@@ -96,9 +122,16 @@ private fun LazyListScope.section(
 }
 
 @Composable
-private fun CategoryRow(category: Category, onClick: () -> Unit) {
+private fun CategoryRow(
+    category: Category,
+    reordering: Boolean,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onMove: (Int) -> Unit,
+    onClick: () -> Unit,
+) {
     val colors = JwpTheme.colors
-    val dot: Color = parseHexColor(category.color) ?: colors.accent
+    val dot: Color = category.displayColorOrNull() ?: colors.accent
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -108,7 +141,7 @@ private fun CategoryRow(category: Category, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.size(14.dp).background(dot, CircleShape))
+        IconBadge(icon = category.iconVector(), color = dot, size = 36.dp)
         JwpText(
             text = category.displayName(),
             style = JwpTheme.type.bodyMedium,
@@ -123,5 +156,23 @@ private fun CategoryRow(category: Category, onClick: () -> Unit) {
                 color = colors.textMuted,
             )
         }
+        if (reordering) {
+            MoveButton(JwpIcon.UP, enabled = canMoveUp) { onMove(-1) }
+            MoveButton(JwpIcon.DOWN, enabled = canMoveDown) { onMove(1) }
+        }
+    }
+}
+
+@Composable
+private fun MoveButton(icon: JwpIcon, enabled: Boolean, onClick: () -> Unit) {
+    val colors = JwpTheme.colors
+    Box(
+        Modifier
+            .size(40.dp)
+            .background(colors.surfaceAlt, CircleShape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        JwpIconView(icon = icon, tint = if (enabled) colors.text else colors.textMuted.copy(alpha = 0.4f))
     }
 }

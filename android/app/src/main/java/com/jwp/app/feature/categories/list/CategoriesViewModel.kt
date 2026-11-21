@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import uniffi.jwp_core.Flow
 
 private const val STOP_TIMEOUT_MS = 5_000L
@@ -26,6 +27,20 @@ class CategoriesViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), CategoriesUiState.Loading)
 
     fun retry() = changes.notifyChanged()
+
+    /** Dời danh mục `id` lên (`delta = -1`) hoặc xuống (`+1`) một bậc trong cùng chiều thu/chi. */
+    fun move(id: Long, kind: Flow, delta: Int) {
+        val ready = state.value as? CategoriesUiState.Ready ?: return
+        val list = if (kind == Flow.EXPENSE) ready.expense else ready.income
+        val ids = list.map { it.id }.toMutableList()
+        val from = ids.indexOf(id)
+        val to = from + delta
+        if (from < 0 || to !in ids.indices) return
+        ids.add(to, ids.removeAt(from))
+        viewModelScope.launch {
+            runCatching { gateway.mutate { it.reorderCategories(kind, ids) } }
+        }
+    }
 
     private suspend fun load(): CategoriesUiState = try {
         gateway.query { core ->

@@ -218,4 +218,20 @@
     <string name="budgets_categories">Categories (none = all spending)</string>
     <string name="budgets_accounts">Wallets (none = all wallets)</string>
     <string name="budgets_delete_hint">Deleting a budget does not affect transactions.</string>
+    <string name="icon_group_food">Food &amp; drink</string>
+    <string name="icon_group_transport">Transport</string>
+    <string name="icon_group_home">Home</string>
+    <string name="icon_group_shopping">Shopping</string>
+    <string name="icon_group_health">Health &amp; family</string>
+    <string name="icon_group_fun">Entertainment</string>
+    <string name="icon_group_work">Work &amp; income</string>
+    <string name="icon_group_money">Money &amp; wallets</string>
+    <string name="icon_group_other">Other</string>
+    <string name="icon_title">Icon</string>
+    <string name="icon_search">Search icons</string>
+    <string name="icon_none_found">No matching icons</string>
+    <string name="icon_default_hint">Tap the selected icon again to use the default.</string>
+    <string name="categories_move_up">Move up</string>
+    <string name="categories_move_down">Move down</string>
+    <string name="icon_change">Change icon</string>
 </resources>

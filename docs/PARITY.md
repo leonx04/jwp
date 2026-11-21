@@ -9,7 +9,7 @@ Trạng thái: ✅ xong · 🟡 một phần · ⬜ chưa làm. Cột "Phase" l�
 |---|---|---|
 | Nhiều ví, màu, thứ tự, lưu trữ, "không tính vào tổng" | ✅ | 5 |
 | Ví trả sau / thẻ tín dụng: hạn mức, ngày chốt sao kê, ngày đến hạn, ví thanh toán | ✅ nhập và hiển thị; bill/kỳ thanh toán ở phase 9 | 5 |
-| Danh mục tự tạo, màu, sắp xếp, ẩn | 🟡 tạo/sửa/màu/ẩn xong; chưa sắp xếp, chưa icon | 5 |
+| Danh mục tự tạo, màu, biểu tượng, sắp xếp, ẩn | ✅ | 5b |
 | Giao dịch thu/chi: tiêu đề + ghi chú, ngày giờ, sửa, xoá | ✅ | 5 |
 | Chuyển tiền giữa ví + phí; sửa; xoá; cặp ví hay dùng | ✅ | 5 |
 | Điều chỉnh số dư | ✅ | 5 |

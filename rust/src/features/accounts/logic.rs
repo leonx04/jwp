@@ -4,7 +4,7 @@ use super::model::{Account, AccountInput};
 use crate::core::{
     error::{AppError, AppResult},
     money::{MAX_AMOUNT, checked_sum},
-    validate::{check_color, clean_name},
+    validate::{check_color, check_icon, clean_name},
 };
 
 pub const MAX_NAME_LEN: usize = 60;
@@ -19,6 +19,7 @@ pub struct CleanAccount {
     pub statement_day: Option<i64>,
     pub due_day: Option<i64>,
     pub payment_account_id: Option<i64>,
+    pub icon: Option<String>,
 }
 
 /// Ngày trong tháng phải từ 1 đến 31.
@@ -48,6 +49,7 @@ pub fn clean(input: &AccountInput) -> AppResult<CleanAccount> {
         statement_day: check_day(input.statement_day)?,
         due_day: check_day(input.due_day)?,
         payment_account_id: input.payment_account_id,
+        icon: check_icon(input.icon.as_deref())?,
     })
 }
 
@@ -78,6 +80,7 @@ mod tests {
             statement_day: None,
             due_day: None,
             payment_account_id: None,
+            icon: None,
         }
     }
 
@@ -95,6 +98,7 @@ mod tests {
             statement_day: None,
             due_day: None,
             payment_account_id: None,
+            icon: None,
         }
     }
 

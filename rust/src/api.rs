@@ -156,6 +156,7 @@ impl JwpCore {
             &input.name,
             input.kind,
             input.color.as_deref(),
+            input.icon.as_deref(),
             self.state.now_ms(),
         )
     }
@@ -166,8 +167,14 @@ impl JwpCore {
             id,
             &input.name,
             input.color.as_deref(),
+            input.icon.as_deref(),
             self.state.now_ms(),
         )
+    }
+
+    /// Sắp xếp lại các danh mục cùng chiều theo thứ tự `ids`.
+    pub fn reorder_categories(&self, kind: Flow, ids: Vec<i64>) -> AppResult<()> {
+        categories::reorder(&*self.state.db()?, kind, &ids, self.state.now_ms())
     }
 
     pub fn archive_category(&self, id: i64, archived: bool) -> AppResult<Category> {

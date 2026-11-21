@@ -23,6 +23,8 @@ data class CategoryFormState(
     val kind: Flow,
     val name: String = "",
     val color: String? = null,
+    /** Khoá biểu tượng; `null` dùng biểu tượng mặc định. */
+    val icon: String? = null,
     /** Danh mục mặc định (có `key`): không đổi tên được, chỉ ẩn/hiện. */
     val builtIn: Boolean = false,
     /** Tên hiển thị của danh mục mặc định (đã dịch), chỉ để xem. */
@@ -61,6 +63,7 @@ class CategoryFormViewModel(
                         kind = category.kind,
                         name = category.name.orEmpty(),
                         color = category.color,
+                        icon = category.icon,
                         builtIn = category.key != null,
                         archived = category.archived,
                     )
@@ -77,12 +80,18 @@ class CategoryFormViewModel(
 
     fun setColor(value: String) = _state.update { it.copy(color = value) }
 
+    fun setIcon(value: String?) = _state.update { it.copy(icon = value) }
+
     fun save() {
         val current = _state.value
-        // Danh mục mặc định chỉ ẩn/hiện được (Rust từ chối đổi tên)
-        if (current.builtIn) return
         launchWrite { core ->
-            val input = CategoryInput(name = current.name, kind = current.kind, color = current.color)
+            // Danh mục mặc định không đổi tên được: tên rỗng để Rust chỉ đổi màu và biểu tượng
+            val input = CategoryInput(
+                name = if (current.builtIn) "" else current.name,
+                kind = current.kind,
+                color = current.color,
+                icon = current.icon,
+            )
             if (categoryId == null) core.createCategory(input) else core.updateCategory(categoryId, input)
         }
     }

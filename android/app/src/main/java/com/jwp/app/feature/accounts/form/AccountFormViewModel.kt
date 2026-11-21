@@ -55,6 +55,7 @@ class AccountFormViewModel(
             balanceText = if (account.initialBalance != 0L) account.initialBalance.toString() else "",
             includeInTotal = account.includeInTotal,
             color = account.color,
+            icon = account.icon,
             limitText = account.creditLimit?.toString().orEmpty(),
             statementDayText = account.statementDay?.toString().orEmpty(),
             dueDayText = account.dueDay?.toString().orEmpty(),
@@ -72,6 +73,8 @@ class AccountFormViewModel(
     fun setIncludeInTotal(value: Boolean) = _state.update { it.copy(includeInTotal = value) }
 
     fun setColor(value: String) = _state.update { it.copy(color = value) }
+
+    fun setIcon(value: String?) = _state.update { it.copy(icon = value) }
 
     fun setLimit(value: String) = _state.update { it.copy(limitText = value, errorRes = null) }
 
@@ -95,6 +98,7 @@ class AccountFormViewModel(
                         kind = current.kind,
                         initialBalance = current.balanceText.trim().ifEmpty { null }?.let(::parseAmountSigned) ?: 0L,
                         color = current.color,
+                        icon = current.icon,
                         includeInTotal = current.includeInTotal,
                         creditLimit = if (current.isCredit) current.limitText.trim().ifEmpty { null }?.let(::parseAmount) else null,
                         statementDay = if (current.isCredit) current.statementDayText.toLongOrNull() else null,

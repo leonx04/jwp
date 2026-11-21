@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.R
 import com.jwp.app.feature.budgets.progress.BudgetProgressCard
+import com.jwp.app.feature.lookup.category.displayColorOrNull
 import com.jwp.app.feature.lookup.category.displayName
 import com.jwp.app.ui.components.button.JwpTextButton
 import com.jwp.app.ui.components.card.JwpCard
@@ -42,7 +43,6 @@ import com.jwp.app.ui.components.state.LoadingState
 import com.jwp.app.ui.components.text.JwpText
 import com.jwp.app.ui.theme.JwpTheme
 import com.jwp.app.ui.theme.dimension.Dimens
-import com.jwp.app.ui.theme.palette.parseHexColor
 import uniffi.jwp_core.Transaction
 
 /** Màn Phân tích: tổng thu chi của tháng, chi theo danh mục, xu hướng, khoản lớn, ngân sách. */
@@ -193,7 +193,7 @@ private fun CategoriesCard(state: StatsUiState.Ready) {
     }
     val shown = state.categories.mapIndexed { index, share ->
         val category = share.categoryId?.let(state.lookups.categories::get)
-        share to (parseHexColor(category?.color) ?: chartColor(index))
+        share to (category?.displayColorOrNull() ?: chartColor(index))
     }
     JwpCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {

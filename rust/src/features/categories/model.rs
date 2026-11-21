@@ -10,6 +10,8 @@ pub struct Category {
     pub kind: Flow,
     pub color: Option<String>,
     pub archived: bool,
+    /// Khoá biểu tượng; `None` = mặc định theo khoá / chiều của danh mục.
+    pub icon: Option<String>,
 }
 
 /// Dữ liệu tạo hoặc sửa danh mục tự tạo.
@@ -19,4 +21,6 @@ pub struct CategoryInput {
     pub kind: Flow,
     #[uniffi(default = None)]
     pub color: Option<String>,
+    #[uniffi(default = None)]
+    pub icon: Option<String>,
 }

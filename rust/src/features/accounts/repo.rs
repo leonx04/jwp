@@ -19,7 +19,7 @@ const SELECT_WITH_BALANCE: &str = "
              - COALESCE((SELECT SUM(f.amount + f.fee) FROM transfers f
                          WHERE f.from_account_id = a.id), 0) AS balance,
            a.color, a.include_in_total, a.archived,
-           a.credit_limit, a.statement_day, a.due_day, a.payment_account_id
+           a.credit_limit, a.statement_day, a.due_day, a.payment_account_id, a.icon
     FROM accounts a";
 
 fn map_row(row: &Row<'_>) -> rusqlite::Result<Account> {
@@ -36,6 +36,7 @@ fn map_row(row: &Row<'_>) -> rusqlite::Result<Account> {
         statement_day: row.get(9)?,
         due_day: row.get(10)?,
         payment_account_id: row.get(11)?,
+        icon: row.get(12)?,
     })
 }
 
@@ -98,8 +99,8 @@ pub fn insert(
     conn.execute(
         "INSERT INTO accounts
             (name, kind, initial_balance, color, include_in_total, sort_order,
-             credit_limit, statement_day, due_day, payment_account_id, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11)",
+             credit_limit, statement_day, due_day, payment_account_id, icon, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?12, ?11, ?11)",
         params![
             data.name,
             kind,
@@ -111,7 +112,8 @@ pub fn insert(
             data.statement_day,
             data.due_day,
             data.payment_account_id,
-            now_ms
+            now_ms,
+            data.icon
         ],
     )?;
     get(conn, conn.last_insert_rowid())
@@ -130,7 +132,7 @@ pub fn update(
         "UPDATE accounts
          SET name = ?2, kind = ?3, initial_balance = ?4, color = ?5, include_in_total = ?6,
              credit_limit = ?7, statement_day = ?8, due_day = ?9, payment_account_id = ?10,
-             updated_at = ?11
+             updated_at = ?11, icon = ?12
          WHERE id = ?1",
         params![
             id,
@@ -143,7 +145,8 @@ pub fn update(
             data.statement_day,
             data.due_day,
             data.payment_account_id,
-            now_ms
+            now_ms,
+            data.icon
         ],
     )?;
     if changed == 0 {
@@ -340,5 +343,31 @@ mod tests {
         let archived = set_archived(&conn, a.id, true, 2).unwrap();
         assert!(archived.archived);
         assert_eq!(archived.balance, 100);
+    }
+
+    #[test]
+    fn icon_roundtrips_and_bad_key_is_rejected() {
+        let conn = open_in_memory().unwrap();
+        let mut data = clean("A", 0);
+        data.icon = Some("wallet-outline".into());
+        let a = insert(&conn, AccountKind::Cash, &data, true, 1).unwrap();
+        assert_eq!(a.icon.as_deref(), Some("wallet-outline"));
+        data.icon = None;
+        let cleared = update(&conn, a.id, AccountKind::Cash, &data, true, 2).unwrap();
+        assert_eq!(cleared.icon, None);
+
+        let bad = crate::features::accounts::model::AccountInput {
+            name: "B".into(),
+            kind: AccountKind::Cash,
+            initial_balance: 0,
+            color: None,
+            include_in_total: true,
+            credit_limit: None,
+            statement_day: None,
+            due_day: None,
+            payment_account_id: None,
+            icon: Some("Có Dấu".into()),
+        };
+        assert!(crate::features::accounts::logic::clean(&bad).is_err());
     }
 }

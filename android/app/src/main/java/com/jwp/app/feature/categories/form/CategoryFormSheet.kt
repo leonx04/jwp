@@ -8,11 +8,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.core.di.appViewModel
+import com.jwp.app.feature.lookup.category.displayColorOrNull
 import com.jwp.app.feature.lookup.category.displayName
 import com.jwp.app.R
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.colorpicker.ColorSwatches
+import com.jwp.app.ui.components.iconcatalog.defaultCategoryIconKey
+import com.jwp.app.ui.components.iconcatalog.iconVector
+import com.jwp.app.ui.components.iconpicker.IconPicker
+import com.jwp.app.ui.theme.palette.parseHexColor
 import com.jwp.app.ui.components.sheet.JwpSheet
 import com.jwp.app.ui.components.text.JwpText
 import com.jwp.app.ui.components.textfield.JwpTextField
@@ -46,19 +51,24 @@ fun CategoryFormSheet(categoryId: Long?, kind: Flow, onClose: () -> Unit) {
                 value = state.name,
                 onValueChange = viewModel::setName,
             )
-            JwpText(text = stringResource(R.string.accounts_color), style = JwpTheme.type.caption, color = colors.textMuted)
-            ColorSwatches(selected = state.color, onSelect = viewModel::setColor)
         }
+        JwpText(text = stringResource(R.string.accounts_color), style = JwpTheme.type.caption, color = colors.textMuted)
+        ColorSwatches(selected = state.color, onSelect = viewModel::setColor)
+        JwpText(text = stringResource(R.string.icon_title), style = JwpTheme.type.caption, color = colors.textMuted)
+        IconPicker(
+            selected = state.icon,
+            preview = iconVector(state.icon ?: defaultCategoryIconKey(state.category?.key, state.kind)),
+            accent = parseHexColor(state.color) ?: state.category?.displayColorOrNull() ?: colors.accent,
+            onSelect = viewModel::setIcon,
+        )
 
         state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
-        if (!state.builtIn) {
-            JwpButton(
-                text = stringResource(if (state.saving) R.string.state_saving else R.string.action_save),
-                onClick = viewModel::save,
-                enabled = !state.saving && state.name.isNotBlank(),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+        JwpButton(
+            text = stringResource(if (state.saving) R.string.state_saving else R.string.action_save),
+            onClick = viewModel::save,
+            enabled = !state.saving && (state.builtIn || state.name.isNotBlank()),
+            modifier = Modifier.fillMaxWidth(),
+        )
         if (state.editing) {
             JwpButton(
                 text = stringResource(if (state.archived) R.string.categories_unarchive else R.string.categories_archive),

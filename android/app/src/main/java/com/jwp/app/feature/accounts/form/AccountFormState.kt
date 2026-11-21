@@ -17,6 +17,8 @@ data class AccountFormState(
     val includeInTotal: Boolean = true,
     /** Màu `#rrggbb`; `null` dùng màu chủ đạo. */
     val color: String? = null,
+    /** Khoá biểu tượng; `null` dùng biểu tượng mặc định theo loại ví. */
+    val icon: String? = null,
     // Chỉ hiện khi loại ví là thẻ tín dụng / trả sau
     val limitText: String = "",
     val statementDayText: String = "",

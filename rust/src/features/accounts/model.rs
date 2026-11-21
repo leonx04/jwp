@@ -32,6 +32,8 @@ pub struct Account {
     pub due_day: Option<i64>,
     /// Ví thường dùng để trả bill của ví này.
     pub payment_account_id: Option<i64>,
+    /// Khoá biểu tượng; `None` = mặc định theo loại ví.
+    pub icon: Option<String>,
 }
 
 /// Dữ liệu tạo hoặc sửa ví.
@@ -53,6 +55,8 @@ pub struct AccountInput {
     pub due_day: Option<i64>,
     #[uniffi(default = None)]
     pub payment_account_id: Option<i64>,
+    #[uniffi(default = None)]
+    pub icon: Option<String>,
 }
 
 #[cfg(test)]

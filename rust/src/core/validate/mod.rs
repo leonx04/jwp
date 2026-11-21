@@ -40,6 +40,25 @@ pub fn check_color(raw: Option<&str>) -> AppResult<Option<String>> {
     Ok(Some(color.to_ascii_lowercase()))
 }
 
+/// Độ dài tối đa của khoá biểu tượng.
+pub const MAX_ICON_LEN: usize = 40;
+
+/// Khoá biểu tượng tuỳ chọn: chữ thường, số, `-`, `_`, `:`; rỗng thì thành `None`.
+/// Giao diện tra khoá này trong bảng biểu tượng; khoá lạ chỉ làm hiện biểu tượng mặc định.
+pub fn check_icon(raw: Option<&str>) -> AppResult<Option<String>> {
+    let Some(icon) = raw.map(str::trim).filter(|i| !i.is_empty()) else {
+        return Ok(None);
+    };
+    let ok = icon.len() <= MAX_ICON_LEN
+        && icon
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '-' | '_' | ':'));
+    if !ok {
+        return Err(invalid("icon"));
+    }
+    Ok(Some(icon.to_owned()))
+}
+
 #[cfg(test)]
 #[allow(clippy::unwrap_used)] // test được phép unwrap
 mod tests {
@@ -75,5 +94,22 @@ mod tests {
         for bad in ["red", "#fff", "#gggggg", "ff00aa1"] {
             assert!(check_color(Some(bad)).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn icon_key_is_validated() {
+        assert_eq!(check_icon(None).unwrap(), None);
+        assert_eq!(check_icon(Some("  ")).unwrap(), None);
+        assert_eq!(
+            check_icon(Some(" restaurant-outline ")).unwrap().as_deref(),
+            Some("restaurant-outline")
+        );
+        assert_eq!(
+            check_icon(Some("mci:gas-station")).unwrap().as_deref(),
+            Some("mci:gas-station")
+        );
+        assert!(check_icon(Some("Có Dấu")).is_err());
+        assert!(check_icon(Some("a b")).is_err());
+        assert!(check_icon(Some(&"a".repeat(MAX_ICON_LEN + 1))).is_err());
     }
 }

@@ -26,3 +26,4 @@ android/app/src/main/java/uniffi/
 IvyWalletBackup_*
 JWP_*.json
 .env
+.shots/

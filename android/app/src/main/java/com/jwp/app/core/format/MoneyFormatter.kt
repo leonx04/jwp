@@ -29,6 +29,30 @@ class MoneyFormatter(locale: Locale) {
     /** Đầy đủ, ví dụ `1.500.000 ₫`. */
     fun full(amount: Long): String = full.format(amount)
 
-    /** Rút gọn, ví dụ `1,5 Tr`. */
-    fun compact(amount: Long): String = compact.format(amount)
+    private val isVietnamese = locale.language == "vi"
+
+    private val decimal: NumberFormat = NumberFormat.getNumberInstance(locale).apply {
+        maximumFractionDigits = 1
+    }
+
+    /** Rút gọn, ví dụ `1,5tr` (vi) hoặc `1.5M` (en). */
+    fun compact(amount: Long): String = if (isVietnamese) compactVietnamese(amount) else compact.format(amount)
+
+    /** ICU viết "1,5 Tr" / "50 N" khó đọc; người Việt quen `50k`, `1,5tr`, `2 tỷ`. */
+    private fun compactVietnamese(amount: Long): String {
+        val abs = kotlin.math.abs(amount)
+        val (divisor, unit) = when {
+            abs >= BILLION -> BILLION to " tỷ"
+            abs >= MILLION -> MILLION to "tr"
+            abs >= THOUSAND -> THOUSAND to "k"
+            else -> return full.format(amount)
+        }
+        return decimal.format(amount.toDouble() / divisor) + unit
+    }
+
+    private companion object {
+        const val THOUSAND = 1_000L
+        const val MILLION = 1_000_000L
+        const val BILLION = 1_000_000_000L
+    }
 }
