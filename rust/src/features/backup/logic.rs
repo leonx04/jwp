@@ -4,11 +4,13 @@
 use std::collections::{HashMap, HashSet};
 
 use super::model::{
-    BACKUP_APP, BackupData, ImportReport, JwpBackup, MAX_SCHEMA_VERSION, OldAccount, OldCategory,
-    OldTransaction,
+    BACKUP_APP, BackupData, ImportReport, JwpBackup, MAX_SCHEMA_VERSION, OldAccount, OldBudget,
+    OldCategory, OldDebt, OldDebtRecord, OldOccurrence, OldPerson, OldSchedule, OldTag,
+    OldTransaction, OldTransactionTag,
 };
 use crate::{
     core::{
+        calendar::Date,
         error::{AppError, AppResult},
         flow::Flow,
         validate::check_color,
@@ -20,6 +22,11 @@ const MAX_ACCOUNT_NAME: usize = 60;
 const MAX_CATEGORY_NAME: usize = 40;
 const MAX_NOTE: usize = 500;
 const MAX_TITLE: usize = 120;
+const MAX_TAG_NAME: usize = 40;
+const MAX_BUDGET_NAME: usize = 60;
+const MAX_PERSON_NAME: usize = 60;
+const MAX_SCHEDULE_TITLE: usize = 80;
+const MAX_PHONE: usize = 30;
 /// Tên thay thế khi dữ liệu cũ có tên rỗng.
 const FALLBACK_NAME: &str = "?";
 
@@ -86,7 +93,104 @@ pub struct ImportPlan {
     pub categories: Vec<PlannedCategory>,
     pub transactions: Vec<PlannedTransaction>,
     pub transfers: Vec<PlannedTransfer>,
+    pub tags: Vec<PlannedTag>,
+    /// Cặp (mã giao dịch cũ, mã nhãn cũ).
+    pub transaction_tags: Vec<(String, String)>,
+    pub budgets: Vec<PlannedBudget>,
+    pub schedules: Vec<PlannedSchedule>,
+    pub occurrences: Vec<PlannedOccurrence>,
+    pub people: Vec<PlannedPerson>,
+    pub debts: Vec<PlannedDebt>,
+    pub debt_records: Vec<PlannedDebtRecord>,
     pub base_report: ImportReport,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlannedTag {
+    pub legacy_id: String,
+    pub name: String,
+    pub color: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlannedBudget {
+    pub legacy_id: String,
+    pub name: String,
+    pub amount: i64,
+    pub start_day: Option<i64>,
+    pub weekend_rule: &'static str,
+    pub category_legacy_ids: Vec<String>,
+    pub account_legacy_ids: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlannedSchedule {
+    pub legacy_id: String,
+    pub kind: Flow,
+    pub amount: i64,
+    pub is_estimate: bool,
+    pub account_legacy_id: String,
+    pub category_legacy_id: Option<String>,
+    pub title: String,
+    pub note: Option<String>,
+    pub start_date: String,
+    pub frequency: &'static str,
+    pub interval: i64,
+    pub weekdays: Option<String>,
+    pub month_day: Option<i64>,
+    pub weekend_rule: &'static str,
+    pub end_type: &'static str,
+    pub end_date: Option<String>,
+    pub end_count: Option<i64>,
+    pub auto_post: bool,
+    pub remind_days_before: i64,
+    pub remind_time: String,
+    pub active: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlannedOccurrence {
+    pub schedule_legacy_id: String,
+    pub due_date: String,
+    pub status: &'static str,
+    pub new_date: Option<String>,
+    pub amount: Option<i64>,
+    pub transaction_legacy_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlannedPerson {
+    pub legacy_id: String,
+    pub name: String,
+    pub phone: Option<String>,
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlannedDebt {
+    pub legacy_id: String,
+    pub person_legacy_id: String,
+    pub direction: &'static str,
+    pub amount: i64,
+    pub title: String,
+    pub occurred_at: i64,
+    pub due_date: Option<String>,
+    pub note: Option<String>,
+    pub account_legacy_id: Option<String>,
+    pub transaction_legacy_id: Option<String>,
+    pub closed_at: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlannedDebtRecord {
+    pub legacy_id: String,
+    pub debt_legacy_id: String,
+    pub kind: &'static str,
+    pub amount: i64,
+    pub occurred_at: i64,
+    pub note: Option<String>,
+    pub account_legacy_id: Option<String>,
+    pub transaction_legacy_id: Option<String>,
 }
 
 /// Đọc JSON và kiểm tra đúng là file sao lưu JWP, không mới hơn bản đọc được.
@@ -241,6 +345,266 @@ fn plan_categories(
     (planned, lookup)
 }
 
+/// Mọi bảng ngoài ví / danh mục / giao dịch: nhãn, ngân sách, lịch, sổ nợ.
+#[derive(Default)]
+struct Extras {
+    tags: Vec<PlannedTag>,
+    transaction_tags: Vec<(String, String)>,
+    budgets: Vec<PlannedBudget>,
+    schedules: Vec<PlannedSchedule>,
+    occurrences: Vec<PlannedOccurrence>,
+    people: Vec<PlannedPerson>,
+    debts: Vec<PlannedDebt>,
+    debt_records: Vec<PlannedDebtRecord>,
+    skipped: i64,
+}
+
+const RULES: &[&str] = &["none", "before", "after"];
+
+fn pick(value: Option<&str>, allowed: &[&'static str], default: &'static str) -> &'static str {
+    value
+        .and_then(|v| allowed.iter().copied().find(|a| *a == v))
+        .unwrap_or(default)
+}
+
+fn pick_strict(value: &str, allowed: &[&'static str]) -> Option<&'static str> {
+    allowed.iter().copied().find(|a| *a == value)
+}
+
+/// Ngày `YYYY-MM-DD` hợp lệ.
+fn valid_date(value: Option<&str>) -> Option<String> {
+    let text = value?.trim();
+    Date::parse_iso(text).map(|_| text.to_owned())
+}
+
+fn split_ids(raw: Option<&str>) -> Vec<String> {
+    raw.map(|r| {
+        r.split(',')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned)
+            .collect()
+    })
+    .unwrap_or_default()
+}
+
+fn plan_tags(tags: &[OldTag], links: &[OldTransactionTag], tx_ids: &HashSet<&str>, e: &mut Extras) {
+    let mut seen = HashSet::new();
+    for t in tags.iter().filter(|t| seen.insert(t.id.as_str())) {
+        let name = truncate_chars(t.name.trim(), MAX_TAG_NAME);
+        if name.is_empty() {
+            e.skipped += 1;
+            continue;
+        }
+        e.tags.push(PlannedTag {
+            legacy_id: t.id.clone(),
+            name,
+            color: check_color(t.color.as_deref()).ok().flatten(),
+        });
+    }
+    let tag_ids: HashSet<&str> = e.tags.iter().map(|t| t.legacy_id.as_str()).collect();
+    let mut pairs = HashSet::new();
+    let planned: Vec<(String, String)> = links
+        .iter()
+        .filter(|l| {
+            tx_ids.contains(l.transaction_id.as_str()) && tag_ids.contains(l.tag_id.as_str())
+        })
+        .filter(|l| pairs.insert((l.transaction_id.as_str(), l.tag_id.as_str())))
+        .map(|l| (l.transaction_id.clone(), l.tag_id.clone()))
+        .collect();
+    e.transaction_tags = planned;
+}
+
+fn plan_budgets(
+    budgets: &[OldBudget],
+    account_ids: &HashSet<&str>,
+    category_lookup: &HashMap<(String, Flow), String>,
+    e: &mut Extras,
+) {
+    let mut seen = HashSet::new();
+    for b in budgets.iter().filter(|b| seen.insert(b.id.as_str())) {
+        let name = truncate_chars(b.name.trim(), MAX_BUDGET_NAME);
+        if name.is_empty() || b.amount < 0 {
+            e.skipped += 1;
+            continue;
+        }
+        let categories = split_ids(b.category_ids.as_deref())
+            .into_iter()
+            .filter_map(|id| category_lookup.get(&(id, Flow::Expense)).cloned())
+            .collect();
+        let accounts = split_ids(b.account_ids.as_deref())
+            .into_iter()
+            .filter(|id| account_ids.contains(id.as_str()))
+            .collect();
+        e.budgets.push(PlannedBudget {
+            legacy_id: b.id.clone(),
+            name,
+            amount: b.amount,
+            start_day: b.start_day.filter(|d| (1..=31).contains(d)),
+            weekend_rule: pick(b.weekend_rule.as_deref(), RULES, "none"),
+            category_legacy_ids: categories,
+            account_legacy_ids: accounts,
+        });
+    }
+}
+
+fn plan_schedules(
+    schedules: &[OldSchedule],
+    occurrences: &[OldOccurrence],
+    account_ids: &HashSet<&str>,
+    category_lookup: &HashMap<(String, Flow), String>,
+    tx_ids: &HashSet<&str>,
+    e: &mut Extras,
+) {
+    let mut seen = HashSet::new();
+    for s in schedules.iter().filter(|s| seen.insert(s.id.as_str())) {
+        let (Some(kind), Some(frequency), Some(start)) = (
+            flow_of(&s.kind),
+            pick_strict(&s.frequency, &["once", "daily", "weekly", "monthly", "yearly"]),
+            valid_date(Some(&s.start_date)),
+        ) else {
+            e.skipped += 1;
+            continue;
+        };
+        if s.amount < 0 || !account_ids.contains(s.account_id.as_str()) {
+            e.skipped += 1;
+            continue;
+        }
+        let category = s
+            .category_id
+            .as_ref()
+            .and_then(|c| category_lookup.get(&(c.clone(), kind)).cloned());
+        e.schedules.push(PlannedSchedule {
+            legacy_id: s.id.clone(),
+            kind,
+            amount: s.amount,
+            is_estimate: s.is_estimate.unwrap_or(false),
+            account_legacy_id: s.account_id.clone(),
+            category_legacy_id: category,
+            title: trimmed_limited(s.title.as_deref(), MAX_SCHEDULE_TITLE).unwrap_or_default(),
+            note: trimmed_limited(s.note.as_deref(), MAX_NOTE),
+            start_date: start,
+            frequency,
+            interval: s.interval.filter(|i| *i >= 1).unwrap_or(1),
+            weekdays: s.weekdays.clone().filter(|w| {
+                !w.trim().is_empty() && w.chars().all(|c| c.is_ascii_digit() || c == ',')
+            }),
+            month_day: s.month_day.filter(|d| *d == -1 || (1..=31).contains(d)),
+            weekend_rule: pick(s.weekend_rule.as_deref(), RULES, "none"),
+            end_type: pick(s.end_type.as_deref(), &["never", "until", "count"], "never"),
+            end_date: valid_date(s.end_date.as_deref()),
+            end_count: s.end_count.filter(|c| *c >= 1),
+            auto_post: s.auto_post.unwrap_or(false),
+            remind_days_before: s.remind_days_before.map_or(1, |d| d.clamp(0, 30)),
+            remind_time: s.remind_time.clone().unwrap_or_else(|| "09:00".to_owned()),
+            active: s.active.unwrap_or(true),
+        });
+    }
+    let schedule_ids: HashSet<&str> = e.schedules.iter().map(|s| s.legacy_id.as_str()).collect();
+    let mut seen = HashSet::new();
+    let mut planned = Vec::new();
+    for o in occurrences {
+        let status = pick_strict(&o.status, &["paid", "skipped", "rescheduled"]);
+        let due = valid_date(Some(&o.due_date));
+        let (Some(status), Some(due)) = (status, due) else {
+            e.skipped += 1;
+            continue;
+        };
+        if !schedule_ids.contains(o.schedule_id.as_str())
+            || !seen.insert((o.schedule_id.as_str(), due.clone()))
+        {
+            e.skipped += 1;
+            continue;
+        }
+        planned.push(PlannedOccurrence {
+            schedule_legacy_id: o.schedule_id.clone(),
+            due_date: due,
+            status,
+            new_date: valid_date(o.new_date.as_deref()),
+            amount: o.amount.filter(|a| *a >= 0),
+            transaction_legacy_id: o
+                .transaction_id
+                .clone()
+                .filter(|t| tx_ids.contains(t.as_str())),
+        });
+    }
+    e.occurrences = planned;
+}
+
+fn plan_debts(
+    people: &[OldPerson],
+    debts: &[OldDebt],
+    records: &[OldDebtRecord],
+    account_ids: &HashSet<&str>,
+    tx_ids: &HashSet<&str>,
+    e: &mut Extras,
+) {
+    let mut seen = HashSet::new();
+    for p in people.iter().filter(|p| seen.insert(p.id.as_str())) {
+        let name = truncate_chars(p.name.trim(), MAX_PERSON_NAME);
+        if name.is_empty() {
+            e.skipped += 1;
+            continue;
+        }
+        e.people.push(PlannedPerson {
+            legacy_id: p.id.clone(),
+            name,
+            phone: trimmed_limited(p.phone.as_deref(), MAX_PHONE),
+            note: trimmed_limited(p.note.as_deref(), MAX_NOTE),
+        });
+    }
+    let person_ids: HashSet<&str> = e.people.iter().map(|p| p.legacy_id.as_str()).collect();
+    let account_of = |id: &Option<String>| id.clone().filter(|a| account_ids.contains(a.as_str()));
+    let tx_of = |id: &Option<String>| id.clone().filter(|t| tx_ids.contains(t.as_str()));
+
+    let mut seen = HashSet::new();
+    for d in debts.iter().filter(|d| seen.insert(d.id.as_str())) {
+        let Some(direction) = pick_strict(&d.direction, &["lent", "borrowed"]) else {
+            e.skipped += 1;
+            continue;
+        };
+        if d.amount < 0 || d.date <= 0 || !person_ids.contains(d.person_id.as_str()) {
+            e.skipped += 1;
+            continue;
+        }
+        e.debts.push(PlannedDebt {
+            legacy_id: d.id.clone(),
+            person_legacy_id: d.person_id.clone(),
+            direction,
+            amount: d.amount,
+            title: trimmed_limited(d.title.as_deref(), MAX_TITLE).unwrap_or_default(),
+            occurred_at: d.date,
+            due_date: valid_date(d.due_date.as_deref()),
+            note: trimmed_limited(d.note.as_deref(), MAX_NOTE),
+            account_legacy_id: account_of(&d.account_id),
+            transaction_legacy_id: tx_of(&d.transaction_id),
+            closed_at: d.closed_at,
+        });
+    }
+    let debt_ids: HashSet<&str> = e.debts.iter().map(|d| d.legacy_id.as_str()).collect();
+    let mut seen = HashSet::new();
+    for r in records.iter().filter(|r| seen.insert(r.id.as_str())) {
+        let Some(kind) = pick_strict(&r.kind, &["repay", "increase", "interest"]) else {
+            e.skipped += 1;
+            continue;
+        };
+        if r.amount < 0 || r.date <= 0 || !debt_ids.contains(r.debt_id.as_str()) {
+            e.skipped += 1;
+            continue;
+        }
+        e.debt_records.push(PlannedDebtRecord {
+            legacy_id: r.id.clone(),
+            debt_legacy_id: r.debt_id.clone(),
+            kind,
+            amount: r.amount,
+            occurred_at: r.date,
+            note: trimmed_limited(r.note.as_deref(), MAX_NOTE),
+            account_legacy_id: account_of(&r.account_id),
+            transaction_legacy_id: tx_of(&r.transaction_id),
+        });
+    }
+}
+
 /// Lập kế hoạch nhập từ file đã đọc.
 pub fn plan(backup: JwpBackup) -> ImportPlan {
     let BackupData {
@@ -248,8 +612,12 @@ pub fn plan(backup: JwpBackup) -> ImportPlan {
         categories,
         transactions,
         tags,
+        transaction_tags,
         schedules,
+        schedule_occurrences,
+        people,
         debts,
+        debt_records,
         budgets,
         goals,
     } = backup.data;
@@ -278,10 +646,6 @@ pub fn plan(backup: JwpBackup) -> ImportPlan {
 
     let mut report = ImportReport {
         fees_merged: i64::try_from(fee_children.len()).unwrap_or(i64::MAX),
-        ignored_tags: i64::try_from(tags.len()).unwrap_or(i64::MAX),
-        ignored_schedules: i64::try_from(schedules.len()).unwrap_or(i64::MAX),
-        ignored_debts: i64::try_from(debts.len()).unwrap_or(i64::MAX),
-        ignored_budgets: i64::try_from(budgets.len()).unwrap_or(i64::MAX),
         ignored_goals: i64::try_from(goals.len()).unwrap_or(i64::MAX),
         ..ImportReport::default()
     };
@@ -345,11 +709,35 @@ pub fn plan(backup: JwpBackup) -> ImportPlan {
         });
     }
 
+    // Mã giao dịch trong file: giao dịch gốc hoặc chuyển tiền sẽ có trong DB sau khi nhập.
+    let tx_ids: HashSet<&str> = transactions.iter().map(|t| t.id.as_str()).collect();
+    let mut extras = Extras::default();
+    plan_tags(&tags, &transaction_tags, &tx_ids, &mut extras);
+    plan_budgets(&budgets, &account_ids, &category_lookup, &mut extras);
+    plan_schedules(
+        &schedules,
+        &schedule_occurrences,
+        &account_ids,
+        &category_lookup,
+        &tx_ids,
+        &mut extras,
+    );
+    plan_debts(&people, &debts, &debt_records, &account_ids, &tx_ids, &mut extras);
+    report.skipped_invalid += extras.skipped;
+
     ImportPlan {
         accounts: planned_accounts,
         categories: planned_categories,
         transactions: planned_transactions,
         transfers: planned_transfers,
+        tags: extras.tags,
+        transaction_tags: extras.transaction_tags,
+        budgets: extras.budgets,
+        schedules: extras.schedules,
+        occurrences: extras.occurrences,
+        people: extras.people,
+        debts: extras.debts,
+        debt_records: extras.debt_records,
         base_report: report,
     }
 }
@@ -562,25 +950,91 @@ mod tests {
     }
 
     #[test]
-    fn unsupported_tables_are_only_counted() {
+    fn goals_are_only_counted() {
+        let plan = plan(backup(json!({ "goals": [{}, {}] })));
+        assert_eq!(plan.base_report.ignored_goals, 2);
+    }
+
+    #[test]
+    fn tags_are_planned_and_dangling_links_dropped() {
         let plan = plan(backup(json!({
-            "tags": [{}, {}],
-            "schedules": [{}],
-            "debts": [{}, {}, {}],
-            "budgets": [{}],
-            "goals": []
+            "accounts": [account("a", "Ví")],
+            "transactions": [tx("t1", "expense", 5, "a")],
+            "tags": [
+                { "id": "g1", "name": "  Du lịch " },
+                { "id": "g1", "name": "lặp" },
+                { "id": "g2", "name": "   " },
+            ],
+            "transactionTags": [
+                { "transactionId": "t1", "tagId": "g1" },
+                { "transactionId": "t1", "tagId": "g1" },
+                { "transactionId": "t1", "tagId": "g2" },
+                { "transactionId": "không", "tagId": "g1" },
+            ]
         })));
-        let r = &plan.base_report;
-        assert_eq!(
-            (
-                r.ignored_tags,
-                r.ignored_schedules,
-                r.ignored_debts,
-                r.ignored_budgets,
-                r.ignored_goals
-            ),
-            (2, 1, 3, 1, 0)
-        );
+        assert_eq!(plan.tags.len(), 1);
+        assert_eq!(plan.tags[0].name, "Du lịch");
+        assert_eq!(plan.transaction_tags, [("t1".to_owned(), "g1".to_owned())]);
+        assert_eq!(plan.base_report.skipped_invalid, 1);
+    }
+
+    #[test]
+    fn budget_categories_map_to_expense_side_and_bad_values_fall_back() {
+        let plan = plan(backup(json!({
+            "accounts": [account("a", "Ví")],
+            "categories": [{ "id": "c", "name": "Ăn" }],
+            "budgets": [
+                { "id": "b", "name": "Ăn uống", "amount": 100, "categoryIds": "c, x", "accountIds": "a,zz",
+                  "startDay": 40, "weekendRule": "lạ" },
+            ]
+        })));
+        let b = &plan.budgets[0];
+        assert_eq!(b.category_legacy_ids, ["c"]);
+        assert_eq!(b.account_legacy_ids, ["a"]);
+        assert_eq!((b.start_day, b.weekend_rule), (None, "none"));
+    }
+
+    #[test]
+    fn schedules_keep_valid_rows_only() {
+        let sched = |id: &str, account: &str, freq: &str, date: &str| {
+            json!({ "id": id, "type": "expense", "amount": 10, "accountId": account,
+                    "startDate": date, "frequency": freq, "remindDaysBefore": 99, "weekdays": "1,3" })
+        };
+        let plan = plan(backup(json!({
+            "accounts": [account("a", "Ví")],
+            "schedules": [
+                sched("ok", "a", "weekly", "2026-08-19"),
+                sched("no-account", "zz", "weekly", "2026-08-19"),
+                sched("bad-freq", "a", "hourly", "2026-08-19"),
+                sched("bad-date", "a", "weekly", "19/08/2026"),
+            ],
+            "scheduleOccurrences": [
+                { "scheduleId": "ok", "dueDate": "2026-08-19", "status": "skipped" },
+                { "scheduleId": "ok", "dueDate": "2026-08-19", "status": "skipped" },
+                { "scheduleId": "bad-freq", "dueDate": "2026-08-19", "status": "paid" },
+            ]
+        })));
+        assert_eq!(plan.schedules.len(), 1);
+        assert_eq!(plan.schedules[0].remind_days_before, 30);
+        assert_eq!(plan.schedules[0].weekdays.as_deref(), Some("1,3"));
+        assert_eq!(plan.occurrences.len(), 1);
+    }
+
+    #[test]
+    fn debts_need_a_known_person() {
+        let plan = plan(backup(json!({
+            "people": [{ "id": "p", "name": "Phương" }],
+            "debts": [
+                { "id": "d1", "personId": "p", "direction": "lent", "amount": 5, "date": 1_700_000_000_000_i64 },
+                { "id": "d2", "personId": "zz", "direction": "lent", "amount": 5, "date": 1_700_000_000_000_i64 },
+            ],
+            "debtRecords": [
+                { "id": "r1", "debtId": "d1", "type": "repay", "amount": 1, "date": 1_700_000_000_000_i64 },
+                { "id": "r2", "debtId": "d2", "type": "repay", "amount": 1, "date": 1_700_000_000_000_i64 },
+            ]
+        })));
+        assert_eq!((plan.debts.len(), plan.debt_records.len()), (1, 1));
+        assert_eq!(plan.base_report.skipped_invalid, 2);
     }
 
     #[test]

@@ -170,6 +170,229 @@ pub fn apply(conn: &Connection, plan: &ImportPlan, now_ms: i64) -> AppResult<Imp
         }
     }
 
+    // ---- Nhãn ----
+    let tx_ids = load_ids(
+        &tx,
+        "SELECT legacy_id, id FROM transactions WHERE legacy_id IS NOT NULL",
+    )?;
+    let mut tags = load_ids(&tx, "SELECT legacy_id, id FROM tags WHERE legacy_id IS NOT NULL")?;
+    for t in &plan.tags {
+        if tags.contains_key(&t.legacy_id) {
+            continue;
+        }
+        let key = normalize_for_search(&t.name);
+        // Đã có nhãn cùng tên (người dùng tự tạo): dùng lại, không tạo trùng.
+        let same_name: Option<i64> = tx
+            .query_row("SELECT id FROM tags WHERE name_key = ?1", params![key], |r| r.get(0))
+            .ok();
+        if let Some(id) = same_name {
+            tags.insert(t.legacy_id.clone(), id);
+            continue;
+        }
+        tx.execute(
+            "INSERT INTO tags (name, name_key, color, created_at, updated_at, legacy_id)
+             VALUES (?1, ?2, ?3, ?4, ?4, ?5)",
+            params![t.name, key, t.color, now_ms, t.legacy_id],
+        )?;
+        tags.insert(t.legacy_id.clone(), tx.last_insert_rowid());
+        report.tags_added += 1;
+    }
+    for (tx_legacy, tag_legacy) in &plan.transaction_tags {
+        if let (Some(t), Some(g)) = (tx_ids.get(tx_legacy), tags.get(tag_legacy)) {
+            tx.execute(
+                "INSERT OR IGNORE INTO transaction_tags (transaction_id, tag_id) VALUES (?1, ?2)",
+                params![t, g],
+            )?;
+        }
+    }
+
+    // ---- Ngân sách ----
+    let mut budgets = load_ids(
+        &tx,
+        "SELECT legacy_id, id FROM budgets WHERE legacy_id IS NOT NULL",
+    )?;
+    for b in &plan.budgets {
+        if budgets.contains_key(&b.legacy_id) {
+            continue;
+        }
+        tx.execute(
+            "INSERT INTO budgets (name, amount, start_day, weekend_rule, created_at, updated_at, legacy_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?5, ?6)",
+            params![b.name, b.amount, b.start_day, b.weekend_rule, now_ms, b.legacy_id],
+        )?;
+        let id = tx.last_insert_rowid();
+        budgets.insert(b.legacy_id.clone(), id);
+        for c in b.category_legacy_ids.iter().filter_map(|c| categories.get(c)) {
+            tx.execute(
+                "INSERT OR IGNORE INTO budget_categories (budget_id, category_id) VALUES (?1, ?2)",
+                params![id, c],
+            )?;
+        }
+        for a in b.account_legacy_ids.iter().filter_map(|a| accounts.get(a)) {
+            tx.execute(
+                "INSERT OR IGNORE INTO budget_accounts (budget_id, account_id) VALUES (?1, ?2)",
+                params![id, a],
+            )?;
+        }
+        report.budgets_added += 1;
+    }
+
+    // ---- Lịch định kỳ ----
+    let mut schedules = load_ids(
+        &tx,
+        "SELECT legacy_id, id FROM schedules WHERE legacy_id IS NOT NULL",
+    )?;
+    for s in &plan.schedules {
+        if schedules.contains_key(&s.legacy_id) {
+            continue;
+        }
+        let account = *accounts
+            .get(&s.account_legacy_id)
+            .ok_or_else(|| missing("account", &s.account_legacy_id))?;
+        let category = match &s.category_legacy_id {
+            Some(id) => Some(*categories.get(id).ok_or_else(|| missing("category", id))?),
+            None => None,
+        };
+        tx.execute(
+            "INSERT INTO schedules
+                (kind, amount, is_estimate, account_id, category_id, title, title_key, note,
+                 start_date, frequency, interval_n, weekdays, month_day, weekend_rule, end_type,
+                 end_date, end_count, auto_post, remind_days_before, remind_time, active,
+                 created_at, updated_at, legacy_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17,
+                     ?18, ?19, ?20, ?21, ?22, ?22, ?23)",
+            params![
+                s.kind,
+                s.amount,
+                s.is_estimate,
+                account,
+                category,
+                s.title,
+                normalize_for_search(&s.title),
+                s.note,
+                s.start_date,
+                s.frequency,
+                s.interval,
+                s.weekdays,
+                s.month_day,
+                s.weekend_rule,
+                s.end_type,
+                s.end_date,
+                s.end_count,
+                s.auto_post,
+                s.remind_days_before,
+                s.remind_time,
+                s.active,
+                now_ms,
+                s.legacy_id
+            ],
+        )?;
+        schedules.insert(s.legacy_id.clone(), tx.last_insert_rowid());
+        report.schedules_added += 1;
+    }
+    for o in &plan.occurrences {
+        let Some(schedule) = schedules.get(&o.schedule_legacy_id) else {
+            continue;
+        };
+        let transaction = o.transaction_legacy_id.as_ref().and_then(|t| tx_ids.get(t));
+        tx.execute(
+            "INSERT OR IGNORE INTO schedule_occurrences
+                (schedule_id, due_date, status, new_date, amount, transaction_id, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![schedule, o.due_date, o.status, o.new_date, o.amount, transaction, now_ms],
+        )?;
+    }
+
+    // ---- Sổ nợ ----
+    let mut people = load_ids(
+        &tx,
+        "SELECT legacy_id, id FROM people WHERE legacy_id IS NOT NULL",
+    )?;
+    for p in &plan.people {
+        if people.contains_key(&p.legacy_id) {
+            continue;
+        }
+        let key = normalize_for_search(&p.name);
+        let same_name: Option<i64> = tx
+            .query_row("SELECT id FROM people WHERE name_key = ?1", params![key], |r| r.get(0))
+            .ok();
+        if let Some(id) = same_name {
+            people.insert(p.legacy_id.clone(), id);
+            continue;
+        }
+        tx.execute(
+            "INSERT INTO people (name, name_key, phone, note, created_at, updated_at, legacy_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?5, ?6)",
+            params![p.name, key, p.phone, p.note, now_ms, p.legacy_id],
+        )?;
+        people.insert(p.legacy_id.clone(), tx.last_insert_rowid());
+        report.people_added += 1;
+    }
+    let mut debts = load_ids(&tx, "SELECT legacy_id, id FROM debts WHERE legacy_id IS NOT NULL")?;
+    for d in &plan.debts {
+        if debts.contains_key(&d.legacy_id) {
+            continue;
+        }
+        let person = *people
+            .get(&d.person_legacy_id)
+            .ok_or_else(|| missing("person", &d.person_legacy_id))?;
+        let account = d.account_legacy_id.as_ref().and_then(|a| accounts.get(a));
+        let transaction = d.transaction_legacy_id.as_ref().and_then(|t| tx_ids.get(t));
+        tx.execute(
+            "INSERT INTO debts
+                (person_id, direction, amount, title, occurred_at, due_date, note, account_id,
+                 transaction_id, closed_at, created_at, updated_at, legacy_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11, ?12)",
+            params![
+                person,
+                d.direction,
+                d.amount,
+                d.title,
+                d.occurred_at,
+                d.due_date,
+                d.note,
+                account,
+                transaction,
+                d.closed_at,
+                now_ms,
+                d.legacy_id
+            ],
+        )?;
+        debts.insert(d.legacy_id.clone(), tx.last_insert_rowid());
+        report.debts_added += 1;
+    }
+    let existing_records = load_ids(
+        &tx,
+        "SELECT legacy_id, id FROM debt_records WHERE legacy_id IS NOT NULL",
+    )?;
+    for r in &plan.debt_records {
+        if existing_records.contains_key(&r.legacy_id) {
+            continue;
+        }
+        let debt = *debts
+            .get(&r.debt_legacy_id)
+            .ok_or_else(|| missing("debt", &r.debt_legacy_id))?;
+        let account = r.account_legacy_id.as_ref().and_then(|a| accounts.get(a));
+        let transaction = r.transaction_legacy_id.as_ref().and_then(|t| tx_ids.get(t));
+        tx.execute(
+            "INSERT INTO debt_records
+                (debt_id, type, amount, occurred_at, note, account_id, transaction_id,
+                 created_at, updated_at, legacy_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?9)",
+            params![
+                debt,
+                r.kind,
+                r.amount,
+                r.occurred_at,
+                r.note,
+                account,
+                transaction,
+                now_ms,
+                r.legacy_id
+            ],
+        )?;
+    }
+
     // Đã có danh mục từ app cũ thì ẩn các danh mục mặc định chưa dùng (không xoá, bỏ ẩn được).
     if report.categories_added > 0 {
         let hidden = tx.execute(
@@ -222,7 +445,27 @@ mod tests {
                     { "id": "x", "type": "transfer", "amount": 300_000, "accountId": "b", "toAccountId": "a", "date": 1_700_000_300_000_i64 },
                     { "id": "f", "type": "expense", "amount": 1_100, "accountId": "b", "parentId": "x", "date": 1_700_000_300_000_i64 },
                 ],
-                "tags": [{}], "schedules": [{}, {}]
+                "tags": [{ "id": "g1", "name": "Du lịch" }, { "id": "g2", "name": "du lich" }],
+                "transactionTags": [
+                    { "transactionId": "t2", "tagId": "g1" },
+                    { "transactionId": "t1", "tagId": "g1" },
+                    { "transactionId": "không-có", "tagId": "g1" },
+                ],
+                "budgets": [{ "id": "b1", "name": "Ăn uống", "amount": 2_000_000, "categoryIds": "food,xx", "startDay": 17, "weekendRule": "after" }],
+                "schedules": [
+                    { "id": "s1", "type": "expense", "amount": 3_000_000, "accountId": "b", "categoryId": "food",
+                      "title": "Tiền nhà", "startDate": "2026-08-19", "frequency": "monthly", "weekendRule": "none", "endType": "never" },
+                    { "id": "s2", "type": "expense", "amount": 1, "accountId": "không-có", "startDate": "2026-08-19", "frequency": "monthly" },
+                ],
+                "scheduleOccurrences": [
+                    { "scheduleId": "s1", "dueDate": "2026-08-19", "status": "paid", "amount": 2_500_000, "transactionId": "t2" },
+                ],
+                "people": [{ "id": "p1", "name": "Phương" }],
+                "debts": [{ "id": "d1", "personId": "p1", "direction": "borrowed", "amount": 1_000_000, "date": 1_700_000_000_000_i64, "accountId": "a" }],
+                "debtRecords": [
+                    { "id": "r1", "debtId": "d1", "type": "repay", "amount": 20_000, "date": 1_700_000_500_000_i64 },
+                    { "id": "r2", "debtId": "d1", "type": "lạ", "amount": 1, "date": 1_700_000_500_000_i64 },
+                ]
             }
         })
         .to_string()
@@ -248,8 +491,14 @@ mod tests {
 
         assert_eq!((report.accounts_added, report.categories_added), (3, 2));
         assert_eq!((report.transactions_added, report.transfers_added), (2, 1));
-        assert_eq!((report.fees_merged, report.skipped_invalid), (1, 1));
-        assert_eq!((report.ignored_tags, report.ignored_schedules), (1, 2));
+        // bỏ qua: giao dịch 0đ, lịch trỏ ví không có, lần ghi nợ loại lạ
+        assert_eq!((report.fees_merged, report.skipped_invalid), (1, 3));
+        // Nhãn trùng tên (không dấu) gộp làm một; lịch trỏ ví không có bị bỏ qua
+        assert_eq!(
+            (report.tags_added, report.budgets_added, report.schedules_added),
+            (1, 1, 1)
+        );
+        assert_eq!((report.people_added, report.debts_added), (1, 1));
 
         // MB: +1.000.000 lương, chuyển đi 300.000 + phí 1.100 → 698.900
         assert_eq!(balance(&conn, "MB Bank"), 698_900);

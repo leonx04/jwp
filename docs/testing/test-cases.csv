@@ -36,6 +36,11 @@ P10-22,phase-10-backup-export-import,ui,(máy) Sao lưu ngay → chọn nơi lư
 P10-23,phase-10-backup-export-import,ui,(máy) Khôi phục từ file vừa sao lưu,chọn file,"thấy số dòng, cảnh báo, bấm xác nhận thì dữ liệu được khôi phục",todo
 P10-24,phase-10-backup-export-import,ui,(máy) Xuất CSV,chọn khoảng,"mở được bằng Excel / Google Sheets, tiếng Việt không lỗi",todo
 P10-25,phase-10-backup-export-import,ui,(máy) Chọn thư mục tự sao lưu,chờ việc nền,"có file `jwp-backup-…json`, tối đa 7 file",todo
+P10-X1,phase-10-backup-export-import,ui,File app cũ có nhãn trùng tên không dấu,nhập,"gộp làm một, gắn đúng giao dịch; liên kết trỏ giao dịch lạ bị bỏ",todo
+P10-X2,phase-10-backup-export-import,ui,"Ngân sách có danh mục lạ, ngày bắt đầu 40, quy tắc lạ",nhập,bỏ danh mục lạ; ngày bắt đầu rỗng; quy tắc `none`,todo
+P10-X3,phase-10-backup-export-import,ui,Lịch trỏ ví không có / tần suất lạ / ngày sai,nhập,bỏ lịch đó và các kỳ của nó,todo
+P10-X4,phase-10-backup-export-import,ui,Khoản nợ trỏ người không có,nhập,bỏ khoản nợ và lần ghi của nó,todo
+P10-X5,phase-10-backup-export-import,ui,Nhập cùng file hai lần,nhập lần hai,không thêm gì,todo
 P11-01,phase-11-goals-salary-tet-fuel,rust,"Mục tiêu 30tr, đã có 10tr, còn 100 ngày",xem tiến độ,"thiếu 20tr, 33%, còn 4 tháng, cần góp 5tr/tháng",todo
 P11-02,phase-11-goals-salary-tet-fuel,rust,"Thiếu 10 đồng, còn 3 tháng",xem tiến độ,cần góp 4 đồng/tháng (làm tròn lên),todo
 P11-03,phase-11-goals-salary-tet-fuel,rust,Mục tiêu đã đủ / quá hạn / hạn hôm nay / không hạn,xem tiến độ,xong không còn kế hoạch; quá hạn bị đánh dấu; hôm nay còn 1 tháng; không hạn thì không kế hoạch,todo

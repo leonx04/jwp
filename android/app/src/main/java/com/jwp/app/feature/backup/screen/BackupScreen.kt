@@ -256,14 +256,22 @@ private fun MessageBanner(message: BackupMessage?) {
         is BackupMessage.Restored -> stringResource(R.string.backup_restore_done, message.rows) to false
         is BackupMessage.Imported -> {
             val r = message.report
-            val ignored = r.ignoredTags + r.ignoredSchedules + r.ignoredDebts + r.ignoredBudgets + r.ignoredGoals
-            val base = stringResource(
+            val ignored = r.ignoredGoals
+            val first = stringResource(
                 R.string.backup_import_done,
                 r.accountsAdded.toInt(),
                 r.categoriesAdded.toInt(),
                 r.transactionsAdded.toInt(),
                 r.transfersAdded.toInt(),
             )
+            val second = stringResource(
+                R.string.backup_import_extras,
+                r.tagsAdded.toInt(),
+                r.budgetsAdded.toInt(),
+                r.schedulesAdded.toInt(),
+                r.debtsAdded.toInt(),
+            )
+            val base = first + "\n" + second
             (if (ignored > 0) base + "\n" + stringResource(R.string.backup_import_ignored, ignored.toInt()) else base) to false
         }
         is BackupMessage.IvyImported -> {

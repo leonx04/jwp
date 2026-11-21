@@ -17,6 +17,7 @@ pub struct JwpBackup {
 }
 
 #[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct BackupData {
     #[serde(default)]
     pub accounts: Vec<OldAccount>,
@@ -24,17 +25,129 @@ pub struct BackupData {
     pub categories: Vec<OldCategory>,
     #[serde(default)]
     pub transactions: Vec<OldTransaction>,
-    // Các bảng chưa có trong app mới: chỉ đếm để báo cho người dùng biết còn dữ liệu chưa nhập.
     #[serde(default)]
-    pub tags: Vec<IgnoredAny>,
+    pub tags: Vec<OldTag>,
     #[serde(default)]
-    pub schedules: Vec<IgnoredAny>,
+    pub transaction_tags: Vec<OldTransactionTag>,
     #[serde(default)]
-    pub debts: Vec<IgnoredAny>,
+    pub schedules: Vec<OldSchedule>,
     #[serde(default)]
-    pub budgets: Vec<IgnoredAny>,
+    pub schedule_occurrences: Vec<OldOccurrence>,
+    #[serde(default)]
+    pub people: Vec<OldPerson>,
+    #[serde(default)]
+    pub debts: Vec<OldDebt>,
+    #[serde(default)]
+    pub debt_records: Vec<OldDebtRecord>,
+    #[serde(default)]
+    pub budgets: Vec<OldBudget>,
+    // Chưa có chỗ nhập tương ứng: chỉ đếm để báo cho người dùng biết.
     #[serde(default)]
     pub goals: Vec<IgnoredAny>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct OldTag {
+    pub id: String,
+    pub name: String,
+    pub color: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OldTransactionTag {
+    pub transaction_id: String,
+    pub tag_id: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OldSchedule {
+    pub id: String,
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub amount: i64,
+    pub is_estimate: Option<bool>,
+    pub account_id: String,
+    pub category_id: Option<String>,
+    pub title: Option<String>,
+    pub note: Option<String>,
+    pub start_date: String,
+    pub frequency: String,
+    pub interval: Option<i64>,
+    /// Văn bản các thứ trong tuần, vd `1,3,5`.
+    pub weekdays: Option<String>,
+    pub month_day: Option<i64>,
+    pub weekend_rule: Option<String>,
+    pub end_type: Option<String>,
+    pub end_date: Option<String>,
+    pub end_count: Option<i64>,
+    pub auto_post: Option<bool>,
+    pub remind_days_before: Option<i64>,
+    pub remind_time: Option<String>,
+    pub active: Option<bool>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OldOccurrence {
+    pub schedule_id: String,
+    pub due_date: String,
+    pub status: String,
+    pub new_date: Option<String>,
+    pub amount: Option<i64>,
+    pub transaction_id: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct OldPerson {
+    pub id: String,
+    pub name: String,
+    pub phone: Option<String>,
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OldDebt {
+    pub id: String,
+    pub person_id: String,
+    pub direction: String,
+    pub amount: i64,
+    pub title: Option<String>,
+    pub date: i64,
+    pub due_date: Option<String>,
+    pub note: Option<String>,
+    pub account_id: Option<String>,
+    pub transaction_id: Option<String>,
+    pub closed_at: Option<i64>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OldDebtRecord {
+    pub id: String,
+    pub debt_id: String,
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub amount: i64,
+    pub date: i64,
+    pub note: Option<String>,
+    pub account_id: Option<String>,
+    pub transaction_id: Option<String>,
+}
+
+/// Ngân sách của app cũ. `categoryIds` / `accountIds` là chuỗi mã ngăn bằng dấu phẩy.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OldBudget {
+    pub id: String,
+    pub name: String,
+    pub amount: i64,
+    pub category_ids: Option<String>,
+    pub account_ids: Option<String>,
+    pub start_day: Option<i64>,
+    pub weekend_rule: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -101,4 +214,10 @@ pub struct ImportReport {
     pub ignored_debts: i64,
     pub ignored_budgets: i64,
     pub ignored_goals: i64,
+    // Các phần đã nhập thêm (app mới hỗ trợ).
+    pub tags_added: i64,
+    pub schedules_added: i64,
+    pub people_added: i64,
+    pub debts_added: i64,
+    pub budgets_added: i64,
 }

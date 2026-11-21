@@ -46,3 +46,14 @@ Khôi phục kiểu **gộp** (chỉ thêm phần chưa có), nhắc bật sao l
 | P10-23 | (máy) Khôi phục từ file vừa sao lưu | chọn file | thấy số dòng, cảnh báo, bấm xác nhận thì dữ liệu được khôi phục |
 | P10-24 | (máy) Xuất CSV | chọn khoảng | mở được bằng Excel / Google Sheets, tiếng Việt không lỗi |
 | P10-25 | (máy) Chọn thư mục tự sao lưu | chờ việc nền | có file `jwp-backup-…json`, tối đa 7 file |
+
+## Bổ sung: nhập đủ dữ liệu từ app cũ
+Importer nay nhập thêm nhãn (gắn vào giao dịch), ngân sách (danh mục / ví), lịch định kỳ và kỳ đã trả, người, khoản nợ và lần trả nợ. Giá trị lạ bị đưa về mặc định hoặc bỏ qua (tính vào "bỏ qua"). Nhãn / người trùng tên (không dấu) với bản đã có thì dùng lại. Mục tiêu tiết kiệm chưa nhập.
+
+| ID | Cho trước | Khi | Thì |
+|---|---|---|---|
+| P10-X1 | File app cũ có nhãn trùng tên không dấu | nhập | gộp làm một, gắn đúng giao dịch; liên kết trỏ giao dịch lạ bị bỏ |
+| P10-X2 | Ngân sách có danh mục lạ, ngày bắt đầu 40, quy tắc lạ | nhập | bỏ danh mục lạ; ngày bắt đầu rỗng; quy tắc `none` |
+| P10-X3 | Lịch trỏ ví không có / tần suất lạ / ngày sai | nhập | bỏ lịch đó và các kỳ của nó |
+| P10-X4 | Khoản nợ trỏ người không có | nhập | bỏ khoản nợ và lần ghi của nó |
+| P10-X5 | Nhập cùng file hai lần | nhập lần hai | không thêm gì |

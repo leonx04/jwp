@@ -45,6 +45,8 @@ private class EntryData(
     val pairs: List<TransferPair>,
     val tags: List<Tag>,
     val tagIds: Set<Long>,
+    val lastFuel: LastFuel?,
+    val fuelLog: FuelLog?,
     val transaction: Transaction?,
     val transfer: Transfer?,
 )

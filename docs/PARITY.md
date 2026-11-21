@@ -57,7 +57,7 @@ Trạng thái: ✅ xong · 🟡 một phần · ⬜ chưa làm. Cột "Phase" l�
 | Sao lưu/khôi phục JSON (thay thế, gộp), xem trước | 🟡 sao lưu, xem trước, khôi phục thay thế xong (giao diện chưa build); chưa kiểu gộp | 10 |
 | Xuất CSV, chia sẻ file | 🟡 xuất CSV xong (giao diện chưa build); chưa chia sẻ | 10 |
 | Tự sao lưu vào thư mục đã chọn + nhắc bật | 🟡 tự sao lưu hằng ngày vào thư mục chọn xong (giao diện chưa build); chưa nhắc bật | 10 |
-| Nhập từ app JWP cũ (đọc file sao lưu) | 🟡 giao diện xong (chưa build); chưa nhập ngân sách / lịch / nợ / nhãn từ app cũ | 10 |
+| Nhập từ app JWP cũ (đọc file sao lưu) | ✅ ví, danh mục, giao dịch, chuyển tiền, nhãn, ngân sách, lịch (kèm kỳ đã trả), người và khoản nợ; nhập lại không nhân đôi; chưa nhập mục tiêu | 10 |
 | Nhập từ Ivy Wallet (UTF-16BE) | 🟡 ví, danh mục, giao dịch, chuyển tiền, nhãn, khoản vay xong; chưa ngân sách / lịch | 10 |
 
 ## F. Mục tiêu và mô phỏng

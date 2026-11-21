@@ -419,7 +419,7 @@
     <string name="backup_csv_all">Everything</string>
     <string name="backup_csv_saved">CSV file exported</string>
     <string name="backup_import_old">Import from the old JWP app</string>
-    <string name="backup_import_old_hint">Pick the old app's JSON backup; importing again never duplicates</string>
+    <string name="backup_import_old_hint">Pick the old app\'s JSON backup; importing again never duplicates</string>
     <string name="backup_import_done">Imported: %1$d wallets, %2$d categories, %3$d transactions, %4$d transfers</string>
     <string name="backup_import_ignored">Not imported (not supported yet): %1$d items</string>
     <string name="backup_auto">Automatic backup</string>
@@ -432,7 +432,7 @@
     <string name="backup_last">Last backup: %1$s</string>
     <string name="backup_working">Working…</string>
     <string name="backup_ivy">Import from Ivy Wallet</string>
-    <string name="backup_ivy_hint">Pick Ivy Wallet's .zip or .json backup; importing again never duplicates</string>
+    <string name="backup_ivy_hint">Pick Ivy Wallet\'s .zip or .json backup; importing again never duplicates</string>
     <string name="backup_ivy_done">Imported from Ivy: %1$d wallets, %2$d transactions, %3$d transfers, %4$d loans</string>
     <string name="goals_title">Savings goals</string>
     <string name="goals_hint">Funds for purchases, trips, emergencies and what to save each month</string>
@@ -497,4 +497,5 @@
     <string name="fuel_liters">≈ %1$s liters</string>
     <string name="settings_accent">Accent color</string>
     <string name="settings_accent_default">Default</string>
+    <string name="backup_import_extras">Tags %1$d, budgets %2$d, schedules %3$d, debts %4$d</string>
 </resources>
