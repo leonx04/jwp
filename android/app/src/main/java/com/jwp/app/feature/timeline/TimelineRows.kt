@@ -130,7 +130,7 @@ private fun TransactionRowContent(tx: Transaction, lookups: Lookups) {
     val category = tx.categoryId?.let(lookups.categories::get)
     val categoryName = category?.displayName()
     val title = when {
-        tx.isAdjustment -> stringResource(R.string.tx_adjustment)
+        tx.isAdjustment && tx.title.isBlank() -> stringResource(R.string.tx_adjustment)
         tx.title.isNotBlank() -> tx.title
         !tx.note.isNullOrBlank() -> tx.note.orEmpty()
         categoryName != null -> categoryName

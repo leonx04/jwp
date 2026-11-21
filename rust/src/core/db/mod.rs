@@ -17,6 +17,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../../../migrations/0007_budgets.sql"),
     include_str!("../../../migrations/0008_icons.sql"),
     include_str!("../../../migrations/0009_schedules.sql"),
+    include_str!("../../../migrations/0010_debts.sql"),
 ];
 
 /// Mở (hoặc tạo) file DB rồi chạy các migration còn thiếu.
