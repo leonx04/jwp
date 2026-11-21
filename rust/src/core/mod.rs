@@ -5,6 +5,7 @@ pub mod clock;
 pub mod db;
 pub mod error;
 pub mod flow;
+pub mod lunar;
 pub mod money;
 pub mod sql_enum;
 pub mod state;

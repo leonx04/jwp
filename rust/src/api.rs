@@ -82,6 +82,11 @@ use crate::{
             model::{Tag, TagInput},
             repo as tags,
         },
+        tet::{
+            logic as tet_logic,
+            model::{TetPlan, TetSpend},
+            repo as tet,
+        },
         transactions::{
             logic as transaction_logic,
             model::{FlowSummary, Transaction, TransactionFilter, TransactionInput},
@@ -546,6 +551,34 @@ impl JwpCore {
     /// Mô phỏng tăng lương: thu / chi / tiền dư từng tháng và các quỹ đạt sớm hơn bao lâu.
     pub fn project_salary(&self, input: ProjectionInput) -> AppResult<Projection> {
         salary_logic::project(&input)
+    }
+
+    // ---- Quỹ Tết ----
+
+    /// Kế hoạch dành tiền cho Tết sắp tới: cần để dành mỗi tháng bao nhiêu.
+    pub fn tet_plan(
+        &self,
+        expected_spend: i64,
+        expected_bonus: i64,
+        count_bonus: bool,
+        saved: i64,
+    ) -> AppResult<TetPlan> {
+        let today = self.today();
+        let tet_date = tet_logic::next_tet(today)
+            .ok_or_else(|| crate::core::error::AppError::Internal("tet date".into()))?;
+        tet_logic::plan(&tet_logic::PlanInput {
+            today,
+            tet: tet_date,
+            expected_spend,
+            expected_bonus,
+            count_bonus,
+            saved,
+        })
+    }
+
+    /// Tết trước chi thêm bao nhiêu so với ngày thường; `None` nếu chưa đủ lịch sử.
+    pub fn last_tet_extra_spend(&self) -> AppResult<Option<TetSpend>> {
+        tet::last_tet_extra(&*self.state.db()?, self.today())
     }
 
     // ---- Ngân sách ----

@@ -23,5 +23,6 @@ pub mod snapshot;
 pub mod stats;
 pub mod suggestions;
 pub mod tags;
+pub mod tet;
 pub mod transactions;
 pub mod transfers;
