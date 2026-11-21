@@ -29,16 +29,16 @@ Trạng thái: ✅ xong · 🟡 một phần · ⬜ chưa làm. Cột "Phase" l�
 | Dòng chảy đồng lương (Sankey) | ⬜ | 7 |
 | Tổng kết kỳ "Wrapped" | ⬜ | 7 |
 | Tab Phân tích (insights) / Kế hoạch (plan) | 🟡 tab Phân tích xong; Kế hoạch ở phase 8 | 7–8 |
-| Hôm nay được tiêu (số còn tiêu được mỗi ngày) | ⬜ | 8 |
+| Hôm nay được tiêu (số còn tiêu được mỗi ngày) | ✅ | 8 |
 | Hỏi app bằng tiếng Việt ("tháng này ăn uống hết bao nhiêu?") | ⬜ | 13 |
 
 ## C. Lịch và nhắc nhở
 | Tính năng | Trạng thái | Phase |
 |---|---|---|
-| Lịch thu/chi định kỳ (ngày/tuần/tháng/năm, cuối tháng, luật cuối tuần, kết thúc theo ngày/số lần, ước tính) | ⬜ | 8 |
-| Kỳ của lịch: thanh toán / bỏ qua / dời ngày; tự ghi nhận | ⬜ | 8 |
-| Dòng tiền dự kiến + cảnh báo âm tiền | ⬜ | 8 |
-| Phát hiện khoản lặp hằng tháng để gợi ý tạo lịch | ⬜ | 8 |
+| Lịch thu/chi định kỳ (ngày/tuần/tháng/năm, cuối tháng, luật cuối tuần, kết thúc theo ngày/số lần, ước tính) | ✅ | 8 |
+| Kỳ của lịch: thanh toán / bỏ qua / dời ngày; tự ghi nhận | ✅ | 8 |
+| Dòng tiền dự kiến + cảnh báo âm tiền | ✅ | 8 |
+| Phát hiện khoản lặp hằng tháng để gợi ý tạo lịch | ✅ | 8 |
 | Thông báo nhắc trước hạn/quá hạn, báo cáo buổi sáng, giờ yên lặng, nút hành động | ⬜ | 8 |
 
 ## D. Nợ và tín dụng

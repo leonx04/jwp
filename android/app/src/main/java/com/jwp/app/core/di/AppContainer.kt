@@ -8,6 +8,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import uniffi.jwp_core.JwpCore
 
 /** Tên file dữ liệu SQLite trong thư mục riêng của app. */
@@ -25,4 +26,9 @@ class AppContainer(context: Context) {
         },
         changes = changes,
     )
+
+    init {
+        // Các kỳ "tự ghi" đã đến hạn trong lúc app đóng được ghi ngay khi mở app
+        scope.launch { runCatching { gateway.mutate { it.autoPostDueSchedules() } } }
+    }
 }

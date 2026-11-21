@@ -1,6 +1,7 @@
 package com.jwp.app.feature.shell.navigation
 
 import com.jwp.app.feature.entry.model.EntryRequest
+import com.jwp.app.feature.plan.schedule.SchedulePrefill
 import uniffi.jwp_core.Flow
 
 /** Bảng trượt đang được yêu cầu mở. `null` nghĩa là không mở bảng nào. */
@@ -21,4 +22,10 @@ sealed interface SheetRequest {
 
     /** Tạo ngân sách mới (budgetId rỗng) hoặc sửa ngân sách. */
     data class BudgetForm(val budgetId: Long?) : SheetRequest
+
+    /** Tạo lịch định kỳ (scheduleId rỗng, có thể điền sẵn từ gợi ý) hoặc sửa lịch. */
+    data class ScheduleForm(val scheduleId: Long?, val prefill: SchedulePrefill? = null) : SheetRequest
+
+    /** Thao tác với một kỳ của lịch: đã trả, bỏ qua, dời ngày, hoàn tác. */
+    data class ScheduledItemAction(val scheduleId: Long, val dueDate: String) : SheetRequest
 }

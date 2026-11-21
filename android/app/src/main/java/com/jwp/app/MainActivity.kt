@@ -32,7 +32,10 @@ class MainActivity : ComponentActivity() {
 
                 JwpTheme(mode = preferences.theme) {
                     if (preferences.loaded) {
-                        ProvideFormatters(hideBalance = preferences.hideBalance) {
+                        ProvideFormatters(
+                            hideBalance = preferences.hideBalance,
+                            currencySymbol = preferences.currency.symbol,
+                        ) {
                             AppShell(preferencesViewModel)
                         }
                     } else {

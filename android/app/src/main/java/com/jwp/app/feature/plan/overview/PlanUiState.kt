@@ -1,0 +1,34 @@
+package com.jwp.app.feature.plan.overview
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
+import com.jwp.app.feature.lookup.data.Lookups
+import uniffi.jwp_core.CashflowForecast
+import uniffi.jwp_core.RecurringSuggestion
+import uniffi.jwp_core.Schedule
+import uniffi.jwp_core.ScheduledItem
+
+/** Số ngày tới hiện trong danh sách "Sắp tới" và dòng tiền. */
+const val PLAN_HORIZON_DAYS = 45
+
+/** Số ngày dự báo dòng tiền. */
+const val FORECAST_DAYS = 30u
+
+/** Trạng thái màn Kế hoạch. */
+sealed interface PlanUiState {
+    data object Loading : PlanUiState
+
+    @Immutable
+    data class Ready(
+        /** Các kỳ chưa trả có ngày trước hôm nay. */
+        val overdue: List<ScheduledItem>,
+        /** Các kỳ chưa trả từ hôm nay đến hết [PLAN_HORIZON_DAYS] ngày. */
+        val upcoming: List<ScheduledItem>,
+        val schedules: List<Schedule>,
+        val forecast: CashflowForecast,
+        val suggestions: List<RecurringSuggestion>,
+        val lookups: Lookups,
+    ) : PlanUiState
+
+    data class Failure(@StringRes val messageRes: Int) : PlanUiState
+}

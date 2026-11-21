@@ -1,6 +1,7 @@
 package com.jwp.app.core.format
 
 import android.icu.text.CompactDecimalFormat
+import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
@@ -10,15 +11,22 @@ const val HIDDEN_AMOUNT = "••••"
 
 private const val CURRENCY_CODE = "VND"
 
+/** Ký hiệu tiền mặc định (₫). */
+const val DEFAULT_SYMBOL = "\u20AB"
+
 /**
  * Hiển thị tiền theo ngôn ngữ đang dùng, bằng bộ định dạng của hệ thống (ICU):
  * `1.500.000 ₫` / `1,5 Tr` (vi), `₫1,500,000` / `1.5M` (en).
  * Tiền luôn là số đồng nguyên; không tự ghép dấu phân cách.
  */
-class MoneyFormatter(locale: Locale) {
+class MoneyFormatter(locale: Locale, private val symbol: String = DEFAULT_SYMBOL) {
     private val full: NumberFormat = NumberFormat.getCurrencyInstance(locale).apply {
         currency = Currency.getInstance(CURRENCY_CODE)
         maximumFractionDigits = 0
+        // Ký hiệu do người dùng chọn thay cho ký hiệu mặc định của ngôn ngữ
+        (this as? DecimalFormat)?.let { format ->
+            format.decimalFormatSymbols = format.decimalFormatSymbols.apply { currencySymbol = symbol }
+        }
     }
 
     private val compact: android.icu.text.NumberFormat =

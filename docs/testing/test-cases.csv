@@ -119,3 +119,43 @@ P7-18,phase-7-budgets-stats,rust,4 khoản chi và 1 khoản thu,"khoản chi l�
 P7-19,phase-7-budgets-stats,ui,(máy) Có giao dịch trong tháng,mở tab Phân tích,"thấy biểu đồ tròn, cột, khoản lớn",todo
 P7-20,phase-7-budgets-stats,ui,(máy) Tab Phân tích,bấm mũi tên tháng trước,"số liệu đổi theo tháng; tháng này không có nút ""tháng sau""",todo
 P7-21,phase-7-budgets-stats,ui,(máy) Phân tích → Quản lý,"thêm ngân sách ""Ăn uống"" 3tr",thanh tiến độ hiện đúng số đã chi,todo
+P8-01,phase-8-schedules-forecast,rust,Lặp hằng ngày mỗi 3 ngày từ 1/11,sinh kỳ 1–10/11,"1, 4, 7, 10",todo
+P8-02,phase-8-schedules-forecast,rust,Hằng tuần Thứ Hai và Thứ Sáu,sinh kỳ trong 2 tuần,"đúng các thứ, kỳ trước ngày bắt đầu bị bỏ",todo
+P8-03,phase-8-schedules-forecast,rust,"Hằng tuần, mỗi 2 tuần",sinh kỳ,cách nhau 14 ngày,todo
+P8-04,phase-8-schedules-forecast,rust,Hằng tháng bắt đầu 31/1,sinh kỳ,"31/1, 28/2, 31/3, 30/4...",todo
+P8-05,phase-8-schedules-forecast,rust,"Hằng tháng, ngày cuối tháng hoặc ngày 20",sinh kỳ,"đúng ngày, tháng ngắn kẹp cuối tháng",todo
+P8-06,phase-8-schedules-forecast,rust,Hằng năm bắt đầu 29/2/2024,sinh kỳ 5 năm,"28/2 ở năm thường, 29/2 ở năm nhuận",todo
+P8-07,phase-8-schedules-forecast,rust,Kết thúc sau 3 lần / đến một ngày,sinh kỳ,"dừng đúng; số lần đếm từ kỳ đầu, không phải từ cửa sổ",todo
+P8-08,phase-8-schedules-forecast,rust,"Ngày 17 rơi thứ Bảy, quy tắc dời/lùi/giữ",sinh kỳ,"19, 16, 17",todo
+P8-09,phase-8-schedules-forecast,rust,Lịch hợp lệ,"lưu với số tiền âm, ngày sai, ngày tháng 32, thứ 0, nhắc quá 30 ngày",`InvalidInput`,todo
+P8-10,phase-8-schedules-forecast,rust,"Kết thúc ""đến ngày"" không có ngày / ""số lần"" bằng 0",lưu,`InvalidInput`,todo
+P8-11,phase-8-schedules-forecast,rust,Lịch ước tính + tự ghi,lưu,`InvalidInput`,todo
+P8-12,phase-8-schedules-forecast,rust,Ví không tồn tại / danh mục sai chiều,lưu,`not_found` / `InvalidInput`,todo
+P8-13,phase-8-schedules-forecast,rust,Lịch tiền nhà mỗi tháng,thanh toán kỳ 5/11,"ghi một giao dịch chi, kỳ thành ""đã trả"", thanh toán lần hai báo lỗi",todo
+P8-14,phase-8-schedules-forecast,ui,Lịch ước tính,thanh toán không nhập số / nhập 912.000,lỗi / giao dịch 912.000,todo
+P8-15,phase-8-schedules-forecast,rust,Ngày không phải kỳ của lịch,thanh toán,"`InvalidInput`, không ghi gì",todo
+P8-16,phase-8-schedules-forecast,rust,Một kỳ,bỏ qua rồi hoàn tác,biến mất rồi hiện lại,todo
+P8-17,phase-8-schedules-forecast,rust,Kỳ đã trả,hoàn tác,"giao dịch đã ghi bị xoá, số dư về cũ",todo
+P8-18,phase-8-schedules-forecast,rust,Kỳ 5/11,dời sang 3/12,"không còn ở tháng 11, hiện ở tháng 12 (ngày gốc cũ, ngày hiệu lực mới), thanh toán vẫn được",todo
+P8-19,phase-8-schedules-forecast,rust,Kỳ đã trả,bỏ qua hoặc dời,lỗi,todo
+P8-20,phase-8-schedules-forecast,rust,"Lịch lương tự ghi hằng tháng từ 25/9, hôm nay 26/11",tự ghi,"3 giao dịch thu, chạy lại không ghi trùng; lịch ước tính không bị tự ghi",todo
+P8-21,phase-8-schedules-forecast,rust,Lịch rất cũ bật tự ghi,tự ghi,chỉ các kỳ trong 62 ngày gần nhất,todo
+P8-22,phase-8-schedules-forecast,rust,"Nhắc trước 2 ngày, kỳ 5/11","xét ngày 2/11, 3/11, 8/11","không nhắc, nhắc (còn 2 ngày), nhắc (quá hạn 3 ngày)",todo
+P8-23,phase-8-schedules-forecast,rust,Kỳ đã trả hoặc lịch tự ghi,xét nhắc hạn,không nhắc,todo
+P8-24,phase-8-schedules-forecast,rust,"Số dư 1.000, chi 700 ngày 12 và 14, thu 5.000 ngày 20",dự báo,"âm từ ngày 14, thấp nhất -400",todo
+P8-25,phase-8-schedules-forecast,rust,Kỳ quá hạn chưa trả,dự báo,dồn vào hôm nay; bỏ qua thì không tính,todo
+P8-26,phase-8-schedules-forecast,rust,"Số dư 3tr, lương ngày 25, nhà 1tr ngày 15, điện 500k ngày 28",hôm nay (10/11) còn được chi,"giữ 1tr (không giữ điện, sau lương), 15 ngày, 133.333 đ/ngày",todo
+P8-27,phase-8-schedules-forecast,rust,Không có thu nhập định kỳ,hôm nay còn được chi,tính đến đầu tháng sau; trừ khoản đã chi hôm nay,todo
+P8-28,phase-8-schedules-forecast,rust,Nghĩa vụ vượt số dư,hôm nay còn được chi,mức chi mỗi ngày = 0,todo
+P8-29,phase-8-schedules-forecast,ui,"""Netflix"" 4 tháng liền ~260k",phát hiện lặp,"gợi ý 1 khoản, ngày 7, 4 lần",todo
+P8-30,phase-8-schedules-forecast,ui,Chỉ 2 lần / cách nhau 2 tuần / số tiền lệch xa,phát hiện lặp,không gợi ý,todo
+P8-31,phase-8-schedules-forecast,ui,Đã có lịch cùng tiêu đề (khác dấu/hoa),phát hiện lặp,không gợi ý lại,todo
+P8-32,phase-8-schedules-forecast,rust,Giờ nhắc 09:00,08:59 / 09:00 / sau đó,chưa báo / báo / báo; giờ sai định dạng vẫn báo,todo
+P8-33,phase-8-schedules-forecast,ui,"(máy) Kế hoạch → Thêm lịch ""Tiền nhà"" 5tr hằng tháng",lưu,"lịch hiện trong danh sách, kỳ tới hiện ở ""Sắp tới""",todo
+P8-34,phase-8-schedules-forecast,ui,(máy) Chạm một kỳ sắp tới,"bấm ""Đã trả""","tạo giao dịch chi, kỳ biến mất khỏi ""Sắp tới"", số dư giảm",todo
+P8-35,phase-8-schedules-forecast,ui,(máy) Tab Hôm nay,"xem thẻ ""Hôm nay còn được chi""",hiện số còn lại; chạm mở màn Kế hoạch,todo
+P8-36,phase-8-schedules-forecast,ui,(máy) Vào Kế hoạch lần đầu,—,hỏi quyền thông báo một lần; từ chối thì không hỏi lại,todo
+P8-37,phase-8-schedules-forecast,ui,"(máy) Lịch nhắc trước 1 ngày, giờ nhắc đã qua",chờ việc nền chạy,"có thông báo, chạm mở app",todo
+P8-38,phase-8-schedules-forecast,ui,"(máy) Form nhập, ô số tiền",gõ `1500000`,hiện `1.500.000`; gõ `50k` hiện nguyên `50k`,todo
+P8-39,phase-8-schedules-forecast,ui,(máy) Cài đặt → Tiền tệ,chọn `$` rồi `₫`,mọi số tiền đổi ký hiệu và quay lại đúng,todo
+P8-40,phase-8-schedules-forecast,ui,(máy) Cài app bản release,mở app,không crash khi khởi động (WorkManager),todo

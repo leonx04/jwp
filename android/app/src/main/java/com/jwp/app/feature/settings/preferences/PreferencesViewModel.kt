@@ -2,6 +2,7 @@ package com.jwp.app.feature.settings.preferences
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jwp.app.feature.settings.currency.CurrencyOption
 import com.jwp.app.ui.theme.mode.ThemeMode
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +30,11 @@ class PreferencesViewModel(private val repository: PreferencesRepository) : View
     fun setTheme(mode: ThemeMode) {
         _state.update { it.copy(theme = mode) }
         viewModelScope.launch { runCatching { repository.saveTheme(mode) } }
+    }
+
+    fun setCurrency(option: CurrencyOption) {
+        _state.update { it.copy(currency = option) }
+        viewModelScope.launch { runCatching { repository.saveCurrency(option) } }
     }
 
     fun setHideBalance(hidden: Boolean) {

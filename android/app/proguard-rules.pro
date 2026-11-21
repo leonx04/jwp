@@ -3,3 +3,11 @@
 -keepclassmembers class * extends com.sun.jna.* { public *; }
 -keep class uniffi.** { *; }
 -dontwarn java.awt.**
+
+# WorkManager dùng Room và tạo lớp qua phản chiếu: không được xoá hàm dựng không tham số
+# (thiếu thì app crash ngay khi khởi động: NoSuchMethodException WorkDatabase_Impl.<init>).
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class androidx.work.impl.WorkDatabase_Impl { <init>(); }
+-keep class * extends androidx.work.ListenableWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}

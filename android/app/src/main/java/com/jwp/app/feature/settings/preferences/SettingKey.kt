@@ -4,6 +4,7 @@ package com.jwp.app.feature.settings.preferences
 enum class SettingKey(val key: String) {
     THEME("theme"),
     HIDE_BALANCE("hide_balance"),
+    CURRENCY("currency"),
 }
 
 /** Giá trị lưu cho cài đặt dạng bật/tắt. */

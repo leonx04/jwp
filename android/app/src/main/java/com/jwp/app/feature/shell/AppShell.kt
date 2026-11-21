@@ -44,6 +44,9 @@ import com.jwp.app.feature.shell.navigation.AppTab
 import com.jwp.app.core.viewmodel.ProvideDisposableViewModelStore
 import com.jwp.app.feature.budgets.form.BudgetFormSheet
 import com.jwp.app.feature.budgets.list.BudgetsScreen
+import com.jwp.app.feature.plan.item.ScheduledItemSheet
+import com.jwp.app.feature.plan.overview.PlanScreen
+import com.jwp.app.feature.plan.schedule.ScheduleFormSheet
 import com.jwp.app.feature.shell.navigation.Route
 import com.jwp.app.feature.stats.overview.StatsScreen
 import com.jwp.app.feature.stats.overview.StatsViewModel
@@ -162,6 +165,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onAddEntry = { kind -> actions.openSheet(SheetRequest.Entry(EntryRequest.New(kind))) },
             onAddAccount = { actions.openSheet(SheetRequest.AccountForm(null)) },
             onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
+            onOpenPlan = { actions.openRoute(Route.Plan) },
         )
         AppTab.TRANSACTIONS -> TransactionsScreen(
             viewModel = appViewModel { TransactionsViewModel(it.gateway, it.changes) },
@@ -181,6 +185,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             viewModel = preferencesViewModel,
             onOpenCategories = { actions.openRoute(Route.Categories) },
             onOpenTags = { actions.openRoute(Route.Tags) },
+            onOpenPlan = { actions.openRoute(Route.Plan) },
         )
     }
 }
@@ -197,6 +202,12 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
                 actions.openSheet(SheetRequest.Entry(EntryRequest.New(EntryKind.TRANSFER, route.accountId)))
             },
             onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
+        )
+        Route.Plan -> PlanScreen(
+            onBack = onBack,
+            onOpenItem = { id, due -> actions.openSheet(SheetRequest.ScheduledItemAction(id, due)) },
+            onOpenSchedule = { actions.openSheet(SheetRequest.ScheduleForm(it)) },
+            onAddSchedule = { prefill -> actions.openSheet(SheetRequest.ScheduleForm(null, prefill)) },
         )
         Route.Budgets -> BudgetsScreen(
             onBack = onBack,
@@ -232,6 +243,16 @@ private fun SheetContent(sheet: SheetRequest, onClose: () -> Unit) {
         is SheetRequest.CategoryForm -> CategoryFormSheet(
             categoryId = sheet.categoryId,
             kind = sheet.kind,
+            onClose = onClose,
+        )
+        is SheetRequest.ScheduleForm -> ScheduleFormSheet(
+            scheduleId = sheet.scheduleId,
+            prefill = sheet.prefill,
+            onClose = onClose,
+        )
+        is SheetRequest.ScheduledItemAction -> ScheduledItemSheet(
+            scheduleId = sheet.scheduleId,
+            dueDate = sheet.dueDate,
             onClose = onClose,
         )
         is SheetRequest.BudgetForm -> BudgetFormSheet(budgetId = sheet.budgetId, onClose = onClose)

@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.feature.settings.language.AppLanguage
 import com.jwp.app.feature.settings.language.AppLanguages
 import com.jwp.app.feature.settings.preferences.Preferences
+import com.jwp.app.feature.settings.currency.CurrencyOption
 import com.jwp.app.feature.settings.preferences.PreferencesViewModel
 import com.jwp.app.R
 import com.jwp.app.ui.components.button.JwpChip
@@ -50,7 +51,7 @@ private fun ThemeMode.labelRes(): Int = when (this) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(viewModel: PreferencesViewModel, onOpenCategories: () -> Unit, onOpenTags: () -> Unit) {
+fun SettingsScreen(viewModel: PreferencesViewModel, onOpenCategories: () -> Unit, onOpenTags: () -> Unit, onOpenPlan: () -> Unit) {
     val preferences by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var language by remember { mutableStateOf(AppLanguages.current(context)) }
@@ -65,6 +66,11 @@ fun SettingsScreen(viewModel: PreferencesViewModel, onOpenCategories: () -> Unit
                     title = stringResource(R.string.categories_title),
                     hint = stringResource(R.string.categories_hint),
                     onClick = onOpenCategories,
+                )
+                NavigationRow(
+                    title = stringResource(R.string.plan_title),
+                    hint = stringResource(R.string.plan_hint),
+                    onClick = onOpenPlan,
                 )
                 NavigationRow(
                     title = stringResource(R.string.tags_title),
@@ -108,6 +114,29 @@ fun SettingsScreen(viewModel: PreferencesViewModel, onOpenCategories: () -> Unit
                         )
                     }
                 }
+            }
+        }
+        item(key = "currency") {
+            SettingsGroup(title = stringResource(R.string.settings_currency)) {
+                FlowRow(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    CurrencyOption.entries.forEach { option ->
+                        JwpChip(
+                            text = stringResource(option.labelRes),
+                            selected = preferences.currency == option,
+                            onClick = { viewModel.setCurrency(option) },
+                        )
+                    }
+                }
+                JwpText(
+                    text = stringResource(R.string.settings_currency_hint),
+                    style = JwpTheme.type.caption,
+                    color = JwpTheme.colors.textMuted,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                )
             }
         }
         item(key = "privacy") {

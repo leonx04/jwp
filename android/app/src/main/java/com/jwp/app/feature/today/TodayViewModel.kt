@@ -50,6 +50,7 @@ class TodayViewModel(
                 hasAccounts = core.listAccounts(includeArchived = false).isNotEmpty(),
                 recent = groupByDay(mergeTimeline(transactions, transfers).take(RECENT_COUNT)),
                 lookups = core.loadLookups(),
+                safeToSpend = core.safeToSpend(),
             )
         }
     } catch (e: CancellationException) {

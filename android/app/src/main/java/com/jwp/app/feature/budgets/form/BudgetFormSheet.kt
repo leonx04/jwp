@@ -55,6 +55,7 @@ fun BudgetFormSheet(budgetId: Long?, onClose: () -> Unit) {
             value = state.amountText,
             onValueChange = viewModel::setAmount,
             placeholder = stringResource(R.string.tx_amount_hint),
+            isAmount = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
         )
         JwpTextField(

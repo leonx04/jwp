@@ -95,6 +95,7 @@ fun EntrySheet(request: EntryRequest, onClose: () -> Unit) {
             value = state.amountText,
             onValueChange = viewModel::setAmount,
             placeholder = stringResource(R.string.tx_amount_hint),
+            isAmount = true,
             textStyle = JwpTheme.type.amountInput,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
             minHeight = AMOUNT_FIELD_HEIGHT,
@@ -272,6 +273,7 @@ private fun TransferFields(state: EntryFormState, viewModel: EntryFormViewModel)
         value = state.feeText,
         onValueChange = viewModel::setFee,
         placeholder = stringResource(R.string.transfer_fee_hint),
+        isAmount = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
     )
 }

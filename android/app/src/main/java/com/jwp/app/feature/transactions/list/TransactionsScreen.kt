@@ -77,12 +77,14 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, onOpenItem: (TimelineIt
                     label = stringResource(R.string.filter_amount_min),
                     value = advanced.minAmountText,
                     onValueChange = viewModel::setMinAmount,
+                    isAmount = true,
                     modifier = Modifier.weight(1f),
                 )
                 JwpTextField(
                     label = stringResource(R.string.filter_amount_max),
                     value = advanced.maxAmountText,
                     onValueChange = viewModel::setMaxAmount,
+                    isAmount = true,
                     modifier = Modifier.weight(1f),
                 )
             }

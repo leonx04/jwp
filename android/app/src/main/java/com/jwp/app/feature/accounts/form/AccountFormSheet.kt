@@ -67,6 +67,7 @@ fun AccountFormSheet(accountId: Long?, onClose: () -> Unit) {
             value = state.balanceText,
             onValueChange = viewModel::setBalance,
             placeholder = stringResource(R.string.tx_amount_hint),
+            isAmount = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
         )
 
@@ -120,6 +121,7 @@ private fun CreditFields(state: AccountFormState, viewModel: AccountFormViewMode
         value = state.limitText,
         onValueChange = viewModel::setLimit,
         placeholder = stringResource(R.string.tx_amount_hint),
+        isAmount = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
     )
     JwpTextField(

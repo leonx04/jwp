@@ -9,4 +9,6 @@ sealed interface Route {
     data object Tags : Route
 
     data object Budgets : Route
+
+    data object Plan : Route
 }

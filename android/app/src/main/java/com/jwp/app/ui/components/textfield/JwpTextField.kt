@@ -12,6 +12,9 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.input.VisualTransformation
+import com.jwp.app.ui.components.formatters.LocalGroupingSeparator
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
@@ -30,11 +33,15 @@ fun JwpTextField(
     placeholder: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    /** Ô nhập số tiền: tự chèn dấu ngăn cách hàng nghìn khi gõ số thuần. */
+    isAmount: Boolean = false,
     textStyle: TextStyle = JwpTheme.type.body,
     singleLine: Boolean = true,
     minHeight: androidx.compose.ui.unit.Dp = Dimens.MinTouchTarget,
 ) {
     val colors = JwpTheme.colors
+    val separator = LocalGroupingSeparator.current
+    val amountTransformation = remember(separator) { AmountVisualTransformation(separator) }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         JwpText(text = label, style = JwpTheme.type.caption, color = colors.textMuted)
         BasicTextField(
@@ -43,6 +50,7 @@ fun JwpTextField(
             singleLine = singleLine,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
+            visualTransformation = if (isAmount) amountTransformation else VisualTransformation.None,
             textStyle = textStyle.copy(color = colors.text),
             cursorBrush = SolidColor(colors.accent),
             modifier = Modifier.fillMaxWidth(),

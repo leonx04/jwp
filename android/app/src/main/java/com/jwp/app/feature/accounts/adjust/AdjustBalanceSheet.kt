@@ -44,6 +44,7 @@ fun AdjustBalanceSheet(accountId: Long, onClose: () -> Unit) {
             value = state.targetText,
             onValueChange = viewModel::setTarget,
             placeholder = stringResource(R.string.tx_amount_hint),
+            isAmount = true,
             textStyle = JwpTheme.type.amountInput,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
             minHeight = AMOUNT_FIELD_HEIGHT,
