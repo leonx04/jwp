@@ -431,4 +431,7 @@
     <string name="backup_auto_never">No automatic backup yet</string>
     <string name="backup_last">Last backup: %1$s</string>
     <string name="backup_working">Working…</string>
+    <string name="backup_ivy">Import from Ivy Wallet</string>
+    <string name="backup_ivy_hint">Pick Ivy Wallet's .zip or .json backup; importing again never duplicates</string>
+    <string name="backup_ivy_done">Imported from Ivy: %1$d wallets, %2$d transactions, %3$d transfers, %4$d loans</string>
 </resources>

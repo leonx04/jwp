@@ -126,6 +126,23 @@ class BackupViewModel(private val gateway: CoreGateway) : ViewModel() {
         }
     }
 
+    /** Nhập file sao lưu của Ivy Wallet (đã giải nén và giải mã thành chữ). */
+    fun importIvy(text: String) {
+        _state.update { it.copy(working = true) }
+        viewModelScope.launch {
+            try {
+                val report = gateway.mutate { it.importIvyBackup(text) }
+                show(BackupMessage.IvyImported(report))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: AppException.InvalidInput) {
+                show(BackupMessage.InvalidFile)
+            } catch (e: Exception) {
+                failed(e)
+            }
+        }
+    }
+
     /** Lưu thư mục tự sao lưu (`null` = tắt). */
     fun setAutoFolder(folder: String?) {
         _state.update { it.copy(autoFolder = folder) }

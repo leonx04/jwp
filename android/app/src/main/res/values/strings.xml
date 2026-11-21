@@ -431,4 +431,7 @@
     <string name="backup_auto_never">Chưa có bản sao lưu tự động nào</string>
     <string name="backup_last">Lần sao lưu gần nhất: %1$s</string>
     <string name="backup_working">Đang xử lý…</string>
+    <string name="backup_ivy">Nhập từ Ivy Wallet</string>
+    <string name="backup_ivy_hint">Chọn file sao lưu .zip hoặc .json của Ivy Wallet; nhập lại không bị nhân đôi</string>
+    <string name="backup_ivy_done">Đã nhập từ Ivy: %1$d ví, %2$d giao dịch, %3$d chuyển tiền, %4$d khoản vay</string>
 </resources>

@@ -24,3 +24,13 @@ suspend fun ContentResolver.writeText(uri: Uri, text: String) = withContext(Disp
     val stream = openOutputStream(uri, "wt") ?: throw IOException("cannot open $uri")
     stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
 }
+
+/** Đọc toàn bộ file dạng byte (file zip, file mã hoá UTF-16...), giới hạn kích thước như [readText]. */
+suspend fun ContentResolver.readBytes(uri: Uri): ByteArray = withContext(Dispatchers.IO) {
+    val stream = openInputStream(uri) ?: throw IOException("cannot open $uri")
+    stream.use { input ->
+        val bytes = input.readNBytes((MAX_READ_BYTES + 1).toInt())
+        if (bytes.size > MAX_READ_BYTES) throw IOException("file too large")
+        bytes
+    }
+}

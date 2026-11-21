@@ -28,6 +28,8 @@ import com.jwp.app.core.di.appViewModel
 import com.jwp.app.core.time.todayVn
 import com.jwp.app.feature.backup.auto.disableAutoBackup
 import com.jwp.app.feature.backup.auto.enableAutoBackup
+import com.jwp.app.feature.backup.files.IvyFileReader
+import com.jwp.app.feature.backup.files.readBytes
 import com.jwp.app.feature.backup.files.readText
 import com.jwp.app.feature.backup.files.writeText
 import com.jwp.app.feature.lookup.category.defaultCategoryLabels
@@ -87,6 +89,13 @@ fun BackupScreen(onBack: () -> Unit) {
             runCatching { context.contentResolver.readText(uri) }
                 .onSuccess(viewModel::importOldApp)
                 .onFailure(viewModel::failed)
+        }
+    }
+    val ivyLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            runCatching { IvyFileReader.readText(context.contentResolver.readBytes(uri)) }
+                .onSuccess(viewModel::importIvy)
+                .onFailure { viewModel.show(BackupMessage.InvalidFile) }
         }
     }
     val folderLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -198,6 +207,16 @@ fun BackupScreen(onBack: () -> Unit) {
                     )
                 }
             }
+            item(key = "ivy") {
+                SectionCard(R.string.backup_ivy, R.string.backup_ivy_hint) {
+                    JwpButton(
+                        text = stringResource(R.string.backup_ivy),
+                        onClick = { ivyLauncher.launch(arrayOf("application/zip", "application/json", "*/*")) },
+                        kind = ButtonKind.TONAL,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
             item(key = "old") {
                 SectionCard(R.string.backup_import_old, R.string.backup_import_old_hint) {
                     JwpButton(
@@ -244,6 +263,18 @@ private fun MessageBanner(message: BackupMessage?) {
                 r.categoriesAdded.toInt(),
                 r.transactionsAdded.toInt(),
                 r.transfersAdded.toInt(),
+            )
+            (if (ignored > 0) base + "\n" + stringResource(R.string.backup_import_ignored, ignored.toInt()) else base) to false
+        }
+        is BackupMessage.IvyImported -> {
+            val r = message.report
+            val ignored = r.ignoredBudgets + r.ignoredSchedules
+            val base = stringResource(
+                R.string.backup_ivy_done,
+                r.accountsAdded.toInt(),
+                r.transactionsAdded.toInt(),
+                r.transfersAdded.toInt(),
+                r.debtsAdded.toInt(),
             )
             (if (ignored > 0) base + "\n" + stringResource(R.string.backup_import_ignored, ignored.toInt()) else base) to false
         }

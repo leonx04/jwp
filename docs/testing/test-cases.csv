@@ -11,6 +11,31 @@ P1-06,phase-1-core-data,rust,Chuỗi `-5`,`parseAmount`,`AppException.InvalidInp
 P1-07,phase-1-core-data,rust,"Chuỗi `-1,5tr`",`parseAmountSigned`,`-1_500_000`,todo
 P1-08,phase-1-core-data,rust,Chưa đặt `theme`,"`getSetting(""theme"")`",`null`,todo
 P1-09,phase-1-core-data,rust,"Đã `setSetting(""theme"",""dark"")`","`getSetting(""theme"")`","`""dark""`",todo
+P10-01,phase-10-backup-export-import,rust,DB có dữ liệu ở mọi bảng chính,xuất rồi khôi phục vào DB trống,dữ liệu xuất lại giống hệt (trừ thời điểm xuất),todo
+P10-02,phase-10-backup-export-import,rust,DB đang có dữ liệu khác,khôi phục,dữ liệu cũ bị thay thế; không vi phạm khoá ngoại; liên kết nhãn còn nguyên,todo
+P10-03,phase-10-backup-export-import,rust,Vừa khôi phục,thêm ví mới,"mã mới nối tiếp, không đụng mã cũ",todo
+P10-04,phase-10-backup-export-import,rust,File sao lưu,xem trước,"đúng số dòng từng bảng, DB không đổi",todo
+P10-05,phase-10-backup-export-import,rust,File có giao dịch trỏ tới ví không tồn tại,khôi phục,"lỗi, dữ liệu cũ còn nguyên",todo
+P10-06,phase-10-backup-export-import,rust,"File có bảng lạ, cột lạ chứa mã SQL",khôi phục,"bỏ qua bảng/cột lạ, không chạy mã SQL",todo
+P10-07,phase-10-backup-export-import,rust,"File của app cũ (`""app"":""JWP""`), phiên bản mới hơn, JSON hỏng, ô lồng nhau",khôi phục,`InvalidInput`,todo
+P10-08,phase-10-backup-export-import,rust,"Tên ví có tiếng Việt, ký tự đặc biệt, emoji",xuất rồi khôi phục,giữ nguyên,todo
+P10-09,phase-10-backup-export-import,rust,"Giao dịch, chuyển tiền (có phí), nhãn",xuất CSV,"có tiêu đề, sắp theo thời gian, ngày giờ giờ Việt Nam, danh mục đã dịch, nhãn nối bằng `;`",todo
+P10-10,phase-10-backup-export-import,rust,"Tiêu đề có dấu phẩy, nháy kép, xuống dòng, bắt đầu bằng `=`",xuất CSV,quote đúng; ô giống công thức được thêm `'`,todo
+P10-11,phase-10-backup-export-import,rust,Khoảng thời gian không có giao dịch,xuất CSV,chỉ có dòng tiêu đề,todo
+P10-12,phase-10-backup-export-import,ui,"File Ivy mẫu (ví, danh mục, nhãn, giao dịch, chuyển tiền, khoản vay)",nhập,"đếm đúng từng loại; bỏ bản ghi đã xoá, khoản ""sắp tới"", dòng không hợp lệ; đếm ngân sách / lịch định kỳ bị bỏ",todo
+P10-13,phase-10-backup-export-import,ui,Màu số nguyên kiểu Android `-49056`,nhập,`#ff4060`,todo
+P10-14,phase-10-backup-export-import,ui,"Ví Ivy ""không tính vào số dư""",nhập,`include_in_total = 0`,todo
+P10-15,phase-10-backup-export-import,ui,Danh mục Ivy dùng cho cả thu và chi,nhập,tách thành hai danh mục,todo
+P10-16,phase-10-backup-export-import,ui,Giao dịch có `loanId`,nhập,không tính vào thống kê; khoản vay đã trả hết thì tất toán,todo
+P10-17,phase-10-backup-export-import,ui,Nhãn Ivy trùng tên (không phân biệt dấu) nhãn có sẵn,nhập,"dùng chung, không tạo thêm",todo
+P10-18,phase-10-backup-export-import,ui,Nhập hai lần cùng file,nhập lần hai,"không thêm gì, số ""đã có"" tăng",todo
+P10-19,phase-10-backup-export-import,ui,"Tên, tiêu đề, ghi chú dài hơn giới hạn",nhập,"cắt bớt, không từ chối",todo
+P10-20,phase-10-backup-export-import,ui,"Thời điểm kiểu mili-giây, số thực, chuỗi ISO",nhập,đọc đúng,todo
+P10-21,phase-10-backup-export-import,rust,"File `.zip` có nhiều file, JSON UTF-16 có/không BOM",đọc file Ivy,"lấy JSON lớn nhất, giải mã đúng",todo
+P10-22,phase-10-backup-export-import,ui,(máy) Sao lưu ngay → chọn nơi lưu,lưu,"có file JSON, báo ""Đã lưu""",todo
+P10-23,phase-10-backup-export-import,ui,(máy) Khôi phục từ file vừa sao lưu,chọn file,"thấy số dòng, cảnh báo, bấm xác nhận thì dữ liệu được khôi phục",todo
+P10-24,phase-10-backup-export-import,ui,(máy) Xuất CSV,chọn khoảng,"mở được bằng Excel / Google Sheets, tiếng Việt không lỗi",todo
+P10-25,phase-10-backup-export-import,ui,(máy) Chọn thư mục tự sao lưu,chờ việc nền,"có file `jwp-backup-…json`, tối đa 7 file",todo
 P2-01,phase-2-wallets-transactions,rust,Chưa có ví,"tạo ví ""Tiền mặt"" số dư ban đầu 100.000",số dư ví là 100.000,todo
 P2-02,phase-2-wallets-transactions,rust,Ví số dư 100.000,thêm thu 500.000 và chi 120.000,số dư 480.000,todo
 P2-03,phase-2-wallets-transactions,rust,"Hai ví A, B",thêm thu cho A,số dư B không đổi,todo

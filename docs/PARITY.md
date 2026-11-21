@@ -54,11 +54,11 @@ Trạng thái: ✅ xong · 🟡 một phần · ⬜ chưa làm. Cột "Phase" l�
 ## E. Dữ liệu
 | Tính năng | Trạng thái | Phase |
 |---|---|---|
-| Sao lưu/khôi phục JSON (thay thế, gộp), xem trước | ⬜ | 10 |
-| Xuất CSV, chia sẻ file | ⬜ | 10 |
-| Tự sao lưu vào thư mục đã chọn + nhắc bật | ⬜ | 10 |
+| Sao lưu/khôi phục JSON (thay thế, gộp), xem trước | 🟡 sao lưu, xem trước, khôi phục thay thế xong (giao diện chưa build); chưa kiểu gộp | 10 |
+| Xuất CSV, chia sẻ file | 🟡 xuất CSV xong (giao diện chưa build); chưa chia sẻ | 10 |
+| Tự sao lưu vào thư mục đã chọn + nhắc bật | 🟡 tự sao lưu hằng ngày vào thư mục chọn xong (giao diện chưa build); chưa nhắc bật | 10 |
 | Nhập từ app JWP cũ (đọc file sao lưu) | 🟡 lõi Rust có; chưa có giao diện | 10 |
-| Nhập từ Ivy Wallet (UTF-16BE) | ⬜ | 10 |
+| Nhập từ Ivy Wallet (UTF-16BE) | 🟡 ví, danh mục, giao dịch, chuyển tiền, nhãn, khoản vay xong; chưa ngân sách / lịch | 10 |
 
 ## F. Mục tiêu và mô phỏng
 | Tính năng | Trạng thái | Phase |

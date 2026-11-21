@@ -3,6 +3,7 @@ package com.jwp.app.feature.backup.screen
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import uniffi.jwp_core.ImportReport
+import uniffi.jwp_core.IvyReport
 import uniffi.jwp_core.SnapshotPreview
 
 /** Khoảng thời gian khi xuất CSV. */
@@ -21,6 +22,8 @@ sealed interface BackupMessage {
     data class Restored(val rows: Int) : BackupMessage
 
     data class Imported(val report: ImportReport) : BackupMessage
+
+    data class IvyImported(val report: IvyReport) : BackupMessage
 
     data object InvalidFile : BackupMessage
 
