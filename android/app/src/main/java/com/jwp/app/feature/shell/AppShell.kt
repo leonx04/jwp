@@ -44,7 +44,13 @@ import com.jwp.app.feature.shell.navigation.AppTab
 import com.jwp.app.core.viewmodel.ProvideDisposableViewModelStore
 import com.jwp.app.feature.budgets.form.BudgetFormSheet
 import com.jwp.app.feature.budgets.list.BudgetsScreen
+import com.jwp.app.feature.datacheck.DataCheckScreen
+import com.jwp.app.feature.debts.detail.DebtDetailSheet
+import com.jwp.app.feature.debts.form.DebtFormSheet
+import com.jwp.app.feature.debts.list.DebtsScreen
+import com.jwp.app.feature.loans.calculator.LoanScreen
 import com.jwp.app.feature.plan.item.ScheduledItemSheet
+import com.jwp.app.feature.reconcile.ReconcileSheet
 import com.jwp.app.feature.plan.overview.PlanScreen
 import com.jwp.app.feature.plan.schedule.ScheduleFormSheet
 import com.jwp.app.feature.shell.navigation.Route
@@ -186,6 +192,9 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onOpenCategories = { actions.openRoute(Route.Categories) },
             onOpenTags = { actions.openRoute(Route.Tags) },
             onOpenPlan = { actions.openRoute(Route.Plan) },
+            onOpenDebts = { actions.openRoute(Route.Debts) },
+            onOpenLoan = { actions.openRoute(Route.LoanCalculator) },
+            onOpenDataCheck = { actions.openRoute(Route.DataCheck) },
         )
     }
 }
@@ -201,7 +210,18 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
             onTransfer = {
                 actions.openSheet(SheetRequest.Entry(EntryRequest.New(EntryKind.TRANSFER, route.accountId)))
             },
+            onReconcile = { actions.openSheet(SheetRequest.Reconcile(route.accountId)) },
             onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
+        )
+        Route.Debts -> DebtsScreen(
+            onBack = onBack,
+            onOpenDebt = { actions.openSheet(SheetRequest.DebtDetail(it)) },
+            onAddDebt = { actions.openSheet(SheetRequest.DebtForm) },
+        )
+        Route.LoanCalculator -> LoanScreen(onBack = onBack)
+        Route.DataCheck -> DataCheckScreen(
+            onBack = onBack,
+            onOpenTransaction = { actions.openSheet(SheetRequest.Entry(EntryRequest.EditTransaction(it))) },
         )
         Route.Plan -> PlanScreen(
             onBack = onBack,
@@ -245,6 +265,9 @@ private fun SheetContent(sheet: SheetRequest, onClose: () -> Unit) {
             kind = sheet.kind,
             onClose = onClose,
         )
+        SheetRequest.DebtForm -> DebtFormSheet(onClose = onClose)
+        is SheetRequest.DebtDetail -> DebtDetailSheet(debtId = sheet.debtId, onClose = onClose)
+        is SheetRequest.Reconcile -> ReconcileSheet(accountId = sheet.accountId, onClose = onClose)
         is SheetRequest.ScheduleForm -> ScheduleFormSheet(
             scheduleId = sheet.scheduleId,
             prefill = sheet.prefill,

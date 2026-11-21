@@ -37,6 +37,7 @@ import com.jwp.app.ui.theme.JwpTheme
 import com.jwp.app.ui.theme.palette.parseHexColor
 import uniffi.jwp_core.Account
 import com.jwp.app.feature.accounts.common.labelRes
+import com.jwp.app.feature.credit.CreditStatusCard
 
 /** Chi tiết một ví: số dư, thông tin thẻ (nếu có), các thao tác và lịch sử giao dịch của ví. */
 @Composable
@@ -46,6 +47,7 @@ fun AccountDetailScreen(
     onEdit: () -> Unit,
     onAdjust: () -> Unit,
     onTransfer: () -> Unit,
+    onReconcile: () -> Unit,
     onOpenItem: (TimelineItem) -> Unit,
 ) {
     val viewModel = appViewModel(key = "account-detail-$accountId") {
@@ -64,7 +66,7 @@ fun AccountDetailScreen(
                 is AccountDetailUiState.Failure -> item(key = "error") {
                     ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
                 }
-                is AccountDetailUiState.Ready -> ready(current, onEdit, onAdjust, onTransfer, onOpenItem)
+                is AccountDetailUiState.Ready -> ready(current, onEdit, onAdjust, onTransfer, onReconcile, onOpenItem)
             }
         }
     }
@@ -75,15 +77,27 @@ private fun LazyListScope.ready(
     onEdit: () -> Unit,
     onAdjust: () -> Unit,
     onTransfer: () -> Unit,
+    onReconcile: () -> Unit,
     onOpenItem: (TimelineItem) -> Unit,
 ) {
     item(key = "summary", contentType = "summary") { SummaryCard(state) }
+    state.credit?.let { credit ->
+        item(key = "credit", contentType = "credit") { CreditStatusCard(credit) }
+    }
     item(key = "actions", contentType = "actions") {
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.Gap)) {
             JwpButton(stringResource(R.string.action_edit), onEdit, Modifier.weight(1f), ButtonKind.TONAL)
             JwpButton(stringResource(R.string.accounts_adjust_short), onAdjust, Modifier.weight(1f), ButtonKind.TONAL)
             JwpButton(stringResource(R.string.flow_transfer), onTransfer, Modifier.weight(1f), ButtonKind.TONAL)
         }
+    }
+    item(key = "reconcile", contentType = "reconcile") {
+        JwpButton(
+            stringResource(R.string.reconcile_open),
+            onReconcile,
+            Modifier.fillMaxWidth(),
+            ButtonKind.TONAL,
+        )
     }
     if (state.groups.isEmpty()) {
         item(key = "empty") { EmptyState(title = stringResource(R.string.tx_empty)) }

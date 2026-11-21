@@ -1,0 +1,173 @@
+package com.jwp.app.feature.debts.list
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jwp.app.R
+import com.jwp.app.core.di.appViewModel
+import com.jwp.app.core.time.parseIso
+import com.jwp.app.ui.components.button.ButtonKind
+import com.jwp.app.ui.components.button.JwpButton
+import com.jwp.app.ui.components.button.JwpChip
+import com.jwp.app.ui.components.formatters.LocalDateFormatter
+import com.jwp.app.ui.components.layout.OVERLAY_BOTTOM_INSET
+import com.jwp.app.ui.components.layout.rememberContentPadding
+import com.jwp.app.ui.components.money.MoneyText
+import com.jwp.app.ui.components.money.moneyString
+import com.jwp.app.ui.components.overlay.OverlayScaffold
+import com.jwp.app.ui.components.state.EmptyState
+import com.jwp.app.ui.components.state.ErrorState
+import com.jwp.app.ui.components.state.LoadingState
+import com.jwp.app.ui.components.text.JwpText
+import com.jwp.app.ui.theme.JwpTheme
+import com.jwp.app.ui.theme.dimension.Dimens
+import uniffi.jwp_core.DebtDirection
+import uniffi.jwp_core.DebtStatusFilter
+import uniffi.jwp_core.DebtSummary
+import uniffi.jwp_core.DebtView
+
+/** Màn Sổ nợ: tổng hợp, danh sách khoản nợ, thêm mới. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun DebtsScreen(onBack: () -> Unit, onOpenDebt: (Long) -> Unit, onAddDebt: () -> Unit) {
+    val viewModel = appViewModel(key = "debts") { DebtsViewModel(it.gateway, it.changes) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val filter by viewModel.filter.collectAsStateWithLifecycle()
+
+    OverlayScaffold(title = stringResource(R.string.debts_title), onBack = onBack) {
+        LazyColumn(
+            contentPadding = rememberContentPadding(OVERLAY_BOTTOM_INSET),
+            verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
+        ) {
+            item(key = "filters") {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DebtStatusFilter.entries.forEach { option ->
+                        JwpChip(
+                            text = stringResource(option.labelRes()),
+                            selected = filter == option,
+                            onClick = { viewModel.setFilter(option) },
+                        )
+                    }
+                }
+            }
+            when (val current = state) {
+                DebtsUiState.Loading -> item(key = "loading") { LoadingState() }
+                is DebtsUiState.Failure -> item(key = "error") {
+                    ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
+                }
+                is DebtsUiState.Ready -> ready(current, onOpenDebt, onAddDebt)
+            }
+        }
+    }
+}
+
+private fun DebtStatusFilter.labelRes(): Int = when (this) {
+    DebtStatusFilter.OPEN -> R.string.debts_filter_open
+    DebtStatusFilter.CLOSED -> R.string.debts_filter_closed
+    DebtStatusFilter.ALL -> R.string.debts_filter_all
+}
+
+private fun LazyListScope.ready(state: DebtsUiState.Ready, onOpenDebt: (Long) -> Unit, onAddDebt: () -> Unit) {
+    item(key = "summary") { SummaryCard(state.summary) }
+    if (state.debts.isEmpty()) {
+        item(key = "empty") { EmptyState(title = stringResource(R.string.debts_empty)) }
+    }
+    items(state.debts, key = { it.debt.id }, contentType = { "debt" }) { view ->
+        DebtRow(view) { onOpenDebt(view.debt.id) }
+    }
+    item(key = "add") {
+        JwpButton(
+            text = stringResource(R.string.debts_add),
+            onClick = onAddDebt,
+            kind = ButtonKind.TONAL,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun SummaryCard(summary: DebtSummary) {
+    val colors = JwpTheme.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(colors.surface, RoundedCornerShape(Dimens.RadiusLarge))
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            JwpText(text = stringResource(R.string.debts_lent), style = JwpTheme.type.caption, color = colors.textMuted)
+            MoneyText(amount = summary.lentOutstanding, style = JwpTheme.type.bodyStrong, color = colors.income)
+        }
+        Column(Modifier.weight(1f)) {
+            JwpText(text = stringResource(R.string.debts_borrowed), style = JwpTheme.type.caption, color = colors.textMuted)
+            MoneyText(amount = summary.borrowedOutstanding, style = JwpTheme.type.bodyStrong, color = colors.expense)
+        }
+    }
+}
+
+@Composable
+private fun DebtRow(view: DebtView, onClick: () -> Unit) {
+    val colors = JwpTheme.colors
+    val debt = view.debt
+    val lent = debt.direction == DebtDirection.LENT
+    val dueText = debt.dueDate?.let(::parseIso)?.let { stringResource(R.string.debt_due_on, LocalDateFormatter.current.day(it)) }
+    val status = when {
+        debt.closedAt != null -> stringResource(R.string.debt_closed)
+        view.overdue -> stringResource(R.string.debt_overdue)
+        else -> null
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(colors.surface, RoundedCornerShape(Dimens.RadiusMedium))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            JwpText(text = debt.personName, style = JwpTheme.type.bodyMedium, maxLines = 1)
+            JwpText(
+                text = listOfNotNull(
+                    stringResource(if (lent) R.string.debt_direction_lent else R.string.debt_direction_borrowed),
+                    dueText,
+                    status,
+                ).joinToString(" · "),
+                style = JwpTheme.type.caption,
+                color = if (view.overdue) colors.expense else colors.textMuted,
+                maxLines = 1,
+            )
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            MoneyText(
+                amount = view.outstanding,
+                style = JwpTheme.type.bodyStrong,
+                color = if (lent) colors.income else colors.expense,
+            )
+            JwpText(
+                text = stringResource(R.string.debt_paid, moneyString(view.repaid)),
+                style = JwpTheme.type.caption,
+                color = colors.textMuted,
+            )
+        }
+    }
+}

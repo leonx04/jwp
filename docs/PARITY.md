@@ -44,12 +44,12 @@ Trạng thái: ✅ xong · 🟡 một phần · ⬜ chưa làm. Cột "Phase" l�
 ## D. Nợ và tín dụng
 | Tính năng | Trạng thái | Phase |
 |---|---|---|
-| Sổ nợ: người, cho vay/đi vay, trả từng phần, vay thêm, lãi, kỳ hạn | ⬜ | 9 |
+| Sổ nợ: người, cho vay/đi vay, trả từng phần, vay thêm, lãi, kỳ hạn | 🟡 người, cho vay/đi vay, trả từng phần, vay thêm, lãi, liên kết ví xong (giao diện chưa build); chưa kỳ hạn gắn khoản nợ | 9 |
 | Gợi ý nợ từ lịch sử, trả góp (installment) | ⬜ | 9 |
-| Bill ví trả sau → kỳ thanh toán ảo, cảnh báo dùng trả sau quá tay | ⬜ | 9 |
-| Máy tính khoản vay | ⬜ | 9 |
-| Đối chiếu số dư (đoán nguyên nhân lệch) | ⬜ | 9 |
-| Kiểm tra dữ liệu (trùng, ngày sai, số bất thường, chưa phân loại) | ⬜ | 9 |
+| Bill ví trả sau → kỳ thanh toán ảo, cảnh báo dùng trả sau quá tay | 🟡 sao kê, hạn trả, cảnh báo hạn mức xong; chưa hiện thành kỳ trong Kế hoạch | 9 |
+| Máy tính khoản vay | 🟡 lõi + màn hình xong (giao diện chưa build) | 9 |
+| Đối chiếu số dư (đoán nguyên nhân lệch) | 🟡 lõi + màn hình xong (giao diện chưa build) | 9 |
+| Kiểm tra dữ liệu (trùng, ngày sai, số bất thường, chưa phân loại) | 🟡 lõi + màn hình xong (giao diện chưa build) | 9 |
 
 ## E. Dữ liệu
 | Tính năng | Trạng thái | Phase |

@@ -11,4 +11,10 @@ sealed interface Route {
     data object Budgets : Route
 
     data object Plan : Route
+
+    data object Debts : Route
+
+    data object LoanCalculator : Route
+
+    data object DataCheck : Route
 }

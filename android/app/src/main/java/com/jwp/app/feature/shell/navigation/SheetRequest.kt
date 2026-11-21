@@ -28,4 +28,13 @@ sealed interface SheetRequest {
 
     /** Thao tác với một kỳ của lịch: đã trả, bỏ qua, dời ngày, hoàn tác. */
     data class ScheduledItemAction(val scheduleId: Long, val dueDate: String) : SheetRequest
+
+    /** Thêm khoản nợ mới. */
+    data object DebtForm : SheetRequest
+
+    /** Chi tiết khoản nợ: ghi trả bớt / vay thêm / lãi, xoá. */
+    data class DebtDetail(val debtId: Long) : SheetRequest
+
+    /** Đối chiếu số dư thật của một ví. */
+    data class Reconcile(val accountId: Long) : SheetRequest
 }

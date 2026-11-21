@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import com.jwp.app.core.timeline.DayGroup
 import com.jwp.app.feature.lookup.data.Lookups
 import uniffi.jwp_core.Account
+import uniffi.jwp_core.CreditStatus
 
 /** Số dòng lịch sử hiển thị trong chi tiết ví. */
 const val ACCOUNT_HISTORY_LIMIT = 100
@@ -18,6 +19,8 @@ sealed interface AccountDetailUiState {
         val account: Account,
         /** Hạn mức còn lại của ví trả sau (hạn mức + số dư âm); `null` nếu không có hạn mức. */
         val availableCredit: Long?,
+        /** Tình trạng sao kê của ví trả sau; `null` nếu không phải ví trả sau. */
+        val credit: CreditStatus?,
         val groups: List<DayGroup>,
         val lookups: Lookups,
     ) : AccountDetailUiState

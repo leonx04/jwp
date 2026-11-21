@@ -21,6 +21,7 @@ Mỗi phase có một thư mục `phase-N-tên/` gồm `README.md` ghi rõ:
 | 5 | [phase-5-complete-crud](phase-5-complete-crud/README.md) | xong (build + test; chưa kiểm trên máy thật) |
 | 5b | [phase-5b-icons-category-order](phase-5b-icons-category-order/README.md) | xong (build + test; ví đã kiểm trên máy thật) |
 | 6 | [phase-6-tags-search-suggest](phase-6-tags-search-suggest/README.md) | xong (build + test; chưa kiểm trên máy thật) |
+| 9 | [phase-9-debts-loans-checks](phase-9-debts-loans-checks/README.md) | lõi Rust xong và có test; giao diện Kotlin mới viết, chưa build |
 | 8 | [phase-8-schedules-forecast](phase-8-schedules-forecast/README.md) | xong (build + test; đã kiểm trên máy thật: lịch, thanh toán kỳ, thẻ hôm nay còn được chi, nhập tiền, tiền tệ; thông báo nền chưa kiểm) |
 | 7 | [phase-7-budgets-stats](phase-7-budgets-stats/README.md) | xong một phần (build + test; chưa có báo cáo, Sankey, Wrapped) |
 

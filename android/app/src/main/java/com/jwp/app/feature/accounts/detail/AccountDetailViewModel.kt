@@ -9,6 +9,7 @@ import com.jwp.app.core.timeline.groupByDay
 import com.jwp.app.core.timeline.mergeTimeline
 import com.jwp.app.feature.lookup.data.loadLookups
 import kotlinx.coroutines.CancellationException
+import uniffi.jwp_core.AccountKind
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.SharingStarted
@@ -41,6 +42,11 @@ class AccountDetailViewModel(
             AccountDetailUiState.Ready(
                 account = account,
                 availableCredit = account.creditLimit?.let { it + account.balance },
+                credit = if (account.kind == AccountKind.CREDIT) {
+                    core.creditStatuses().firstOrNull { it.accountId == accountId }
+                } else {
+                    null
+                },
                 groups = groupByDay(mergeTimeline(transactions, transfers).take(ACCOUNT_HISTORY_LIMIT)),
                 lookups = core.loadLookups(),
             )

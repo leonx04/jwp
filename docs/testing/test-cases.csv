@@ -159,3 +159,43 @@ P8-37,phase-8-schedules-forecast,ui,"(máy) Lịch nhắc trước 1 ngày, gi�
 P8-38,phase-8-schedules-forecast,ui,"(máy) Form nhập, ô số tiền",gõ `1500000`,hiện `1.500.000`; gõ `50k` hiện nguyên `50k`,todo
 P8-39,phase-8-schedules-forecast,ui,(máy) Cài đặt → Tiền tệ,chọn `$` rồi `₫`,mọi số tiền đổi ký hiệu và quay lại đúng,todo
 P8-40,phase-8-schedules-forecast,ui,(máy) Cài app bản release,mở app,không crash khi khởi động (WorkManager),todo
+P9-01,phase-9-debts-loans-checks,rust,Hai khoản nợ cùng tên khác dấu/hoa,tạo,dùng chung một người,todo
+P9-02,phase-9-debts-loans-checks,rust,Cho vay 300k có chọn ví,tạo,số dư ví giảm 300k; giao dịch không tính vào thống kê chi,todo
+P9-03,phase-9-debts-loans-checks,rust,Đi vay 200k có chọn ví,tạo,số dư ví tăng 200k,todo
+P9-04,phase-9-debts-loans-checks,rust,Khoản nợ không chọn ví,tạo,số dư ví không đổi,todo
+P9-05,phase-9-debts-loans-checks,rust,Cho vay 300k,trả bớt 100k rồi 200k (có ví),còn 200k rồi 0; khoản nợ tất toán; ví thu về đúng,todo
+P9-06,phase-9-debts-loans-checks,rust,Còn nợ 100,trả 101,`InvalidInput`,todo
+P9-07,phase-9-debts-loans-checks,rust,Khoản nợ đã tất toán,cộng lãi 10 hoặc vay thêm 40,"mở lại, còn nợ đúng; lãi không động vào ví",todo
+P9-08,phase-9-debts-loans-checks,rust,Khoản đã trả hết có giao dịch ví,xoá lần ghi,"còn nợ lại, mở lại, ví về trạng thái trước",todo
+P9-09,phase-9-debts-loans-checks,rust,Khoản nợ có nhiều lần ghi và giao dịch ví,xoá khoản nợ,"mọi giao dịch ví liên quan bị xoá, số dư về cũ",todo
+P9-10,phase-9-debts-loans-checks,rust,Hạn trả 20/11 (hôm nay 21/11),xem,quá hạn; đúng hôm nay thì chưa; trả hết thì hết quá hạn,todo
+P9-11,phase-9-debts-loans-checks,rust,Nhiều khoản,liệt kê,"quá hạn lên đầu, lọc còn nợ / tất toán / tất cả đúng",todo
+P9-12,phase-9-debts-loans-checks,rust,Ví không tồn tại / đã lưu trữ,tạo nợ,"`not_found` / `InvalidInput`, không tạo người",todo
+P9-13,phase-9-debts-loans-checks,rust,"100tr, 12%/năm, 12 tháng niên kim",tính,"~8.884.879 mỗi kỳ, tổng lãi ~6.618.548, dư nợ cuối 0",todo
+P9-14,phase-9-debts-loans-checks,rust,"Gốc đều, lãi phẳng, chỉ trả lãi",tính,gốc đều 8.333.333 / lãi phẳng 12.000.000 / gốc trả cuối kỳ,todo
+P9-15,phase-9-debts-loans-checks,rust,"Ân hạn 2 tháng, phí 50k/kỳ",tính,2 kỳ đầu chỉ lãi; phí cộng mỗi kỳ,todo
+P9-16,phase-9-debts-loans-checks,rust,Lãi suất đổi từ kỳ 7,tính,"lãi kỳ 7 cao hơn kỳ 6, dư nợ vẫn về 0",todo
+P9-17,phase-9-debts-loans-checks,rust,Bắt đầu 31/1,tính,ngày đến hạn kẹp cuối tháng,todo
+P9-18,phase-9-debts-loans-checks,rust,Lãi theo ngày thực tế,tính,31 ngày: 1.019.178; 28 ngày: 920.548,todo
+P9-19,phase-9-debts-loans-checks,rust,"Mọi phương pháp, kỳ hạn 1–240 tháng",tính,"tổng gốc đúng bằng số vay, dư nợ cuối 0",todo
+P9-20,phase-9-debts-loans-checks,rust,"Số vay 0, lãi âm / NaN, kỳ hạn 0 hoặc > 600, ân hạn ≥ kỳ hạn, ngày sai",tính,`InvalidInput`,todo
+P9-21,phase-9-debts-loans-checks,rust,"App thiếu 50k, một khoản chi 50k ghi hai lần",đối chiếu,gợi ý ghi trùng ở khoản đầu,todo
+P9-22,phase-9-debts-loans-checks,rust,Chênh lệch bằng hai lần một khoản,đối chiếu,gợi ý nhầm loại thu/chi,todo
+P9-23,phase-9-debts-loans-checks,rust,Khoản thu cùng số tiền ở ví khác,đối chiếu,gợi ý nhầm ví,todo
+P9-24,phase-9-debts-loans-checks,rust,App thừa 11.000,đối chiếu,gợi ý phí ngân hàng chưa ghi,todo
+P9-25,phase-9-debts-loans-checks,rust,Không khớp nguyên nhân nào,đối chiếu,gợi ý điều chỉnh số dư,todo
+P9-26,phase-9-debts-loans-checks,rust,Giao dịch năm 2010 hoặc 5 ngày sau,kiểm tra dữ liệu,báo ngày sai,todo
+P9-27,phase-9-debts-loans-checks,rust,Hai khoản giống hệt cách nhau 5 phút,kiểm tra dữ liệu,báo nghi trùng; cách nhau một ngày thì không,todo
+P9-28,phase-9-debts-loans-checks,rust,"5 lần ""phở"" ~50k và một lần 5tr",kiểm tra dữ liệu,báo số tiền bất thường; chỉ 3 mẫu thì không kết luận,todo
+P9-29,phase-9-debts-loans-checks,rust,"Giao dịch không danh mục, nhãn chưa dùng, khoản điều chỉnh",kiểm tra dữ liệu,"báo chưa phân loại, nhãn không dùng; bỏ qua khoản điều chỉnh",todo
+P9-30,phase-9-debts-loans-checks,rust,"Thẻ chốt ngày 20, đến hạn ngày 5",xem ngày 25/11,"chốt 20/11, hạn 5/12, còn 10 ngày",todo
+P9-31,phase-9-debts-loans-checks,rust,"Chi trong kỳ, hoàn tiền, chi sau ngày chốt",xem sao kê,chỉ tính trong kỳ (chi − hoàn); khoản sau chốt thuộc kỳ sau,todo
+P9-32,phase-9-debts-loans-checks,rust,Chuyển tiền vào thẻ sau ngày chốt,xem còn phải trả,"trừ phần đã trả, không âm",todo
+P9-33,phase-9-debts-loans-checks,rust,"Dùng 8,5tr / hạn mức 10tr",xem,"dùng 85%, còn 1,5tr, cảnh báo cao",todo
+P9-34,phase-9-debts-loans-checks,rust,Ngày chốt 31 ở tháng ngắn,xem,kẹp cuối tháng,todo
+P9-35,phase-9-debts-loans-checks,ui,"(máy) Cài đặt → Sổ nợ → Thêm ""An"" cho vay 300k",lưu,"hiện trong danh sách ""Còn nợ"", tổng ""Người khác nợ tôi"" 300k",todo
+P9-36,phase-9-debts-loans-checks,ui,(máy) Chạm khoản nợ,ghi trả bớt 100k,"còn 200k, lịch sử có một dòng",todo
+P9-37,phase-9-debts-loans-checks,ui,(máy) Cài đặt → Máy tính khoản vay,"nhập 100tr, 12%, 12 tháng → Tính",thấy tổng lãi và 12 kỳ,todo
+P9-38,phase-9-debts-loans-checks,ui,(máy) Chi tiết ví → Đối chiếu,nhập số dư thật khác,thấy chênh lệch và gợi ý,todo
+P9-39,phase-9-debts-loans-checks,ui,(máy) Cài đặt → Kiểm tra dữ liệu,mở,thấy các nhóm vấn đề; chạm giao dịch mẫu mở form sửa,todo
+P9-40,phase-9-debts-loans-checks,ui,(máy) Chi tiết ví thẻ tín dụng,mở,"thấy thẻ sao kê, hạn mức, hạn thanh toán",todo
