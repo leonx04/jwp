@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use rusqlite::{Connection, params};
 
 use super::{logic::ImportPlan, model::ImportReport};
+use crate::features::debts::repo as debts_repo;
 use crate::core::{
     error::{AppError, AppResult},
     text::{normalize_for_search, search_key},
@@ -393,6 +394,19 @@ pub fn apply(conn: &Connection, plan: &ImportPlan, now_ms: i64) -> AppResult<Imp
         )?;
     }
 
+    // App cũ không lưu "đã tất toán": tính lại theo số còn nợ (về 0 thì đóng, vào ngày ghi cuối).
+    for d in &plan.debts {
+        if let Some(id) = debts.get(&d.legacy_id) {
+            let last = plan
+                .debt_records
+                .iter()
+                .filter(|r| r.debt_legacy_id == d.legacy_id)
+                .map(|r| r.occurred_at)
+                .fold(d.occurred_at, i64::max);
+            debts_repo::refresh_closed(&tx, *id, last, now_ms)?;
+        }
+    }
+
     // Đã có danh mục từ app cũ thì ẩn các danh mục mặc định chưa dùng (không xoá, bỏ ẩn được).
     if report.categories_added > 0 {
         let hidden = tx.execute(
@@ -499,6 +513,9 @@ mod tests {
             (1, 1, 1)
         );
         assert_eq!((report.people_added, report.debts_added), (1, 1));
+        // nợ 1.000.000, mới trả 20.000 → vẫn còn nợ
+        let open = debts_repo::list(&conn, crate::features::debts::model::DebtStatusFilter::Open, crate::core::calendar::Date::parse_iso("2026-11-21").unwrap()).unwrap();
+        assert_eq!(open.len(), 1);
 
         // MB: +1.000.000 lương, chuyển đi 300.000 + phí 1.100 → 698.900
         assert_eq!(balance(&conn, "MB Bank"), 698_900);

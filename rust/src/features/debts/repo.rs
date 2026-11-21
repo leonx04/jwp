@@ -281,7 +281,7 @@ pub fn create(
 }
 
 /// Cập nhật thời điểm tất toán theo số còn nợ.
-fn refresh_closed(conn: &Connection, debt_id: i64, at: i64, now_ms: i64) -> AppResult<()> {
+pub(crate) fn refresh_closed(conn: &Connection, debt_id: i64, at: i64, now_ms: i64) -> AppResult<()> {
     let debt = get_debt(conn, debt_id)?;
     let outstanding = totals_of(conn, debt_id)?.outstanding(debt.amount);
     let closed = (outstanding <= 0).then_some(at);
