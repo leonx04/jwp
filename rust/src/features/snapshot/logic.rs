@@ -10,7 +10,7 @@ use crate::core::error::{AppError, AppResult};
 pub const SNAPSHOT_APP: &str = "JWP-Rust";
 
 /// Các bảng được sao lưu, cha trước con sau. Thứ tự xoá khi khôi phục là ngược lại.
-pub const TABLES: [&str; 15] = [
+pub const TABLES: [&str; 17] = [
     "app_settings",
     "accounts",
     "categories",
@@ -26,6 +26,8 @@ pub const TABLES: [&str; 15] = [
     "schedule_occurrences",
     "debts",
     "debt_records",
+    "goals",
+    "fuel_logs",
 ];
 
 /// Một dòng: tên cột → giá trị.

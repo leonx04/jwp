@@ -46,6 +46,11 @@ use crate::{
             model::{CashflowForecast, SafeToSpend},
             repo as forecast,
         },
+        fuel::{
+            logic as fuel_logic,
+            model::{FuelInput, FuelLog, FuelStats, LastFuel},
+            repo as fuel,
+        },
         goals::{
             logic as goal_logic,
             model::{Goal, GoalInput, GoalView},
@@ -579,6 +584,36 @@ impl JwpCore {
     /// Tết trước chi thêm bao nhiêu so với ngày thường; `None` nếu chưa đủ lịch sử.
     pub fn last_tet_extra_spend(&self) -> AppResult<Option<TetSpend>> {
         tet::last_tet_extra(&*self.state.db()?, self.today())
+    }
+
+    // ---- Đổ xăng ----
+
+    /// Tiêu đề hoặc tên danh mục có phải đổ xăng không (để hiện ô giá xăng trong form).
+    pub fn is_fuel_text(&self, text: String) -> bool {
+        fuel_logic::is_fuel_text(&text)
+    }
+
+    pub fn get_fuel_log(&self, transaction_id: i64) -> AppResult<Option<FuelLog>> {
+        fuel::get(&*self.state.db()?, transaction_id)
+    }
+
+    /// Ghi nhật ký đổ xăng cho một khoản chi. Số lít bỏ trống thì tính từ số tiền và giá.
+    pub fn set_fuel_log(&self, transaction_id: i64, input: FuelInput) -> AppResult<FuelLog> {
+        fuel::set(&*self.state.db()?, transaction_id, &input)
+    }
+
+    pub fn clear_fuel_log(&self, transaction_id: i64) -> AppResult<()> {
+        fuel::clear(&*self.state.db()?, transaction_id)
+    }
+
+    /// Giá xăng lần đổ trước, để gợi ý và so sánh. `exclude` là giao dịch đang sửa.
+    pub fn last_fuel_price(&self, exclude: Option<i64>) -> AppResult<Option<LastFuel>> {
+        fuel::last(&*self.state.db()?, exclude)
+    }
+
+    /// Thống kê đổ xăng trong `[from, to)`.
+    pub fn fuel_stats(&self, from: i64, to: i64) -> AppResult<FuelStats> {
+        fuel::stats_in(&*self.state.db()?, from, to)
     }
 
     // ---- Ngân sách ----
