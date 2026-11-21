@@ -41,6 +41,7 @@ use crate::{
             repo as debts,
         },
         detection::{model::RecurringSuggestion, repo as detection},
+        export::repo as export,
         forecast::{
             model::{CashflowForecast, SafeToSpend},
             repo as forecast,
@@ -57,6 +58,10 @@ use crate::{
             repo as schedules,
         },
         settings::repo as settings,
+        snapshot::{
+            model::{RestoreReport, SnapshotPreview},
+            repo as snapshot,
+        },
         stats::{
             model::{CategoryTotal, MonthTotal},
             repo as stats,
@@ -450,6 +455,33 @@ impl JwpCore {
     /// Tình trạng sao kê, hạn thanh toán và mức dùng hạn mức của các ví trả sau.
     pub fn credit_statuses(&self) -> AppResult<Vec<CreditStatus>> {
         credit::statuses(&*self.state.db()?, self.today())
+    }
+
+    // ---- Sao lưu, khôi phục, xuất file ----
+
+    /// Toàn bộ dữ liệu thành một chuỗi JSON để lưu ra file.
+    pub fn export_backup(&self) -> AppResult<String> {
+        snapshot::export(&*self.state.db()?, self.state.now_ms())
+    }
+
+    /// Xem trước một file sao lưu (số dòng từng bảng), chưa đụng dữ liệu hiện có.
+    pub fn preview_backup(&self, json: String) -> AppResult<SnapshotPreview> {
+        snapshot::preview(&*self.state.db()?, &json)
+    }
+
+    /// Khôi phục: THAY THẾ toàn bộ dữ liệu hiện có bằng nội dung file. Lỗi thì giữ nguyên dữ liệu cũ.
+    pub fn restore_backup(&self, json: String) -> AppResult<RestoreReport> {
+        snapshot::restore(&*self.state.db()?, &json)
+    }
+
+    /// CSV giao dịch và chuyển tiền trong `[from, to)`. `category_labels` dịch khoá danh mục mặc định.
+    pub fn export_transactions_csv(
+        &self,
+        from: i64,
+        to: i64,
+        category_labels: std::collections::HashMap<String, String>,
+    ) -> AppResult<String> {
+        export::transactions_csv(&*self.state.db()?, from, to, &category_labels)
     }
 
     // ---- Ngân sách ----
