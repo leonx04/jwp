@@ -46,6 +46,11 @@ use crate::{
             model::{CashflowForecast, SafeToSpend},
             repo as forecast,
         },
+        goals::{
+            logic as goal_logic,
+            model::{Goal, GoalInput, GoalView},
+            repo as goals,
+        },
         ivy::{logic as ivy_logic, model::IvyReport, repo as ivy},
         loans::{
             logic as loan_logic,
@@ -53,6 +58,10 @@ use crate::{
         },
         quickadd::{logic as quickadd_logic, model::QuickEntry},
         reconcile::{model::ReconcileResult, repo as reconcile},
+        salary::{
+            logic as salary_logic,
+            model::{NetBreakdown, Projection, ProjectionInput},
+        },
         schedules::{
             logic as schedule_logic,
             model::{Reminder, Schedule, ScheduleInput, ScheduledItem},
@@ -489,6 +498,54 @@ impl JwpCore {
     pub fn import_ivy_backup(&self, json: String) -> AppResult<IvyReport> {
         let backup = ivy_logic::parse(&json)?;
         ivy::import(&*self.state.db()?, &backup, self.state.now_ms())
+    }
+
+    // ---- Mục tiêu tiết kiệm ----
+
+    pub fn list_goals(&self) -> AppResult<Vec<GoalView>> {
+        goals::list(&*self.state.db()?, self.today())
+    }
+
+    pub fn create_goal(&self, input: GoalInput) -> AppResult<Goal> {
+        let clean = goal_logic::clean(&input)?;
+        goals::insert(&*self.state.db()?, &input, &clean, self.state.now_ms())
+    }
+
+    pub fn update_goal(&self, id: i64, input: GoalInput) -> AppResult<Goal> {
+        let clean = goal_logic::clean(&input)?;
+        goals::update(&*self.state.db()?, id, &input, &clean, self.state.now_ms())
+    }
+
+    pub fn delete_goal(&self, id: i64) -> AppResult<()> {
+        goals::delete(&*self.state.db()?, id)
+    }
+
+    /// Góp thêm (`delta > 0`) hoặc rút bớt (`delta < 0`) số đã góp tay của mục tiêu không gắn ví.
+    pub fn contribute_goal(&self, id: i64, delta: i64) -> AppResult<GoalView> {
+        goals::contribute(
+            &*self.state.db()?,
+            id,
+            delta,
+            self.state.now_ms(),
+            self.today(),
+        )
+    }
+
+    // ---- Lương ----
+
+    /// Lương gộp → thực nhận (ước tính theo quy định Việt Nam).
+    pub fn gross_to_net(&self, gross: i64, dependents: i64) -> NetBreakdown {
+        salary_logic::gross_to_net(gross, dependents)
+    }
+
+    /// Lương gộp cần có để thực nhận `net`.
+    pub fn net_to_gross(&self, net: i64, dependents: i64) -> AppResult<NetBreakdown> {
+        salary_logic::net_to_gross(net, dependents)
+    }
+
+    /// Mô phỏng tăng lương: thu / chi / tiền dư từng tháng và các quỹ đạt sớm hơn bao lâu.
+    pub fn project_salary(&self, input: ProjectionInput) -> AppResult<Projection> {
+        salary_logic::project(&input)
     }
 
     // ---- Ngân sách ----
