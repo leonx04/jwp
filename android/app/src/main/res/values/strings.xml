@@ -495,4 +495,6 @@
     <string name="fuel_down">Giảm %1$s so với lần trước</string>
     <string name="fuel_same">Bằng giá lần trước</string>
     <string name="fuel_liters">≈ %1$s lít</string>
+    <string name="settings_accent">Màu chủ đạo</string>
+    <string name="settings_accent_default">Mặc định</string>
 </resources>

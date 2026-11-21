@@ -18,6 +18,7 @@ import com.jwp.app.feature.settings.preferences.PreferencesViewModel
 import com.jwp.app.feature.shell.AppShell
 import com.jwp.app.ui.components.formatters.ProvideFormatters
 import com.jwp.app.ui.theme.JwpTheme
+import com.jwp.app.ui.theme.palette.parseHexColor
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,7 +31,7 @@ class MainActivity : ComponentActivity() {
                 val preferencesViewModel = appViewModel { PreferencesViewModel(PreferencesRepository(it.gateway)) }
                 val preferences by preferencesViewModel.state.collectAsStateWithLifecycle()
 
-                JwpTheme(mode = preferences.theme) {
+                JwpTheme(mode = preferences.theme, accent = parseHexColor(preferences.accent)) {
                     if (preferences.loaded) {
                         ProvideFormatters(
                             hideBalance = preferences.hideBalance,

@@ -10,5 +10,7 @@ data class Preferences(
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val hideBalance: Boolean = false,
     val currency: CurrencyOption = CurrencyOption.Default,
+    /** Màu chủ đạo `#rrggbb`; `null` dùng màu mặc định của chủ đề. */
+    val accent: String? = null,
     val loaded: Boolean = false,
 )

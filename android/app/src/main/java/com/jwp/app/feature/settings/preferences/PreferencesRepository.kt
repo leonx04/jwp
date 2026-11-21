@@ -12,12 +12,17 @@ class PreferencesRepository(private val gateway: CoreGateway) {
             theme = ThemeMode.fromStorage(core.getSetting(SettingKey.THEME.key)),
             hideBalance = core.getSetting(SettingKey.HIDE_BALANCE.key) == FLAG_ON,
             currency = CurrencyOption.fromStorage(core.getSetting(SettingKey.CURRENCY.key)),
+            accent = core.getSetting(SettingKey.ACCENT.key)?.takeIf { it.isNotEmpty() },
             loaded = true,
         )
     }
 
     suspend fun saveTheme(mode: ThemeMode) {
         gateway.mutate(notify = false) { it.setSetting(SettingKey.THEME.key, mode.storageValue) }
+    }
+
+    suspend fun saveAccent(hex: String?) {
+        gateway.mutate(notify = false) { it.setSetting(SettingKey.ACCENT.key, hex.orEmpty()) }
     }
 
     suspend fun saveCurrency(option: CurrencyOption) {

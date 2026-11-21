@@ -7,6 +7,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import com.jwp.app.ui.theme.accent.withAccent
 import com.jwp.app.ui.theme.color.colorsFor
 import com.jwp.app.ui.theme.color.DarkColors
 import com.jwp.app.ui.theme.color.JwpColors
@@ -26,9 +28,9 @@ object JwpTheme {
 }
 
 @Composable
-fun JwpTheme(mode: ThemeMode, content: @Composable () -> Unit) {
+fun JwpTheme(mode: ThemeMode, accent: Color? = null, content: @Composable () -> Unit) {
     val systemDark = isSystemInDarkTheme()
-    val colors = colorsFor(mode, systemDark)
+    val colors = remember(mode, systemDark, accent) { colorsFor(mode, systemDark).withAccent(accent) }
     val typography = remember { JwpTypography() }
     CompositionLocalProvider(
         LocalColors provides colors,

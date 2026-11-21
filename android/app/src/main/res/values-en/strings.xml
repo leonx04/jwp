@@ -495,4 +495,6 @@
     <string name="fuel_down">Down %1$s from last time</string>
     <string name="fuel_same">Same price as last time</string>
     <string name="fuel_liters">≈ %1$s liters</string>
+    <string name="settings_accent">Accent color</string>
+    <string name="settings_accent_default">Default</string>
 </resources>

@@ -70,6 +70,11 @@ P11-31,phase-11-goals-salary-tet-fuel,ui,(máy) Mở mục tiêu góp tay,góp 5
 P11-32,phase-11-goals-salary-tet-fuel,ui,(máy) Cài đặt → Lương,nhập 30tr gộp → Tính,"thấy thực nhận, bảo hiểm, thuế",todo
 P11-33,phase-11-goals-salary-tet-fuel,ui,(máy) Cài đặt → Quỹ Tết,nhập chi dự kiến → Tính,"thấy ngày Tết, số cần để dành mỗi tháng",todo
 P11-34,phase-11-goals-salary-tet-fuel,ui,"(máy) Form chi, tiêu đề ""Đổ xăng""",nhập giá 21.350,"hiện giá lần trước, tăng/giảm, số lít ước tính; lưu rồi mở lại vẫn giữ giá",todo
+P12-01,phase-12-personalization,rust,Không chọn màu,áp màu chủ đạo,giữ nguyên bộ màu chủ đề,todo
+P12-02,phase-12-personalization,rust,Chọn vàng sáng / chàm đậm,áp màu,chữ trên nền là tối / trắng,todo
+P12-03,phase-12-personalization,rust,Giao diện tối,áp màu,màu được pha sáng hơn gốc,todo
+P12-04,phase-12-personalization,rust,Chọn màu,áp màu,"các màu khác (nền, chi tiêu) không đổi",todo
+P12-05,phase-12-personalization,ui,(máy) Cài đặt → chọn một màu,quay lại Hôm nay,"nút, tab, thanh tiến độ đổi sang màu đó; mở lại app vẫn giữ",todo
 P2-01,phase-2-wallets-transactions,rust,Chưa có ví,"tạo ví ""Tiền mặt"" số dư ban đầu 100.000",số dư ví là 100.000,todo
 P2-02,phase-2-wallets-transactions,rust,Ví số dư 100.000,thêm thu 500.000 và chi 120.000,số dư 480.000,todo
 P2-03,phase-2-wallets-transactions,rust,"Hai ví A, B",thêm thu cho A,số dư B không đổi,todo

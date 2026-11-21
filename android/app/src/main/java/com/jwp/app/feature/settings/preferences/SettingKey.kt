@@ -5,6 +5,7 @@ enum class SettingKey(val key: String) {
     THEME("theme"),
     HIDE_BALANCE("hide_balance"),
     CURRENCY("currency"),
+    ACCENT("accent"),
 }
 
 /** Giá trị lưu cho cài đặt dạng bật/tắt. */

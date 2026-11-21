@@ -30,6 +30,7 @@ import com.jwp.app.feature.settings.language.AppLanguage
 import com.jwp.app.feature.settings.language.AppLanguages
 import com.jwp.app.feature.settings.preferences.Preferences
 import com.jwp.app.feature.settings.currency.CurrencyOption
+import com.jwp.app.ui.components.colorpicker.ColorSwatches
 import com.jwp.app.feature.settings.preferences.PreferencesViewModel
 import com.jwp.app.R
 import com.jwp.app.ui.components.button.JwpChip
@@ -144,6 +145,21 @@ fun SettingsScreen(
                             onClick = { viewModel.setTheme(mode) },
                         )
                     }
+                }
+            }
+        }
+        item(key = "accent") {
+            SettingsGroup(title = stringResource(R.string.settings_accent)) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    JwpChip(
+                        text = stringResource(R.string.settings_accent_default),
+                        selected = preferences.accent == null,
+                        onClick = { viewModel.setAccent(null) },
+                    )
+                    ColorSwatches(selected = preferences.accent, onSelect = { viewModel.setAccent(it) })
                 }
             }
         }

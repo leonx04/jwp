@@ -32,6 +32,11 @@ class PreferencesViewModel(private val repository: PreferencesRepository) : View
         viewModelScope.launch { runCatching { repository.saveTheme(mode) } }
     }
 
+    fun setAccent(hex: String?) {
+        _state.update { it.copy(accent = hex) }
+        viewModelScope.launch { runCatching { repository.saveAccent(hex) } }
+    }
+
     fun setCurrency(option: CurrencyOption) {
         _state.update { it.copy(currency = option) }
         viewModelScope.launch { runCatching { repository.saveCurrency(option) } }
