@@ -109,6 +109,26 @@ class BackupViewModel(private val gateway: CoreGateway) : ViewModel() {
         }
     }
 
+    /** Dựng file hồ sơ cài đặt (giao diện, tiền tệ, thông báo; không có dữ liệu tài chính hay PIN). */
+    suspend fun buildProfile(): String = gateway.query { it.exportSettingsProfile() }
+
+    /** Nhập hồ sơ cài đặt; `onApplied` để màn khác (giao diện) đọc lại giá trị mới. */
+    fun importProfile(text: String, onApplied: () -> Unit) {
+        viewModelScope.launch {
+            try {
+                val report = gateway.mutate(notify = false) { it.importSettingsProfile(text) }
+                onApplied()
+                show(BackupMessage.ProfileImported(report.applied.toInt(), report.skipped.toInt()))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: AppException.InvalidInput) {
+                show(BackupMessage.InvalidFile)
+            } catch (e: Exception) {
+                failed(e)
+            }
+        }
+    }
+
     /** Nhập file sao lưu của app JWP cũ. */
     fun importOldApp(text: String) {
         _state.update { it.copy(working = true) }

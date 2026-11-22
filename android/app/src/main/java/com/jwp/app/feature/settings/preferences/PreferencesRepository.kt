@@ -2,6 +2,8 @@ package com.jwp.app.feature.settings.preferences
 
 import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.feature.settings.currency.CurrencyOption
+import com.jwp.app.feature.settings.notifications.NotificationPrefs
+import com.jwp.app.feature.settings.notifications.readNotificationPrefs
 import com.jwp.app.ui.theme.mode.ThemeMode
 
 /** Đọc/ghi tuỳ chọn giao diện trong DB. Ghi cài đặt không làm các màn hình số liệu tải lại. */
@@ -13,6 +15,7 @@ class PreferencesRepository(private val gateway: CoreGateway) {
             hideBalance = core.getSetting(SettingKey.HIDE_BALANCE.key) == FLAG_ON,
             currency = CurrencyOption.fromStorage(core.getSetting(SettingKey.CURRENCY.key)),
             accent = core.getSetting(SettingKey.ACCENT.key)?.takeIf { it.isNotEmpty() },
+            notifications = readNotificationPrefs(core),
             loaded = true,
         )
     }
@@ -23,6 +26,15 @@ class PreferencesRepository(private val gateway: CoreGateway) {
 
     suspend fun saveAccent(hex: String?) {
         gateway.mutate(notify = false) { it.setSetting(SettingKey.ACCENT.key, hex.orEmpty()) }
+    }
+
+    suspend fun saveNotifications(prefs: NotificationPrefs) {
+        gateway.mutate(notify = false) {
+            it.setSetting(SettingKey.NOTIFY_ENABLED.key, NotificationPrefs.store(prefs.enabled))
+            it.setSetting(SettingKey.NOTIFY_PAYMENTS.key, NotificationPrefs.store(prefs.payments))
+            it.setSetting(SettingKey.NOTIFY_INCOME.key, NotificationPrefs.store(prefs.income))
+            it.setSetting(SettingKey.NOTIFY_OVERDUE.key, NotificationPrefs.store(prefs.overdue))
+        }
     }
 
     suspend fun saveCurrency(option: CurrencyOption) {

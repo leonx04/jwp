@@ -34,6 +34,7 @@ import com.jwp.app.ui.components.chart.donut.DonutChart
 import com.jwp.app.ui.components.chart.donut.DonutSlice
 import com.jwp.app.ui.components.chart.palette.chartColor
 import com.jwp.app.ui.components.icon.JwpIcon
+import com.jwp.app.ui.components.monthswitcher.MonthSwitcher
 import com.jwp.app.ui.components.icon.JwpIconView
 import com.jwp.app.ui.components.layout.rememberContentPadding
 import com.jwp.app.ui.components.money.MoneyText
@@ -72,8 +73,7 @@ private fun LazyListScope.ready(
 ) {
     item(key = "month", contentType = "month") {
         MonthSwitcher(
-            year = state.year,
-            month = state.month,
+            label = stringResource(R.string.stats_month, state.month, state.year),
             canGoNext = state.canGoNext,
             onPrevious = viewModel::previousMonth,
             onNext = viewModel::nextMonth,
@@ -114,41 +114,6 @@ private fun SectionTitle(titleRes: Int) {
         style = JwpTheme.type.heading,
         modifier = Modifier.padding(start = 4.dp, top = 4.dp),
     )
-}
-
-@Composable
-private fun MonthSwitcher(
-    year: Int,
-    month: Int,
-    canGoNext: Boolean,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
-) {
-    val colors = JwpTheme.colors
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        ArrowButton(JwpIcon.BACK, R.string.stats_prev_month, enabled = true, onClick = onPrevious)
-        JwpText(text = stringResource(R.string.stats_month, month, year), style = JwpTheme.type.heading)
-        Box(Modifier.size(Dimens.MinTouchTarget)) {
-            if (canGoNext) ArrowButton(JwpIcon.CHEVRON_RIGHT, R.string.stats_next_month, enabled = true, onClick = onNext)
-        }
-    }
-}
-
-@Composable
-private fun ArrowButton(icon: JwpIcon, descriptionRes: Int, enabled: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .size(Dimens.MinTouchTarget)
-            .background(JwpTheme.colors.surface, CircleShape)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        JwpIconView(icon = icon, tint = JwpTheme.colors.text, contentDescription = stringResource(descriptionRes))
-    }
 }
 
 @Composable

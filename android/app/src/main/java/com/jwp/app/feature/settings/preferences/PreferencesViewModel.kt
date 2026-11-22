@@ -3,6 +3,7 @@ package com.jwp.app.feature.settings.preferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.feature.settings.currency.CurrencyOption
+import com.jwp.app.feature.settings.notifications.NotificationPrefs
 import com.jwp.app.ui.theme.mode.ThemeMode
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +28,11 @@ class PreferencesViewModel(private val repository: PreferencesRepository) : View
         }
     }
 
+    /** Đọc lại từ DB (sau khi nhập hồ sơ cài đặt). */
+    fun reload() {
+        viewModelScope.launch { runCatching { repository.load() }.onSuccess { loaded -> _state.value = loaded } }
+    }
+
     fun setTheme(mode: ThemeMode) {
         _state.update { it.copy(theme = mode) }
         viewModelScope.launch { runCatching { repository.saveTheme(mode) } }
@@ -35,6 +41,11 @@ class PreferencesViewModel(private val repository: PreferencesRepository) : View
     fun setAccent(hex: String?) {
         _state.update { it.copy(accent = hex) }
         viewModelScope.launch { runCatching { repository.saveAccent(hex) } }
+    }
+
+    fun setNotifications(prefs: NotificationPrefs) {
+        _state.update { it.copy(notifications = prefs) }
+        viewModelScope.launch { runCatching { repository.saveNotifications(prefs) } }
     }
 
     fun setCurrency(option: CurrencyOption) {

@@ -17,6 +17,10 @@ data class PendingRestore(val text: String, val preview: SnapshotPreview)
 sealed interface BackupMessage {
     data object BackupSaved : BackupMessage
 
+    data object ProfileSaved : BackupMessage
+
+    data class ProfileImported(val applied: Int, val skipped: Int) : BackupMessage
+
     data object CsvSaved : BackupMessage
 
     data class Restored(val rows: Int) : BackupMessage

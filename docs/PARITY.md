@@ -71,14 +71,17 @@ Trạng thái: ✅ xong · 🟡 một phần · ⬜ chưa làm. Cột "Phase" l�
 | Tính năng | Trạng thái | Phase |
 |---|---|---|
 | Chủ đề Sáng/Tối/AMOLED/Hệ thống | ✅ | 4 |
-| Màu chủ đạo chọn được (11 màu) | ⬜ | 12 |
+| Màu chủ đạo chọn được (11 màu) | ✅ (đã kiểm trên máy thật) | 12 |
 | Ẩn số dư | ✅ | 4 |
 | Đa ngôn ngữ vi/en | ✅ | 4 |
-| Khoá app: vân tay / khuôn mặt / PIN | ⬜ | 12 |
+| Khoá app: vân tay / khuôn mặt / PIN | 🟡 PIN 6 số + vân tay / khuôn mặt, khoá lại sau 15 giây, tạm khoá khi sai 5 lần (chưa kiểm trên máy) | 12 |
 | Widget màn hình chính (hôm nay được tiêu, ngân sách) | ⬜ | 12 |
 | Onboarding dữ liệu khởi đầu | ⬜ | 12 |
-| Cài đặt cá nhân bằng JSON (profile) | ⬜ | 12 |
-| Cài đặt thông báo, hồ sơ, giao diện đầy đủ | ⬜ | 12 |
+| Cài đặt cá nhân bằng JSON (profile) | 🟡 xuất / nhập giao diện, tiền tệ, thông báo; không gồm PIN (chưa kiểm trên máy) | 12 |
+| Lọc giao dịch theo tháng, tổng thu / chi của kỳ, bộ lọc ví / danh mục / nhãn / số tiền | 🟡 xong (chưa kiểm trên máy) | 12 |
+| Ảnh biểu tượng tự chọn cho ví (logo ngân hàng, ví điện tử) | 🟡 xong (chưa kiểm trên máy); ảnh không nằm trong file sao lưu | 12 |
+| Cần chi từ nay đến kỳ nhận lương kế tiếp (danh sách khoản chi định kỳ) | 🟡 thẻ ở màn Hôm nay (chưa kiểm trên máy) | 12 |
+| Cài đặt thông báo, hồ sơ, giao diện đầy đủ | 🟡 bật / tắt nhắc, khoản chi, khoản thu, quá hạn; chưa có giờ yên lặng, báo cáo buổi sáng | 12 |
 
 ## H. Tự động hoá
 | Tính năng | Trạng thái | Phase |

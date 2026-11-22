@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.jwp.app.core.timeline.DayGroup
 import com.jwp.app.feature.lookup.data.Lookups
+import com.jwp.app.feature.today.upcoming.UpcomingExpenses
 import uniffi.jwp_core.SafeToSpend
 
 /** Số dòng "Gần đây" trên màn Hôm nay. */
@@ -23,6 +24,7 @@ sealed interface TodayUiState {
         val recent: List<DayGroup>,
         val lookups: Lookups,
         val safeToSpend: SafeToSpend,
+        val upcoming: UpcomingExpenses,
     ) : TodayUiState
 
     data class Failure(@StringRes val messageRes: Int) : TodayUiState

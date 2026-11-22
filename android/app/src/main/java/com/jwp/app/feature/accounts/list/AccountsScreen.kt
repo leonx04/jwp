@@ -31,6 +31,8 @@ import com.jwp.app.ui.components.iconcatalog.iconForAccount
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.icon.JwpIcon
+import com.jwp.app.ui.components.iconbadge.CustomIconImage
+import com.jwp.app.ui.components.iconbadge.rememberCustomIcon
 import com.jwp.app.ui.components.icon.JwpIconView
 import com.jwp.app.ui.components.layout.rememberContentPadding
 import com.jwp.app.ui.components.money.MoneyText
@@ -165,16 +167,21 @@ private fun AccountCard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Box(
-            modifier = Modifier.size(44.dp).background(accent, RoundedCornerShape(14.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Image(
-                imageVector = iconForAccount(account.icon, account.kind),
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(colors.onAccent),
-                modifier = Modifier.size(24.dp),
-            )
+        val custom = rememberCustomIcon(account.icon)
+        if (custom != null) {
+            CustomIconImage(bitmap = custom, size = 44.dp, shape = RoundedCornerShape(14.dp))
+        } else {
+            Box(
+                modifier = Modifier.size(44.dp).background(accent, RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    imageVector = iconForAccount(account.icon, account.kind),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(colors.onAccent),
+                    modifier = Modifier.size(24.dp),
+                )
+            }
         }
         Column(Modifier.weight(1f)) {
             JwpText(text = account.name, style = JwpTheme.type.bodyStrong, maxLines = 1)

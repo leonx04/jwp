@@ -1,5 +1,8 @@
 package com.jwp.app.feature.accounts.form
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,6 +11,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import com.jwp.app.core.images.CustomIconStore
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -38,6 +45,15 @@ fun AccountFormSheet(accountId: Long?, onClose: () -> Unit) {
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.done) { if (state.done) onClose() }
+
+    // Ảnh biểu tượng tự chọn (logo ngân hàng, ví điện tử...): xử lý nền rồi gán khoá `img:<mã>` cho ví
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            scope.launch { runCatching { CustomIconStore.save(context, uri) }.onSuccess(viewModel::setIcon) }
+        }
+    }
 
     val colors = JwpTheme.colors
     JwpSheet(
@@ -84,6 +100,7 @@ fun AccountFormSheet(accountId: Long?, onClose: () -> Unit) {
             preview = iconForAccount(state.icon, state.kind),
             accent = parseHexColor(state.color) ?: colors.accent,
             onSelect = viewModel::setIcon,
+            onPickImage = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
         )
 
         JwpChip(

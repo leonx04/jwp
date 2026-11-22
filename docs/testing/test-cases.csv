@@ -80,6 +80,22 @@ P12-02,phase-12-personalization,rust,Chọn vàng sáng / chàm đậm,áp màu,
 P12-03,phase-12-personalization,rust,Giao diện tối,áp màu,màu được pha sáng hơn gốc,todo
 P12-04,phase-12-personalization,rust,Chọn màu,áp màu,"các màu khác (nền, chi tiêu) không đổi",todo
 P12-05,phase-12-personalization,ui,(máy) Cài đặt → chọn một màu,quay lại Hôm nay,"nút, tab, thanh tiến độ đổi sang màu đó; mở lại app vẫn giữ",todo
+P12-06,phase-12-personalization,ui,Hồ sơ có giá trị sai và khoá lạ,nhập,"chỉ giá trị hợp lệ được áp, còn lại đếm là bỏ qua",todo
+P12-07,phase-12-personalization,rust,Cài đặt có PIN và thư mục sao lưu,xuất hồ sơ,file không chứa PIN hay thư mục,todo
+P12-08,phase-12-personalization,ui,File không phải hồ sơ / bản mới hơn,nhập,"`InvalidInput`, không đổi gì",todo
+P12-09,phase-12-personalization,rust,PIN 6 số,băm rồi kiểm tra,"đúng PIN khớp, sai thì không; chuỗi lưu không chứa PIN; hai lần băm cho kết quả khác nhau",todo
+P12-10,phase-12-personalization,rust,Chuỗi băm sai định dạng,kiểm tra,"không khớp, không ném lỗi",todo
+P12-11,phase-12-personalization,rust,Rời app 14 / 15 giây,quay lại,không khoá / khoá lại,todo
+P12-12,phase-12-personalization,ui,Sai PIN 5 lần,nhập lần thứ 6 trong 30 giây,bị chặn; sau 30 giây nhập lại được,todo
+P12-13,phase-12-personalization,ui,"(máy) Cài đặt → bật khoá, nhập PIN 2 lần","thoát app, mở lại",hỏi PIN; vân tay mở được nếu đã bật,todo
+P12-14,phase-12-personalization,rust,"Tắt nhắc ""khoản phải trả""",đến hạn một khoản chi,không có thông báo; khoản thu vẫn báo,todo
+P12-15,phase-12-personalization,ui,Tháng 11/2026,chọn tháng,khoảng từ 1/11 đến 1/12 (giờ máy); tháng 2/2028 có 29 ngày; lùi qua năm đúng,todo
+P12-16,phase-12-personalization,ui,"(máy) Giao dịch → lùi tháng, chọn ví và danh mục",xem danh sách,"chỉ giao dịch của tháng đó, ví đó, danh mục đó; tổng thu chi đúng kỳ",todo
+P12-17,phase-12-personalization,ui,(máy) Chạm tên tháng,xem,"""Tất cả thời gian""; chạm lại về tháng này",todo
+P12-18,phase-12-personalization,ui,Ảnh bất kỳ,chọn làm biểu tượng ví,"cắt vuông ở giữa, 192px; khoá `img:<mã>` hợp lệ với lõi",todo
+P12-19,phase-12-personalization,ui,(máy) Form ví → Chọn ảnh,lưu,"danh sách và chi tiết ví hiện ảnh; ""Bỏ ảnh"" về biểu tượng mặc định",todo
+P12-20,phase-12-personalization,rust,Có khoản chi định kỳ trước và sau ngày nhận lương,xem Hôm nay,"chỉ khoản chưa trả đến mốc lương, quá hạn lên trước, có tổng",todo
+P12-21,phase-12-personalization,rust,Khoản thu hoặc đã trả hoặc quá mốc,xem thẻ,không hiện,todo
 P2-01,phase-2-wallets-transactions,rust,Chưa có ví,"tạo ví ""Tiền mặt"" số dư ban đầu 100.000",số dư ví là 100.000,todo
 P2-02,phase-2-wallets-transactions,rust,Ví số dư 100.000,thêm thu 500.000 và chi 120.000,số dư 480.000,todo
 P2-03,phase-2-wallets-transactions,rust,"Hai ví A, B",thêm thu cho A,số dư B không đổi,todo

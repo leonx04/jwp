@@ -9,6 +9,7 @@ import com.jwp.app.core.time.monthRange
 import com.jwp.app.core.timeline.groupByDay
 import com.jwp.app.core.timeline.mergeTimeline
 import com.jwp.app.feature.lookup.data.loadLookups
+import com.jwp.app.feature.today.upcoming.loadUpcomingExpenses
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.mapLatest
@@ -43,6 +44,7 @@ class TodayViewModel(
             val limit = RECENT_COUNT.toUInt()
             val transactions = core.listTransactions(TransactionFilter(limit = limit))
             val transfers = core.listTransfers(TransferFilter(limit = limit))
+            val safe = core.safeToSpend()
             TodayUiState.Ready(
                 totalBalance = core.totalBalance(),
                 monthIncome = summary.income,
@@ -50,7 +52,8 @@ class TodayViewModel(
                 hasAccounts = core.listAccounts(includeArchived = false).isNotEmpty(),
                 recent = groupByDay(mergeTimeline(transactions, transfers).take(RECENT_COUNT)),
                 lookups = core.loadLookups(),
-                safeToSpend = core.safeToSpend(),
+                safeToSpend = safe,
+                upcoming = core.loadUpcomingExpenses(safe),
             )
         }
     } catch (e: CancellationException) {

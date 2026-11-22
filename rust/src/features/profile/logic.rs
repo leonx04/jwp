@@ -25,10 +25,6 @@ enum Rule {
     OneOf(&'static [&'static str]),
     /// Màu `#rrggbb`, hoặc rỗng = màu mặc định.
     ColorOrEmpty,
-    /// Giờ `HH:MM`.
-    Time,
-    /// Số nguyên trong khoảng.
-    Range(i64, i64),
 }
 
 /// Mọi khoá được phép có trong hồ sơ. Khoá nằm ngoài danh sách này bị bỏ qua khi nhập.
@@ -38,29 +34,14 @@ const ALLOWED: &[(&str, Rule)] = &[
     ("currency", Rule::OneOf(CURRENCIES)),
     ("accent", Rule::ColorOrEmpty),
     ("notify_enabled", Rule::OneOf(FLAG_VALUES)),
-    ("notify_time", Rule::Time),
-    ("notify_days_before", Rule::Range(0, 7)),
     ("notify_payments", Rule::OneOf(FLAG_VALUES)),
     ("notify_income", Rule::OneOf(FLAG_VALUES)),
     ("notify_overdue", Rule::OneOf(FLAG_VALUES)),
-    ("notify_debts", Rule::OneOf(FLAG_VALUES)),
-    ("notify_budgets", Rule::OneOf(FLAG_VALUES)),
 ];
 
 /// Danh sách khoá được phép (để đọc từ DB khi xuất).
 pub fn allowed_keys() -> impl Iterator<Item = &'static str> {
     ALLOWED.iter().map(|(k, _)| *k)
-}
-
-fn is_time(value: &str) -> bool {
-    let Some((h, m)) = value.split_once(':') else {
-        return false;
-    };
-    value.len() == 5
-        && h.len() == 2
-        && m.len() == 2
-        && h.parse::<u32>().is_ok_and(|h| h < 24)
-        && m.parse::<u32>().is_ok_and(|m| m < 60)
 }
 
 /// Giá trị có hợp lệ với khoá không. Khoá lạ → `false`.
@@ -71,8 +52,6 @@ pub fn is_valid(key: &str, value: &str) -> bool {
     match rule {
         Rule::OneOf(options) => options.contains(&value),
         Rule::ColorOrEmpty => value.is_empty() || check_color(Some(value)).is_ok(),
-        Rule::Time => is_time(value),
-        Rule::Range(lo, hi) => value.parse::<i64>().is_ok_and(|n| (*lo..=*hi).contains(&n)),
     }
 }
 
@@ -135,14 +114,8 @@ mod tests {
         assert!(is_valid("accent", ""));
         assert!(is_valid("accent", "#4f46e5"));
         assert!(!is_valid("accent", "xanh"));
-        assert!(is_valid("notify_time", "09:30"));
-        assert!(!is_valid("notify_time", "9:30"));
-        assert!(!is_valid("notify_time", "24:00"));
-        assert!(!is_valid("notify_time", "09:60"));
-        assert!(is_valid("notify_days_before", "7"));
-        assert!(!is_valid("notify_days_before", "8"));
-        assert!(!is_valid("notify_days_before", "-1"));
-        assert!(!is_valid("notify_days_before", "ba"));
+        assert!(is_valid("notify_overdue", "0"));
+        assert!(!is_valid("notify_overdue", "2"));
         assert!(is_valid("currency", "usd"));
         assert!(!is_valid("currency", "btc"));
     }

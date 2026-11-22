@@ -20,7 +20,9 @@ import com.jwp.app.core.di.appViewModel
 import com.jwp.app.core.timeline.TimelineItem
 import com.jwp.app.feature.timeline.timelineSection
 import com.jwp.app.R
+import com.jwp.app.ui.components.iconbadge.CustomIconImage
 import com.jwp.app.ui.components.iconbadge.IconBadge
+import com.jwp.app.ui.components.iconbadge.rememberCustomIcon
 import com.jwp.app.ui.components.iconcatalog.iconForAccount
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
@@ -119,7 +121,12 @@ private fun SummaryCard(state: AccountDetailUiState.Ready) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            IconBadge(icon = iconForAccount(account.icon, account.kind), color = accent, size = 34.dp)
+            val custom = rememberCustomIcon(account.icon)
+            if (custom != null) {
+                CustomIconImage(bitmap = custom, size = 34.dp)
+            } else {
+                IconBadge(icon = iconForAccount(account.icon, account.kind), color = accent, size = 34.dp)
+            }
             JwpText(
                 text = stringResource(account.kind.labelRes()) +
                     if (account.archived) " · " + stringResource(R.string.accounts_archived_badge) else "",

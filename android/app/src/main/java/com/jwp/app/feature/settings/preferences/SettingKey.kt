@@ -6,6 +6,10 @@ enum class SettingKey(val key: String) {
     HIDE_BALANCE("hide_balance"),
     CURRENCY("currency"),
     ACCENT("accent"),
+    NOTIFY_ENABLED("notify_enabled"),
+    NOTIFY_PAYMENTS("notify_payments"),
+    NOTIFY_INCOME("notify_income"),
+    NOTIFY_OVERDUE("notify_overdue"),
 }
 
 /** Giá trị lưu cho cài đặt dạng bật/tắt. */

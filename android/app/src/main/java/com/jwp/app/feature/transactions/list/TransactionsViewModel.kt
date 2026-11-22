@@ -8,6 +8,7 @@ import com.jwp.app.core.error.errorMessageRes
 import com.jwp.app.core.timeline.groupByDay
 import com.jwp.app.core.timeline.mergeTimeline
 import com.jwp.app.feature.lookup.data.loadLookups
+import java.time.YearMonth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,6 +31,9 @@ private const val STOP_TIMEOUT_MS = 5_000L
 /** Chờ người dùng gõ xong rồi mới tìm, để không gọi DB theo từng phím. */
 private const val SEARCH_DEBOUNCE_MS = 250L
 
+/** Mốc cuối cho "tất cả thời gian" khi cần tính tổng (năm 2100). */
+private const val FAR_FUTURE_MS = 4_102_444_800_000L
+
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class TransactionsViewModel(
     private val gateway: CoreGateway,
@@ -45,14 +49,24 @@ class TransactionsViewModel(
     private val _advanced = MutableStateFlow(AdvancedFilter())
     val advanced: StateFlow<AdvancedFilter> = _advanced.asStateFlow()
 
+    private val _period = MutableStateFlow<TimelinePeriod>(TimelinePeriod.Month(YearMonth.now()))
+    val period: StateFlow<TimelinePeriod> = _period.asStateFlow()
+
     private val _limit = MutableStateFlow(PAGE_SIZE)
 
     /** Xoá chữ tìm thì áp dụng ngay; đang gõ thì chờ một nhịp. */
     private val debouncedSearch = _search.debounce { if (it.isEmpty()) 0L else SEARCH_DEBOUNCE_MS }
 
     val state: StateFlow<TransactionsUiState> =
-        combine(changes.version, _filter, debouncedSearch, _limit, _advanced) { _, filter, search, limit, advanced ->
-            TransactionsQuery(filter, search.trim(), limit, advanced)
+        combine(changes.version, _filter, debouncedSearch, _limit, _advanced, _period) { values ->
+            @Suppress("UNCHECKED_CAST")
+            TransactionsQuery(
+                filter = values[1] as TimelineFilter,
+                search = (values[2] as String).trim(),
+                limit = values[3] as Int,
+                advanced = values[4] as AdvancedFilter,
+                period = values[5] as TimelinePeriod,
+            )
         }
             .mapLatest { load(it) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TransactionsUiState.Loading)
@@ -67,11 +81,31 @@ class TransactionsViewModel(
         _limit.value = PAGE_SIZE
     }
 
+    fun previousMonth() = setPeriod(_period.value.previous())
+
+    fun nextMonth() = setPeriod(_period.value.next(YearMonth.now()))
+
+    /** Chạm tên tháng: đang xem tháng thì chuyển sang "tất cả", đang xem tất cả thì về tháng này. */
+    fun togglePeriodAll() = setPeriod(
+        if (_period.value is TimelinePeriod.All) TimelinePeriod.Month(YearMonth.now()) else TimelinePeriod.All,
+    )
+
+    private fun setPeriod(value: TimelinePeriod) {
+        _period.value = value
+        _limit.value = PAGE_SIZE
+    }
+
+    fun setAccount(id: Long?) = updateAdvanced { it.copy(accountId = if (it.accountId == id) null else id) }
+
+    fun setCategory(id: Long?) = updateAdvanced { it.copy(categoryId = if (it.categoryId == id) null else id) }
+
     fun setTag(id: Long?) = updateAdvanced { it.copy(tagId = if (it.tagId == id) null else id) }
 
     fun setMinAmount(value: String) = updateAdvanced { it.copy(minAmountText = value) }
 
     fun setMaxAmount(value: String) = updateAdvanced { it.copy(maxAmountText = value) }
+
+    fun clearAdvanced() = updateAdvanced { AdvancedFilter() }
 
     private fun updateAdvanced(change: (AdvancedFilter) -> AdvancedFilter) {
         _advanced.update(change)
@@ -90,33 +124,48 @@ class TransactionsViewModel(
                 TimelineFilter.EXPENSE -> Flow.EXPENSE
                 else -> null
             }
+            val range = query.period.range()
+            val advanced = query.advanced
             val showTransactions = query.filter != TimelineFilter.TRANSFER
-            // Chuyển tiền không có nhãn / số tiền kiểu này / ghi chú tìm kiếm, nên ẩn khi đang lọc.
-            val showTransfers = query.search.isEmpty() && !query.advanced.isActive &&
+            // Chuyển tiền không có nhãn / danh mục / số tiền kiểu này / ghi chú tìm kiếm, nên ẩn khi đang lọc.
+            val showTransfers = query.search.isEmpty() && !advanced.limitsToTransactions &&
                 (query.filter == TimelineFilter.ALL || query.filter == TimelineFilter.TRANSFER)
 
             val transactions = if (showTransactions) {
                 core.listTransactions(
                     TransactionFilter(
+                        accountId = advanced.accountId,
+                        categoryId = advanced.categoryId,
                         kind = kind,
+                        from = range?.fromMs,
+                        to = range?.toMs,
                         search = query.search.ifEmpty { null },
-                        tagId = query.advanced.tagId,
-                        minAmount = amountOrNull(query.advanced.minAmountText),
-                        maxAmount = amountOrNull(query.advanced.maxAmountText),
+                        tagId = advanced.tagId,
+                        minAmount = amountOrNull(advanced.minAmountText),
+                        maxAmount = amountOrNull(advanced.maxAmountText),
                         limit = fetch,
                     ),
                 )
             } else {
                 emptyList()
             }
-            val transfers = if (showTransfers) core.listTransfers(TransferFilter(limit = fetch)) else emptyList()
+            val transfers = if (showTransfers) {
+                core.listTransfers(
+                    TransferFilter(accountId = advanced.accountId, from = range?.fromMs, to = range?.toMs, limit = fetch),
+                )
+            } else {
+                emptyList()
+            }
 
+            val summary = core.flowSummary(range?.fromMs ?: 0L, range?.toMs ?: FAR_FUTURE_MS)
             val merged = mergeTimeline(transactions, transfers)
             TransactionsUiState.Ready(
                 groups = groupByDay(merged.take(query.limit)),
                 lookups = core.loadLookups(),
                 canLoadMore = merged.size > query.limit,
                 tags = core.listTags(),
+                income = summary.income,
+                expense = summary.expense,
             )
         }
     } catch (e: CancellationException) {

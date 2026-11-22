@@ -26,7 +26,10 @@ import androidx.compose.ui.unit.dp
 import com.jwp.app.R
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
+import com.jwp.app.core.images.CustomIconKey
+import com.jwp.app.ui.components.iconbadge.CustomIconImage
 import com.jwp.app.ui.components.iconbadge.IconBadge
+import com.jwp.app.ui.components.iconbadge.rememberCustomIcon
 import com.jwp.app.ui.components.iconcatalog.IconEntry
 import com.jwp.app.ui.components.iconcatalog.IconGroup
 import com.jwp.app.ui.components.iconcatalog.searchIcons
@@ -47,16 +50,31 @@ fun IconPicker(
     preview: ImageVector,
     accent: Color,
     onSelect: (String?) -> Unit,
+    /** Có thì hiện nút "Chọn ảnh" (dùng cho ví: logo ngân hàng, ví điện tử...). */
+    onPickImage: (() -> Unit)? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val colors = JwpTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        IconBadge(icon = preview, color = accent, size = 48.dp)
+        val custom = rememberCustomIcon(selected)
+        if (custom != null) {
+            CustomIconImage(bitmap = custom, size = 48.dp)
+        } else {
+            IconBadge(icon = preview, color = accent, size = 48.dp)
+        }
         JwpButton(
             text = stringResource(if (expanded) R.string.action_done else R.string.icon_change),
             onClick = { expanded = !expanded },
             kind = ButtonKind.TONAL,
         )
+    }
+    if (onPickImage != null) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            JwpButton(text = stringResource(R.string.icon_pick_image), onClick = onPickImage, kind = ButtonKind.TONAL)
+            if (CustomIconKey.isCustom(selected)) {
+                JwpButton(text = stringResource(R.string.icon_remove_image), onClick = { onSelect(null) }, kind = ButtonKind.TONAL)
+            }
+        }
     }
     if (!expanded) return
     JwpText(text = stringResource(R.string.icon_default_hint), style = JwpTheme.type.caption, color = colors.textMuted)

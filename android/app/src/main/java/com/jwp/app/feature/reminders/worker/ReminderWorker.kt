@@ -17,6 +17,7 @@ import com.jwp.app.core.time.VN_ZONE
 import com.jwp.app.feature.reminders.channel.CHANNEL_REMINDERS
 import com.jwp.app.feature.reminders.channel.ensureReminderChannel
 import com.jwp.app.feature.reminders.schedule.ReminderTiming
+import com.jwp.app.feature.settings.notifications.readNotificationPrefs
 import java.time.ZonedDateTime
 import java.util.Locale
 import uniffi.jwp_core.Reminder
@@ -34,7 +35,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val container = (applicationContext as JwpApplication).container
         return try {
             container.gateway.mutate { it.autoPostDueSchedules() }
-            val reminders = container.gateway.query { it.dueReminders() }
+            val prefs = container.gateway.query { readNotificationPrefs(it) }
+            val reminders = container.gateway.query { it.dueReminders() }.filter(prefs::allows)
             notifyNew(reminders)
             Result.success()
         } catch (e: Exception) {

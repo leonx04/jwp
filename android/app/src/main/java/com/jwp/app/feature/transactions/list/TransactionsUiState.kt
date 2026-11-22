@@ -18,6 +18,9 @@ sealed interface TransactionsUiState {
         val canLoadMore: Boolean,
         /** Mọi nhãn, để lọc theo nhãn. */
         val tags: List<Tag>,
+        /** Tổng thu / chi của khoảng thời gian đang xem (không kể các bộ lọc khác). */
+        val income: Long,
+        val expense: Long,
     ) : TransactionsUiState
 
     data class Failure(@StringRes val messageRes: Int) : TransactionsUiState
@@ -29,14 +32,32 @@ data class TransactionsQuery(
     val search: String,
     val limit: Int,
     val advanced: AdvancedFilter,
+    val period: TimelinePeriod,
 )
 
-/** Bộ lọc nâng cao: nhãn và khoảng số tiền (chuỗi người dùng gõ, lõi Rust đọc ra số đồng). */
+/**
+ * Bộ lọc nâng cao: ví, danh mục, nhãn và khoảng số tiền (chuỗi người dùng gõ, lõi Rust đọc ra số đồng).
+ */
 data class AdvancedFilter(
+    val accountId: Long? = null,
+    val categoryId: Long? = null,
     val tagId: Long? = null,
     val minAmountText: String = "",
     val maxAmountText: String = "",
 ) {
-    /** Có điều kiện nào đang bật không (chuyển tiền không có nhãn / lọc số tiền kiểu này nên ẩn đi). */
-    val isActive: Boolean get() = tagId != null || minAmountText.isNotBlank() || maxAmountText.isNotBlank()
+    /** Điều kiện chỉ giao dịch thu/chi mới có (chuyển tiền không có danh mục, nhãn, số tiền kiểu này). */
+    val limitsToTransactions: Boolean
+        get() = categoryId != null || tagId != null || minAmountText.isNotBlank() || maxAmountText.isNotBlank()
+
+    /** Số điều kiện đang bật, hiện trên nút "Bộ lọc". */
+    val activeCount: Int
+        get() = listOf(
+            accountId != null,
+            categoryId != null,
+            tagId != null,
+            minAmountText.isNotBlank(),
+            maxAmountText.isNotBlank(),
+        ).count { it }
+
+    val isActive: Boolean get() = activeCount > 0
 }

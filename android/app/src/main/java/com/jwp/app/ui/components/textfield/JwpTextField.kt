@@ -35,6 +35,8 @@ fun JwpTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     /** Ô nhập số tiền: tự chèn dấu ngăn cách hàng nghìn khi gõ số thuần. */
     isAmount: Boolean = false,
+    /** Cách hiển thị chữ (vd che mã PIN); bỏ qua khi `isAmount`. */
+    visualTransformation: VisualTransformation = VisualTransformation.None,
     textStyle: TextStyle = JwpTheme.type.body,
     singleLine: Boolean = true,
     minHeight: androidx.compose.ui.unit.Dp = Dimens.MinTouchTarget,
@@ -50,7 +52,7 @@ fun JwpTextField(
             singleLine = singleLine,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
-            visualTransformation = if (isAmount) amountTransformation else VisualTransformation.None,
+            visualTransformation = if (isAmount) amountTransformation else visualTransformation,
             textStyle = textStyle.copy(color = colors.text),
             cursorBrush = SolidColor(colors.accent),
             modifier = Modifier.fillMaxWidth(),

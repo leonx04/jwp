@@ -23,6 +23,7 @@ import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.button.JwpTextButton
 import com.jwp.app.ui.components.layout.rememberContentPadding
 import com.jwp.app.feature.today.safe.SafeToSpendCard
+import com.jwp.app.feature.today.upcoming.UpcomingExpensesCard
 import com.jwp.app.ui.components.money.MoneyText
 import com.jwp.app.ui.components.state.EmptyState
 import com.jwp.app.ui.components.state.ErrorState
@@ -82,6 +83,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
 
     item(key = "hero", contentType = "hero") { BalanceCard(state.totalBalance) }
     item(key = "safe", contentType = "safe") { SafeToSpendCard(state.safeToSpend, onOpenPlan) }
+    item(key = "upcoming", contentType = "upcoming") { UpcomingExpensesCard(state.upcoming, onOpenPlan) }
     item(key = "stats", contentType = "stats") { MonthStats(state.monthIncome, state.monthExpense) }
     item(key = "quick", contentType = "quick") {
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.Gap)) {

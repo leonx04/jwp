@@ -26,6 +26,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jwp.app.core.di.appViewModel
+import com.jwp.app.feature.security.lock.LockRepository
+import com.jwp.app.feature.security.lock.LockViewModel
+import com.jwp.app.feature.security.settings.SecuritySettings
 import com.jwp.app.feature.settings.language.AppLanguage
 import com.jwp.app.feature.settings.language.AppLanguages
 import com.jwp.app.feature.settings.preferences.Preferences
@@ -206,6 +210,37 @@ fun SettingsScreen(
                 )
             }
         }
+        item(key = "notifications") {
+            val n = preferences.notifications
+            SettingsGroup(title = stringResource(R.string.settings_notifications)) {
+                SwitchRow(
+                    title = stringResource(R.string.settings_notify_enabled),
+                    hint = stringResource(R.string.settings_notify_enabled_hint),
+                    checked = n.enabled,
+                    onCheckedChange = { viewModel.setNotifications(n.copy(enabled = it)) },
+                )
+                if (n.enabled) {
+                    SwitchRow(
+                        title = stringResource(R.string.settings_notify_payments),
+                        hint = stringResource(R.string.settings_notify_payments_hint),
+                        checked = n.payments,
+                        onCheckedChange = { viewModel.setNotifications(n.copy(payments = it)) },
+                    )
+                    SwitchRow(
+                        title = stringResource(R.string.settings_notify_income),
+                        hint = stringResource(R.string.settings_notify_income_hint),
+                        checked = n.income,
+                        onCheckedChange = { viewModel.setNotifications(n.copy(income = it)) },
+                    )
+                    SwitchRow(
+                        title = stringResource(R.string.settings_notify_overdue),
+                        hint = stringResource(R.string.settings_notify_overdue_hint),
+                        checked = n.overdue,
+                        onCheckedChange = { viewModel.setNotifications(n.copy(overdue = it)) },
+                    )
+                }
+            }
+        }
         item(key = "privacy") {
             SettingsGroup(title = stringResource(R.string.settings_privacy)) {
                 SwitchRow(
@@ -213,6 +248,17 @@ fun SettingsScreen(
                     hint = stringResource(R.string.settings_hide_balance_hint),
                     checked = preferences.hideBalance,
                     onCheckedChange = viewModel::setHideBalance,
+                )
+            }
+        }
+        item(key = "security") {
+            val lockViewModel = appViewModel { LockViewModel(LockRepository(it.gateway)) }
+            val lock by lockViewModel.state.collectAsStateWithLifecycle()
+            SettingsGroup(title = stringResource(R.string.lock_group)) {
+                SecuritySettings(
+                    state = lock,
+                    viewModel = lockViewModel,
+                    switchRow = { title, hint, checked, onChange -> SwitchRow(title, hint, checked, onChange) },
                 )
             }
         }

@@ -24,6 +24,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.R
+import com.jwp.app.feature.settings.preferences.PreferencesRepository
+import com.jwp.app.feature.settings.preferences.PreferencesViewModel
 import com.jwp.app.core.di.appViewModel
 import com.jwp.app.core.time.todayVn
 import com.jwp.app.feature.backup.auto.disableAutoBackup
@@ -81,6 +83,21 @@ fun BackupScreen(onBack: () -> Unit) {
         if (uri != null) scope.launch {
             runCatching { context.contentResolver.readText(uri) }
                 .onSuccess(viewModel::loadRestoreFile)
+                .onFailure(viewModel::failed)
+        }
+    }
+    val preferences = appViewModel { PreferencesViewModel(PreferencesRepository(it.gateway)) }
+    val profileSaveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) scope.launch {
+            runCatching { context.contentResolver.writeText(uri, viewModel.buildProfile()) }
+                .onSuccess { viewModel.show(BackupMessage.ProfileSaved) }
+                .onFailure(viewModel::failed)
+        }
+    }
+    val profileLoadLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            runCatching { context.contentResolver.readText(uri) }
+                .onSuccess { text -> viewModel.importProfile(text, onApplied = preferences::reload) }
                 .onFailure(viewModel::failed)
         }
     }
@@ -217,6 +234,22 @@ fun BackupScreen(onBack: () -> Unit) {
                     )
                 }
             }
+            item(key = "profile") {
+                SectionCard(R.string.profile_title, R.string.profile_hint) {
+                    JwpButton(
+                        text = stringResource(R.string.profile_export),
+                        onClick = { profileSaveLauncher.launch("JWP-settings.json") },
+                        kind = ButtonKind.TONAL,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    JwpButton(
+                        text = stringResource(R.string.profile_import),
+                        onClick = { profileLoadLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                        kind = ButtonKind.TONAL,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
             item(key = "old") {
                 SectionCard(R.string.backup_import_old, R.string.backup_import_old_hint) {
                     JwpButton(
@@ -253,6 +286,9 @@ private fun MessageBanner(message: BackupMessage?) {
         null -> return
         BackupMessage.BackupSaved -> stringResource(R.string.backup_saved) to false
         BackupMessage.CsvSaved -> stringResource(R.string.backup_csv_saved) to false
+        BackupMessage.ProfileSaved -> stringResource(R.string.profile_saved) to false
+        is BackupMessage.ProfileImported ->
+            stringResource(R.string.profile_imported, message.applied, message.skipped) to false
         is BackupMessage.Restored -> stringResource(R.string.backup_restore_done, message.rows) to false
         is BackupMessage.Imported -> {
             val r = message.report
