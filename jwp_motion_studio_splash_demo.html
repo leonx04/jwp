@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JWP — Motion Studio &amp; Demo Hiệu Ứng Mở App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            studio: '#070B14',
+            jwpIndigo: '#4F46E5',
+            jwpIndigoDark: '#8B93FF',
+            jwpSky: '#0EA5E9',
+            jwpSkyDark: '#38BDF8',
+            jwpPink: '#EC4899',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background-color: #070B14;
+      color: #E2E8F0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Architectural subtle grid on dark studio backdrop */
+    .studio-bg {
+      background-color: #070B14;
+      background-image:
+        radial-gradient(ellipse 65% 55% at 22% 18%, rgba(79, 70, 229, 0.16), transparent 65%),
+        radial-gradient(ellipse 55% 45% at 82% 78%, rgba(236, 72, 153, 0.11), transparent 65%),
+        radial-gradient(ellipse 50% 50% at 62% 12%, rgba(56, 189, 248, 0.10), transparent 60%),
+        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    /* Sleek Android 13+ Titanium & Glass Phone Shell */
+    .phone-bezel {
+      position: relative;
+      aspect-ratio: 9 / 19.5;
+      border-radius: 46px;
+      padding: 9px;
+      background: linear-gradient(145deg, #2d3748 0%, #111827 38%, #0b0f1a 68%, #283548 100%);
+      box-shadow:
+        0 35px 80px -15px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(255, 255, 255, 0.14),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.08),
+        0 0 60px -20px rgba(79, 70, 229, 0.35);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .phone-bezel.haptic-bump {
+      transform: translateY(2px) scale(0.996);
+    }
+
+    /* Hardware side buttons */
+    .phone-btn-vol {
+      position: absolute;
+      right: -3px;
+      top: 118px;
+      width: 3px;
+      height: 54px;
+      border-radius: 0 3px 3px 0;
+      background: linear-gradient(180deg, #475569, #1e293b);
+    }
+    .phone-btn-pwr {
+      position: absolute;
+      right: -3px;
+      top: 192px;
+      width: 3px;
+      height: 36px;
+      border-radius: 0 3px 3px 0;
+      background: linear-gradient(180deg, #475569, #1e293b);
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 38px;
+      overflow: hidden;
+      isolation: isolate;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    /* Ambient floating aurora blobs inside the Today screen */
+    @keyframes auroraDriftA {
+      0%, 100% { transform: translate(0%, 0%) scale(1); }
+      50% { transform: translate(8%, -6%) scale(1.08); }
+    }
+    @keyframes auroraDriftB {
+      0%, 100% { transform: translate(0%, 0%) scale(1); }
+      50% { transform: translate(-7%, 7%) scale(1.06); }
+    }
+    .aurora-blob-a { animation: auroraDriftA 11s ease-in-out infinite; }
+    .aurora-blob-b { animation: auroraDriftB 13s ease-in-out infinite; }
+
+    /* Liquid Glass Cards on Today Dashboard */
+    .glass-card-dark {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 100%);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 14px 32px -12px rgba(2, 6, 23, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+    .glass-card-amoled {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.085) 0%, rgba(15, 23, 42, 0.45) 100%);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 14px 32px -10px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .glass-card-light {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.48) 100%);
+      backdrop-filter: blur(24px) saturate(175%);
+      -webkit-backdrop-filter: blur(24px) saturate(175%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 16px 34px -14px rgba(79, 70, 229, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    /* Studio control panel glass */
+    .studio-panel {
+      background: linear-gradient(160deg, rgba(17, 24, 39, 0.82) 0%, rgba(10, 15, 28, 0.88) 100%);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Custom Range Scrubber */
+    input[type="range"].timeline-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].timeline-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffffff, #38BDF8);
+      border: 2px solid #070B14;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+      cursor: grab;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].timeline-slider::-webkit-slider-thumb:active {
+      transform: scale(1.2);
+      cursor: grabbing;
+    }
+    input[type="range"].timeline-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffffff, #38BDF8);
+      border: 2px solid #070B14;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+      cursor: grab;
+    }
+
+    /* Haptic pulse animation */
+    @keyframes hapticRing {
+      0% { transform: scale(0.75); opacity: 0.95; }
+      100% { transform: scale(2.15); opacity: 0; }
+    }
+    .haptic-ring-active {
+      animation: hapticRing 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="studio-bg min-h-screen flex flex-col">
+
+  <!-- Main Workspace Container -->
+  <main class="flex-1 w-full max-w-[1160px] mx-auto px-4 py-5 sm:py-7 flex flex-col justify-center">
+
+    <!-- Top Minimal Studio Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-sky-500 to-pink-500 p-[1px] shadow-lg shadow-indigo-500/25">
+          <div class="w-full h-full rounded-[11px] bg-[#090E1B] flex items-center justify-center">
+            <canvas id="studioHeaderIcon" width="28" height="28" class="w-6 h-6"></canvas>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">JWP Motion Studio</h1>
+            <span class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/25">Liquid Glass • 60fps</span>
+          </div>
+          <p class="text-xs text-slate-400">Trình diễn nhận diện &amp; hiệu ứng mở app nguội 1,6 giây (Android 13+)</p>
+        </div>
+      </div>
+
+      <!-- Live Haptic Indicator Pill -->
+      <div id="hapticBadge" class="relative flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-slate-900/80 border border-slate-700/60 transition-all duration-200">
+        <span class="relative flex h-2.5 w-2.5">
+          <span id="hapticRing" class="absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-0"></span>
+          <span id="hapticDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-600 transition-colors duration-150"></span>
+        </span>
+        <span class="text-xs font-medium text-slate-300">Haptic: <span id="hapticText" class="font-semibold text-slate-400">CLOCK_TICK</span></span>
+      </div>
+    </header>
+
+    <!-- Two-Column Responsive Layout: Android Phone + Controls -->
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(300px,356px)_1fr] gap-6 lg:gap-8 items-center">
+
+      <!-- LEFT COLUMN: Frameless Android 13+ Phone Frame -->
+      <div class="flex flex-col items-center">
+        <div id="phoneBezel" class="phone-bezel w-full max-w-[336px] sm:max-w-[348px]">
+          <div class="phone-btn-vol"></div>
+          <div class="phone-btn-pwr"></div>
+
+          <!-- Phone Screen Container -->
+          <div id="phoneScreen" class="phone-screen bg-[#060A12]" title="Chạm bất kỳ đâu trong lúc mở app để bỏ qua">
+
+            <!-- LAYER 1: Realistic Liquid Glass "Hôm nay" Dashboard -->
+            <div id="todayDashboard" class="absolute inset-0 flex flex-col overflow-hidden transition-colors duration-300">
+              <!-- Living Aurora Background Blobs -->
+              <div id="todayAuroraBg" class="absolute inset-0 pointer-events-none overflow-hidden">
+                <div id="blobIndigo" class="aurora-blob-a absolute -top-16 -left-16 w-64 h-64 rounded-full blur-3xl opacity-45" style="background: radial-gradient(circle, #8B93FF 0%, transparent 70%);"></div>
+                <div id="blobSky" class="aurora-blob-b absolute top-1/3 -right-20 w-64 h-64 rounded-full blur-3xl opacity-35" style="background: radial-gradient(circle, #38BDF8 0%, transparent 70%);"></div>
+                <div id="blobPink" class="aurora-blob-a absolute bottom-8 -left-12 w-56 h-56 rounded-full blur-3xl opacity-30" style="background: radial-gradient(circle, #EC4899 0%, transparent 70%);"></div>
+              </div>
+
+              <!-- Android 13 Status Bar -->
+              <div id="statusBar" class="relative z-30 flex items-center justify-between px-6 pt-3 pb-1.5 text-[11px] font-semibold tracking-tight text-slate-100">
+                <span class="tabular-nums">17:33</span>
+                <!-- Punch-hole camera -->
+                <div class="w-3 h-3 rounded-full bg-[#03050a] ring-1 ring-white/10 shadow-inner"></div>
+                <div class="flex items-center gap-1.5">
+                  <!-- Signal -->
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M2 20h3v-5H2v5zm5 0h3v-9H7v9zm5 0h3V7h-3v13zm5 0h3V3h-3v17z"/></svg>
+                  <!-- WiFi -->
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18.5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5zm-4.8-2.6a6.8 6.8 0 0 1 9.6 0l1.4-1.4a8.8 8.8 0 0 0-12.4 0l1.4 1.4zm-3.5-3.5a11.7 11.7 0 0 1 16.6 0l1.4-1.4a13.7 13.7 0 0 0-19.4 0l1.4 1.4z"/></svg>
+                  <!-- Battery -->
+                  <div class="flex items-center gap-0.5">
+                    <div class="w-5 h-2.5 rounded-[3px] border border-current p-[1px] flex items-center">
+                      <div class="h-full w-[82%] rounded-[1.5px] bg-current"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Today App Content -->
+              <div id="todayContent" class="relative z-10 flex-1 flex flex-col px-4 pt-2 pb-5 gap-3.5">
+
+                <!-- Top Header with Docked JWP Mini Emblem Slot -->
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2.5">
+                    <!-- EXACT LANDING SLOT for the flying splash logo -->
+                    <div id="dockLogoSlot" class="relative w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+                      <canvas id="dockLogoCanvas" class="w-9 h-9 block"></canvas>
+                    </div>
+                    <div class="leading-tight">
+                      <div class="flex items-center gap-1.5">
+                        <span id="todayBrandTitle" class="text-[15px] font-extrabold tracking-wide text-white">JWP</span>
+                        <span class="w-1 h-1 rounded-full bg-sky-400"></span>
+                        <span id="todaySubTab" class="text-[11px] font-semibold text-sky-300">Hôm nay</span>
+                      </div>
+                      <p id="todayDateText" class="text-[10.5px] font-medium text-slate-400">CN, 22/11 • 13/10 ÂL</p>
+                    </div>
+                  </div>
+
+                  <!-- Local-First Privacy Shield Badge -->
+                  <div id="localBadge" class="flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/10 text-emerald-300 border border-white/15 backdrop-blur-md">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                      <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                    <span>Trên máy</span>
+                  </div>
+                </div>
+
+                <!-- HERO LIQUID GLASS CARD: "Hôm nay còn được chi" -->
+                <section id="heroCard" class="glass-card-dark rounded-[26px] p-4 relative overflow-hidden">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span id="heroLabel" class="text-[11.5px] font-medium text-slate-300">Hôm nay còn được chi</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Ổn định</span>
+                  </div>
+
+                  <div id="heroAmount" class="text-[31px] font-extrabold tracking-tight text-white tabular-nums leading-none my-1.5">
+                    485.000 <span class="text-[20px] font-bold opacity-80">₫</span>
+                  </div>
+
+                  <!-- Liquid Glass Progress Bar -->
+                  <div id="progressTrack" class="w-full h-2.5 rounded-full bg-white/10 p-[2px] mt-3 mb-2.5 overflow-hidden border border-white/10">
+                    <div class="h-full w-[68%] rounded-full bg-gradient-to-r from-indigo-400 via-sky-400 to-pink-400 relative">
+                      <div class="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#fff]"></div>
+                    </div>
+                  </div>
+
+                  <div id="heroSubInfo" class="flex items-center justify-between text-[10.5px] text-slate-300/90">
+                    <span>Còn 8 ngày đến kỳ lương</span>
+                    <span class="text-sky-300 font-semibold">30 ngày ổn định</span>
+                  </div>
+                </section>
+
+                <!-- Mini Quick Stats Row (Liquid Glass Pills) -->
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div id="miniCard1" class="glass-card-dark rounded-2xl p-3">
+                    <p class="text-[10px] font-medium text-slate-400">Tổng 4 ví hoạt động</p>
+                    <p id="miniVal1" class="text-[14px] font-bold text-white tabular-nums mt-0.5">18.420.000 ₫</p>
+                  </div>
+                  <div id="miniCard2" class="glass-card-dark rounded-2xl p-3">
+                    <p class="text-[10px] font-medium text-slate-400">Đã chi hôm nay</p>
+                    <p id="miniVal2" class="text-[14px] font-bold text-pink-400 tabular-nums mt-0.5">-115.000 ₫</p>
+                  </div>
+                </div>
+
+                <!-- SECONDARY GLASS CARD: "Việc cần làm" -->
+                <section id="todoCard" class="glass-card-dark rounded-[24px] p-3.5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                      <h2 id="todoHeading" class="text-[12.5px] font-bold text-white">Việc cần làm</h2>
+                      <span class="text-[10px] font-semibold text-sky-400">2 mục</span>
+                    </div>
+
+                    <div class="space-y-2.5">
+                      <!-- Item 1 -->
+                      <div id="todoItem1" class="flex items-center justify-between p-2.5 rounded-2xl bg-white/[0.06] border border-white/10">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <div class="w-8 h-8 rounded-xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center text-amber-300 shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                          </div>
+                          <div class="min-w-0">
+                            <p class="todo-title text-[12px] font-semibold text-white truncate">Tiền điện tháng 11</p>
+                            <p class="text-[10px] font-medium text-amber-300">Đến hạn mai</p>
+                          </div>
+                        </div>
+                        <span class="todo-amt text-[11.5px] font-bold text-slate-200 tabular-nums shrink-0 ml-2">~620k</span>
+                      </div>
+
+                      <!-- Item 2 -->
+                      <div id="todoItem2" class="flex items-center justify-between p-2.5 rounded-2xl bg-white/[0.06] border border-white/10">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <div class="w-8 h-8 rounded-xl bg-pink-500/20 border border-pink-400/30 flex items-center justify-center text-pink-300 shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                          </div>
+                          <div class="min-w-0">
+                            <p class="todo-title text-[12px] font-semibold text-white truncate">Quỹ Tết Âm lịch</p>
+                            <p class="text-[10px] font-medium text-pink-300">Góp tháng này</p>
+                          </div>
+                        </div>
+                        <span class="todo-amt text-[11.5px] font-bold text-slate-200 tabular-nums shrink-0 ml-2">2,0tr</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Bottom Navigation Preview Bar -->
+                  <div id="bottomNav" class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-around text-[9.5px] font-medium text-slate-400">
+                    <span class="text-sky-400 font-bold">Hôm nay</span>
+                    <span>Sổ chi</span>
+                    <span>Kế hoạch</span>
+                    <span>Phân tích</span>
+                  </div>
+                </section>
+              </div>
+
+              <!-- Floating Liquid-Glass "+" Quick-Add Pill -->
+              <div id="fabPill" class="absolute right-4 bottom-8 z-20 flex items-center gap-1.5 pl-3.5 pr-4 py-2.5 rounded-full text-white font-bold text-xs shadow-xl cursor-pointer transition-transform active:scale-95"
+                   style="background: linear-gradient(135deg, rgba(79,70,229,0.88), rgba(14,165,233,0.86), rgba(236,72,153,0.82)); border: 1px solid rgba(255,255,255,0.42); box-shadow: 0 12px 28px -6px rgba(79,70,229,0.65), inset 0 1px 1px rgba(255,255,255,0.65); backdrop-filter: blur(12px);">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Ghi nhanh</span>
+              </div>
+
+              <!-- Android Gesture Pill -->
+              <div class="relative z-30 pb-2 pt-1 flex justify-center pointer-events-none">
+                <div id="gesturePill" class="w-28 h-1 rounded-full bg-white/40"></div>
+              </div>
+            </div>
+
+            <!-- LAYER 2: 60fps HiDPI Splash Animation Canvas -->
+            <canvas id="splashCanvas" class="absolute inset-0 w-full h-full z-20 pointer-events-none"></canvas>
+
+            <!-- Tap-to-Skip Hint & Toast inside Screen -->
+            <div id="skipToast" class="absolute top-12 left-1/2 -translate-x-1/2 z-40 px-3 py-1.5 rounded-full bg-slate-950/85 border border-white/20 text-[11px] font-medium text-white backdrop-blur-md shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap">
+              Đã bỏ qua • Vào Hôm nay (180ms)
+            </div>
+          </div>
+        </div>
+
+        <p class="text-[11.5px] text-slate-400 mt-3 text-center">
+          Mẹo: <span class="text-slate-200 font-medium">Chạm trực tiếp vào màn hình máy</span> khi đang chạy để test “Chạm để bỏ qua”
+        </p>
+      </div>
+
+      <!-- RIGHT COLUMN: Studio Controls Panel -->
+      <aside class="studio-panel rounded-3xl p-5 sm:p-6 flex flex-col gap-5">
+
+        <!-- 1. Playback + Speed + Auto-loop -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2">
+            <button id="btnPlayPause" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 via-sky-500 to-indigo-500 hover:brightness-110 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-indigo-500/25 transition active:scale-95">
+              <svg id="iconPause" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>
+              <svg id="iconPlay" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.5a1 1 0 0 1 1.52-.85l12 7.5a1 1 0 0 1 0 1.7l-12 7.5A1 1 0 0 1 6 19.5v-15z"/></svg>
+              <span id="txtPlayPause">Tạm dừng</span>
+            </button>
+            <button id="btnReplay" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 text-slate-200 font-medium text-xs sm:text-sm transition active:scale-95">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              <span>Phát lại</span>
+            </button>
+          </div>
+
+          <!-- Auto-Loop Toggle -->
+          <label class="flex items-center gap-2.5 cursor-pointer select-none px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10">
+            <span class="text-xs font-medium text-slate-300">Tự lặp</span>
+            <input id="chkAutoLoop" type="checkbox" checked class="sr-only peer" />
+            <div class="w-9 h-5 rounded-full bg-slate-700 peer-checked:bg-sky-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"></div>
+          </label>
+        </div>
+
+        <!-- 2. Interactive Timeline Scrubber + Phase Chips -->
+        <div class="p-4 rounded-2xl bg-slate-950/60 border border-white/[0.07] space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-300">Dòng thời gian mở app</span>
+            <div class="flex items-center gap-2">
+              <span id="statusStateLabel" class="text-[11px] text-sky-400 font-medium">Đang chạy</span>
+              <span id="msReadout" class="px-2 py-0.5 rounded-md bg-white/[0.07] text-white font-bold tabular-nums text-[11px]">0 ms / 1600 ms</span>
+            </div>
+          </div>
+
+          <input id="timelineScrubber" type="range" min="0" max="1600" value="0" step="1" class="timeline-slider" />
+
+          <!-- Phase Chips -->
+          <div id="phaseChips" class="grid grid-cols-5 gap-1.5 pt-0.5">
+            <button data-phase="0" data-jump="120" class="phase-chip px-1.5 py-1.5 rounded-lg text-[10.5px] font-semibold border border-white/10 bg-white/[0.03] text-slate-400 transition text-center truncate">Xu rơi</button>
+            <button data-phase="1" data-jump="340" class="phase-chip px-1.5 py-1.5 rounded-lg text-[10.5px] font-semibold border border-white/10 bg-white/[0.03] text-slate-400 transition text-center truncate">Chạm &amp; Sóng</button>
+            <button data-phase="2" data-jump="660" class="phase-chip px-1.5 py-1.5 rounded-lg text-[10.5px] font-semibold border border-white/10 bg-white/[0.03] text-slate-400 transition text-center truncate">Vẽ J</button>
+            <button data-phase="3" data-jump="950" class="phase-chip px-1.5 py-1.5 rounded-lg text-[10.5px] font-semibold border border-white/10 bg-white/[0.03] text-slate-400 transition text-center truncate">Hiện JWP</button>
+            <button data-phase="4" data-jump="1400" class="phase-chip px-1.5 py-1.5 rounded-lg text-[10.5px] font-semibold border border-white/10 bg-white/[0.03] text-slate-400 transition text-center truncate">Vào app</button>
+          </div>
+        </div>
+
+        <!-- 3. 3 Creative Liquid Glass Logo Variants -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">3 Phương án Logo Sáng Tạo</h2>
+            <span id="variantTag" class="text-[11px] font-medium text-pink-300">Kính lỏng Mobius</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button data-variant="ribbon" class="variant-btn group text-left p-3 rounded-2xl border transition-all flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2">
+              <div class="w-11 h-11 rounded-xl bg-[#070C18] border border-white/10 flex items-center justify-center shrink-0 overflow-hidden">
+                <canvas id="thumbRibbon" width="44" height="44" class="w-11 h-11"></canvas>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white leading-snug">Dải Kính Vô Cực</div>
+                <div class="text-[10.5px] text-slate-400 mt-0.5 leading-tight">Ruy-băng Mobius ôm ngọc xu</div>
+              </div>
+            </button>
+
+            <button data-variant="prism" class="variant-btn group text-left p-3 rounded-2xl border transition-all flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2">
+              <div class="w-11 h-11 rounded-xl bg-[#070C18] border border-white/10 flex items-center justify-center shrink-0 overflow-hidden">
+                <canvas id="thumbPrism" width="44" height="44" class="w-11 h-11"></canvas>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white leading-snug">Khối Lăng Kính</div>
+                <div class="text-[10.5px] text-slate-400 mt-0.5 leading-tight">Pha lê vát cạnh, rãnh J phát sáng</div>
+              </div>
+            </button>
+
+            <button data-variant="eclipse" class="variant-btn group text-left p-3 rounded-2xl border transition-all flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2">
+              <div class="w-11 h-11 rounded-xl bg-[#070C18] border border-white/10 flex items-center justify-center shrink-0 overflow-hidden">
+                <canvas id="thumbEclipse" width="44" height="44" class="w-11 h-11"></canvas>
+              </div>
+              <div>
+                <div class="text-xs font-bold text-white leading-snug">Nhật Nguyệt Giao Quang</div>
+                <div class="text-[10.5px] text-slate-400 mt-0.5 leading-tight">2 thấu kính trăng khuyết giao thoa</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Speed + Theme Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Speed -->
+          <div class="space-y-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Tốc độ xem</span>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950/70 border border-white/10">
+              <button data-speed="0.4" class="speed-btn py-2 px-2 rounded-lg text-xs font-semibold transition">0.4x (Chậm)</button>
+              <button data-speed="1.0" class="speed-btn py-2 px-2 rounded-lg text-xs font-semibold transition">1.0x (1.6s thực tế)</button>
+            </div>
+          </div>
+
+          <!-- Theme -->
+          <div class="space-y-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Giao diện máy</span>
+            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-950/70 border border-white/10">
+              <button data-theme="dark" class="theme-btn py-2 px-2 rounded-lg text-xs font-semibold transition">Tối</button>
+              <button data-theme="light" class="theme-btn py-2 px-2 rounded-lg text-xs font-semibold transition">Sáng</button>
+              <button data-theme="amoled" class="theme-btn py-2 px-2 rounded-lg text-xs font-semibold transition">AMOLED</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Reduced Motion + Export WebM Video -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-white/10">
+          <!-- Reduced Motion Toggle -->
+          <label class="flex items-center justify-between sm:justify-start gap-3 cursor-pointer select-none px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:bg-white/[0.07] transition">
+            <div>
+              <div class="text-xs font-semibold text-slate-200">Giảm chuyển động</div>
+              <div class="text-[10px] text-slate-400">Reduced Motion (350ms tĩnh)</div>
+            </div>
+            <input id="chkReducedMotion" type="checkbox" class="sr-only peer" />
+            <div class="w-9 h-5 rounded-full bg-slate-700 peer-checked:bg-pink-500 relative shrink-0 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"></div>
+          </label>
+
+          <!-- Download .webm Video Demo Button -->
+          <button id="btnExportVideo" class="relative overflow-hidden flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-pink-500/90 via-indigo-500/90 to-sky-500/90 hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-lg shadow-pink-500/20 border border-white/20 transition active:scale-[0.98] disabled:opacity-60">
+            <div id="exportProgressBar" class="absolute inset-y-0 left-0 bg-white/25 w-0 transition-all duration-75 pointer-events-none"></div>
+            <svg class="w-4 h-4 relative z-10 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span id="txtExportVideo" class="relative z-10">Tải video demo (.webm)</span>
+          </button>
+        </div>
+
+        <!-- Inline Status / Fallback Message Area -->
+        <div id="studioToast" class="hidden text-xs px-3.5 py-2.5 rounded-xl border"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * JWP MOTION STUDIO ENGINE (60fps HiDPI Canvas + Liquid Glass Optical Shaders)
+     * ============================================================================
+     */
+
+    // --- 1. MATH, EASING & SPRING PHYSICS ---------------------------------------
+    function clamp(v, min = 0, max = 1) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    // Accurate Cubic-Bezier Easing Solver (matches Compose CubicBezierEasing 1:1)
+    function createCubicBezier(p1x, p1y, p2x, p2y) {
+      const cx = 3 * p1x;
+      const bx = 3 * (p2x - p1x) - cx;
+      const ax = 1 - cx - bx;
+      const cy = 3 * p1y;
+      const by = 3 * (p2y - p1y) - cy;
+      const ay = 1 - cy - by;
+
+      const sampleX = (t) => ((ax * t + bx) * t + cx) * t;
+      const sampleY = (t) => ((ay * t + by) * t + cy) * t;
+      const sampleDX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+
+      return function (x) {
+        if (x <= 0) return 0;
+        if (x >= 1) return 1;
+        let t = x;
+        for (let i = 0; i < 6; i++) {
+          const err = sampleX(t) - x;
+          if (Math.abs(err) < 1e-5) break;
+          const d = sampleDX(t);
+          if (Math.abs(d) < 1e-6) break;
+          t -= err / d;
+        }
+        return sampleY(clamp(t, 0, 1));
+      };
+    }
+
+    const easeGravity = createCubicBezier(0.55, 0.055, 0.675, 0.19);
+    const easeOutExpo = createCubicBezier(0.22, 1.0, 0.36, 1.0);
+    const easeRipple  = createCubicBezier(0.16, 1.0, 0.30, 1.0);
+    const easeStd     = createCubicBezier(0.40, 0.0, 0.20, 1.0);
+    const easeOutQuart = (t) => 1 - Math.pow(1 - clamp(t), 4);
+
+    // Closed-form underdamped spring oscillation so timeline scrubbing stays physically exact
+    function dampedSpring(elapsedSec, dampingRatio = 0.42, stiffness = 420) {
+      if (elapsedSec <= 0) return 1;
+      const omega = Math.sqrt(stiffness);
+      const omegaD = omega * Math.sqrt(1 - dampingRatio * dampingRatio);
+      const decay = Math.exp(-dampingRatio * omega * elapsedSec);
+      return decay * (Math.cos(omegaD * elapsedSec) + (dampingRatio * omega / omegaD) * Math.sin(omegaD * elapsedSec));
+    }
+
+    // --- 2. THEME PALETTE DEFINITIONS (Exact JWP Brand Tokens) ------------------
+    const THEMES = {
+      dark: {
+        name: 'Tối',
+        base: '#060A12',
+        indigo: '#8B93FF',
+        sky: '#38BDF8',
+        pink: '#EC4899',
+        wordmark: '#F8FAFC',
+        isLight: false,
+        auroraAlpha: 0.92,
+      },
+      light: {
+        name: 'Sáng',
+        base: '#F4F6FA',
+        indigo: '#4F46E5',
+        sky: '#0EA5E9',
+        pink: '#EC4899',
+        wordmark: '#0F172A',
+        isLight: true,
+        auroraAlpha: 0.72,
+      },
+      amoled: {
+        name: 'AMOLED',
+        base: '#000000',
+        indigo: '#8B93FF',
+        sky: '#38BDF8',
+        pink: '#EC4899',
+        wordmark: '#FFFFFF',
+        isLight: false,
+        auroraAlpha: 0.85,
+      }
+    };
+
+    const VARIANT_META = {
+      ribbon: { title: 'Dải Kính Vô Cực', tag: 'Kính lỏng Mobius' },
+      prism:  { title: 'Khối Lăng Kính',  tag: 'Pha lê vát cạnh' },
+      eclipse:{ title: 'Nhật Nguyệt Giao Quang', tag: 'Thấu kính giao thoa' },
+    };
+
+    // --- 3. APPLICATION STATE ---------------------------------------------------
+    const DURATION_MS = 1600;
+    const REDUCED_DURATION_MS = 350;
+    const LOOP_HOLD_MS = 1800;
+
+    const state = {
+      variant: 'ribbon',       // 'ribbon' | 'prism' | 'eclipse'
+      theme: 'dark',           // 'dark' | 'light' | 'amoled'
+      speed: 1.0,              // 0.4 | 1.0
+      autoLoop: true,
+      reducedMotion: false,
+      isPlaying: true,
+      timeMs: 0,
+      holdElapsedMs: 0,
+      inHold: false,
+      isSkipping: false,
+      skipElapsedMs: 0,
+      skipStartAlpha: 1,
+      hapticFired: false,
+      isRecording: false,
+      lastFrameTs: 0,
+      ambientPhase: 0,
+    };
+
+    // --- 4. DOM REFERENCES ------------------------------------------------------
+    const phoneBezel = document.getElementById('phoneBezel');
+    const phoneScreen = document.getElementById('phoneScreen');
+    const splashCanvas = document.getElementById('splashCanvas');
+    const splashCtx = splashCanvas.getContext('2d');
+    const dockLogoSlot = document.getElementById('dockLogoSlot');
+    const dockLogoCanvas = document.getElementById('dockLogoCanvas');
+    const dockLogoCtx = dockLogoCanvas.getContext('2d');
+    const studioHeaderIcon = document.getElementById('studioHeaderIcon');
+
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const iconPause = document.getElementById('iconPause');
+    const iconPlay = document.getElementById('iconPlay');
+    const txtPlayPause = document.getElementById('txtPlayPause');
+    const btnReplay = document.getElementById('btnReplay');
+    const chkAutoLoop = document.getElementById('chkAutoLoop');
+    const chkReducedMotion = document.getElementById('chkReducedMotion');
+    const timelineScrubber = document.getElementById('timelineScrubber');
+    const msReadout = document.getElementById('msReadout');
+    const statusStateLabel = document.getElementById('statusStateLabel');
+    const variantTag = document.getElementById('variantTag');
+    const phaseChips = Array.from(document.querySelectorAll('.phase-chip'));
+    const variantBtns = Array.from(document.querySelectorAll('.variant-btn'));
+    const speedBtns = Array.from(document.querySelectorAll('.speed-btn'));
+    const themeBtns = Array.from(document.querySelectorAll('.theme-btn'));
+
+    const hapticBadge = document.getElementById('hapticBadge');
+    const hapticDot = document.getElementById('hapticDot');
+    const hapticRing = document.getElementById('hapticRing');
+    const hapticText = document.getElementById('hapticText');
+    const skipToast = document.getElementById('skipToast');
+    const btnExportVideo = document.getElementById('btnExportVideo');
+    const txtExportVideo = document.getElementById('txtExportVideo');
+    const exportProgressBar = document.getElementById('exportProgressBar');
+    const studioToast = document.getElementById('studioToast');
+
+    // --- 5. PARAMETRIC SPLINE UTILITIES FOR SCULPTURAL GLASS RIBBON -------------
+    function evalCubicBezierPoint(p0, p1, p2, p3, t) {
+      const u = 1 - t;
+      const tt = t * t, uu = u * u, uuu = uu * u, ttt = tt * t;
+      return {
+        x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
+        y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y,
+      };
+    }
+
+    function buildPolylineFromSegments(segments, stepsPerSeg = 36) {
+      const pts = [];
+      let totalLen = 0;
+      for (let s = 0; s < segments.length; s++) {
+        const [p0, p1, p2, p3] = segments[s];
+        const startI = s === 0 ? 0 : 1;
+        for (let i = startI; i <= stepsPerSeg; i++) {
+          const pt = evalCubicBezierPoint(p0, p1, p2, p3, i / stepsPerSeg);
+          if (pts.length > 0) {
+            const prev = pts[pts.length - 1];
+            totalLen += Math.hypot(pt.x - prev.x, pt.y - prev.y);
+          }
+          pts.push({ x: pt.x, y: pt.y, dist: totalLen });
+        }
+      }
+      // Compute smooth tangents & normals
+      for (let i = 0; i < pts.length; i++) {
+        const prev = pts[Math.max(0, i - 1)];
+        const next = pts[Math.min(pts.length - 1, i + 1)];
+        const dx = next.x - prev.x;
+        const dy = next.y - prev.y;
+        const len = Math.hypot(dx, dy) || 1;
+        pts[i].tx = dx / len;
+        pts[i].ty = dy / len;
+        pts[i].nx = -pts[i].ty;
+        pts[i].ny = pts[i].tx;
+        pts[i].u = totalLen > 0 ? pts[i].dist / totalLen : 0;
+      }
+      return { pts, totalLen };
+    }
+
+    function samplePolyline(poly, progress) {
+      const p = clamp(progress);
+      const targetDist = poly.totalLen * p;
+      const out = [];
+      for (let i = 0; i < poly.pts.length; i++) {
+        const cur = poly.pts[i];
+        if (cur.dist <= targetDist) {
+          out.push(cur);
+        } else {
+          const prev = poly.pts[Math.max(0, i - 1)];
+          const segLen = cur.dist - prev.dist;
+          const f = segLen > 1e-5 ? (targetDist - prev.dist) / segLen : 0;
+          out.push({
+            x: lerp(prev.x, cur.x, f),
+            y: lerp(prev.y, cur.y, f),
+            nx: lerp(prev.nx, cur.nx, f),
+            ny: lerp(prev.ny, cur.ny, f),
+            tx: lerp(prev.tx, cur.tx, f),
+            ty: lerp(prev.ty, cur.ty, f),
+            u: lerp(prev.u, cur.u, f),
+            dist: targetDist,
+          });
+          break;
+        }
+      }
+      return out;
+    }
+
+    // Precompute sculptural J-ribbon spline (centered around 0,0; orb sits at (-6, 13))
+    const RIBBON_MAIN = buildPolylineFromSegments([
+      // Top Mobius curl gliding into vertical stem
+      [{ x: 4, y: -39 }, { x: 24, y: -44 }, { x: 32, y: -28 }, { x: 26, y: -8 }],
+      // Descending calligraphic stem sweeping around bottom bowl
+      [{ x: 26, y: -8 }, { x: 22, y: 18 }, { x: 14, y: 40 }, { x: -6, y: 40 }],
+      // Cradling upward hook embracing the orb
+      [{ x: -6, y: 40 }, { x: -27, y: 40 }, { x: -35, y: 20 }, { x: -24, y: 6 }],
+    ], 34);
+
+    // Precompute Recessed J Channel for Prism Tile variant
+    const PRISM_J_SPLINE = buildPolylineFromSegments([
+      [{ x: 17, y: -27 }, { x: 17, y: -8 }, { x: 17, y: 8 }, { x: 16, y: 16 }],
+      [{ x: 16, y: 16 }, { x: 14, y: 31 }, { x: -16, y: 32 }, { x: -19, y: 14 }],
+    ], 32);
+
+    // --- 6. LIQUID GLASS RENDERING PRIMITIVES -----------------------------------
+
+    // Draw the luminous pearlescent glass orb / coin
+    function drawPearlescentOrb(ctx, cx, cy, r, theme, alpha = 1, sx = 1, sy = 1) {
+      if (alpha <= 0.005) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(cx, cy);
+      ctx.scale(sx, sy);
+
+      // Soft magenta-sky bloom halo
+      const halo = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r * 2.55);
+      halo.addColorStop(0, theme.isLight ? 'rgba(236, 72, 153, 0.50)' : 'rgba(236, 72, 153, 0.68)');
+      halo.addColorStop(0.45, theme.isLight ? 'rgba(14, 165, 233, 0.18)' : 'rgba(56, 189, 248, 0.24)');
+      halo.addColorStop(1, 'rgba(236, 72, 153, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 2.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Main pearlescent glass sphere body
+      const body = ctx.createRadialGradient(-r * 0.34, -r * 0.36, r * 0.08, 0, 0, r * 1.15);
+      body.addColorStop(0.0, '#FFFFFF');
+      body.addColorStop(0.32, '#FDF2F8');
+      body.addColorStop(0.62, '#F472B6');
+      body.addColorStop(0.88, '#EC4899');
+      body.addColorStop(1.0, '#6366F1');
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Lower-right sky cyan caustic reflection inside orb
+      const caustic = ctx.createRadialGradient(r * 0.38, r * 0.42, 0, r * 0.32, r * 0.35, r * 0.72);
+      caustic.addColorStop(0, 'rgba(56, 189, 248, 0.85)');
+      caustic.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = caustic;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Delicate internal metallic coin rim glint (subtle, non-cliché)
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = Math.max(0.7, r * 0.11);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.68, -Math.PI * 0.85, Math.PI * 0.15);
+      ctx.stroke();
+
+      // Crisp specular highlight arc on upper-left
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.32, -r * 0.34, r * 0.28, r * 0.15, -Math.PI / 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Outer glass specular rim
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = Math.max(0.6, r * 0.08);
+      ctx.beginPath();
+      ctx.arc(0, 0, r - 0.3, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Bright comet spark + 4-point optical star at drawing tip
+    function drawCometSpark(ctx, x, y, radius, alpha) {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, radius * 2.6);
+      g.addColorStop(0, '#FFFFFF');
+      g.addColorStop(0.28, 'rgba(186, 230, 253, 0.95)');
+      g.addColorStop(0.62, 'rgba(236, 72, 153, 0.45)');
+      g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp 4-point optical star flare
+      ctx.fillStyle = '#FFFFFF';
+      const starLen = radius * 1.9;
+      const starThick = radius * 0.26;
+      ctx.beginPath();
+      ctx.moveTo(x, y - starLen);
+      ctx.quadraticCurveTo(x + starThick, y - starThick, x + starLen, y);
+      ctx.quadraticCurveTo(x + starThick, y + starThick, x, y + starLen);
+      ctx.quadraticCurveTo(x - starThick, y + starThick, x - starLen, y);
+      ctx.quadraticCurveTo(x - starThick, y - starThick, x, y - starLen);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Superellipse (Squircle) path helper for Variant 2
+    function traceSquircle(ctx, size, radius) {
+      const half = size / 2;
+      const k = radius;
+      ctx.beginPath();
+      ctx.moveTo(-half + k, -half);
+      ctx.lineTo(half - k, -half);
+      ctx.bezierCurveTo(half - k * 0.25, -half, half, -half + k * 0.25, half, -half + k);
+      ctx.lineTo(half, half - k);
+      ctx.bezierCurveTo(half, half - k * 0.25, half - k * 0.25, half, half - k, half);
+      ctx.lineTo(-half + k, half);
+      ctx.bezierCurveTo(-half + k * 0.25, half, -half, half - k * 0.25, -half, half - k);
+      ctx.lineTo(-half, -half + k);
+      ctx.bezierCurveTo(-half, -half + k * 0.25, -half + k * 0.25, -half, -half + k, -half);
+      ctx.closePath();
+    }
+
+    // --- 7. THREE CREATIVE LIQUID GLASS LOGO VARIANTS ---------------------------
+
+    /**
+     * VARIANT 1: "Dải Kính Vô Cực"
+     * Sculpted thick translucent Mobius-like glass ribbon twisting into a fluid calligraphic J
+     */
+    function drawVariantRibbon(ctx, progress, theme, orbOpts) {
+      const p = clamp(progress);
+      const orbX = -4, orbY = 12, orbR = 11.2;
+
+      // Ambient frosted halo behind emblem
+      if (p > 0.02) {
+        const glow = ctx.createRadialGradient(0, 4, 4, 0, 4, 58);
+        glow.addColorStop(0, theme.isLight ? 'rgba(79,70,229,0.20)' : 'rgba(139,147,255,0.24)');
+        glow.addColorStop(0.55, theme.isLight ? 'rgba(14,165,233,0.10)' : 'rgba(56,189,248,0.12)');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.globalAlpha = Math.min(1, p * 1.4);
+        ctx.beginPath();
+        ctx.arc(0, 4, 58, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Draw sculptural Mobius glass ribbon progressively
+      if (p > 0.015) {
+        const sampled = samplePolyline(RIBBON_MAIN, p);
+        if (sampled.length >= 2) {
+          const leftEdge = [];
+          const rightEdge = [];
+
+          for (let i = 0; i < sampled.length; i++) {
+            const pt = sampled[i];
+            // Tapered sculptural ribbon thickness: fuller in stem & belly, graceful tips
+            const widthProfile = 6.2 + 5.2 * Math.sin(pt.u * Math.PI) + 1.6 * Math.sin(pt.u * Math.PI * 2.5);
+            const tipFade = i === sampled.length - 1 && p < 0.99 ? 0.55 : 1;
+            const w = widthProfile * tipFade;
+            leftEdge.push({ x: pt.x + pt.nx * w, y: pt.y + pt.ny * w });
+            rightEdge.push({ x: pt.x - pt.nx * w, y: pt.y - pt.ny * w });
+          }
+
+          // Helper to trace closed ribbon contour
+          const traceRibbonBody = () => {
+            ctx.beginPath();
+            ctx.moveTo(leftEdge[0].x, leftEdge[0].y);
+            for (let i = 1; i < leftEdge.length; i++) ctx.lineTo(leftEdge[i].x, leftEdge[i].y);
+            const tipPt = sampled[sampled.length - 1];
+            const lastL = leftEdge[leftEdge.length - 1];
+            const lastR = rightEdge[rightEdge.length - 1];
+            ctx.quadraticCurveTo(tipPt.x + tipPt.tx * 7, tipPt.y + tipPt.ty * 7, lastR.x, lastR.y);
+            for (let i = rightEdge.length - 2; i >= 0; i--) ctx.lineTo(rightEdge[i].x, rightEdge[i].y);
+            const startPt = sampled[0];
+            ctx.quadraticCurveTo(startPt.x - startPt.tx * 7, startPt.y - startPt.ty * 7, leftEdge[0].x, leftEdge[0].y);
+            ctx.closePath();
+          };
+
+          // Soft elevation shadow
+          ctx.save();
+          ctx.translate(0, 5);
+          traceRibbonBody();
+          ctx.fillStyle = theme.isLight ? 'rgba(79, 70, 229, 0.18)' : 'rgba(2, 6, 23, 0.48)';
+          ctx.fill();
+          ctx.restore();
+
+          // Thick optical translucent glass fill
+          traceRibbonBody();
+          const glassFill = ctx.createLinearGradient(-28, -42, 32, 44);
+          if (theme.isLight) {
+            glassFill.addColorStop(0.0, 'rgba(255, 255, 255, 0.92)');
+            glassFill.addColorStop(0.32, 'rgba(129, 140, 248, 0.56)');
+            glassFill.addColorStop(0.68, 'rgba(14, 165, 233, 0.52)');
+            glassFill.addColorStop(1.0, 'rgba(236, 72, 153, 0.58)');
+          } else {
+            glassFill.addColorStop(0.0, 'rgba(255, 255, 255, 0.44)');
+            glassFill.addColorStop(0.35, 'rgba(139, 147, 255, 0.30)');
+            glassFill.addColorStop(0.72, 'rgba(56, 189, 248, 0.28)');
+            glassFill.addColorStop(1.0, 'rgba(236, 72, 153, 0.36)');
+          }
+          ctx.fillStyle = glassFill;
+          ctx.fill();
+
+          // Internal Mobius diagonal caustic shimmer clipped inside ribbon
+          ctx.save();
+          traceRibbonBody();
+          ctx.clip();
+          const causticGrad = ctx.createLinearGradient(-34, -14, 34, 24);
+          causticGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0)');
+          causticGrad.addColorStop(0.45, 'rgba(255, 255, 255, 0.36)');
+          causticGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.30)');
+          causticGrad.addColorStop(1.0, 'rgba(236, 72, 153, 0)');
+          ctx.fillStyle = causticGrad;
+          ctx.fillRect(-50, -50, 100, 100);
+          ctx.restore();
+
+          // Chromatic dispersion rim — Left edge (Sky Cyan / White)
+          ctx.beginPath();
+          ctx.moveTo(leftEdge[0].x, leftEdge[0].y);
+          for (let i = 1; i < leftEdge.length; i++) ctx.lineTo(leftEdge[i].x, leftEdge[i].y);
+          const rimL = ctx.createLinearGradient(-30, -40, 25, 42);
+          rimL.addColorStop(0, '#FFFFFF');
+          rimL.addColorStop(0.5, theme.sky);
+          rimL.addColorStop(1, theme.indigo);
+          ctx.strokeStyle = rimL;
+          ctx.lineWidth = 2.0;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          // Chromatic dispersion rim — Right edge (Aurora Pink / White)
+          ctx.beginPath();
+          ctx.moveTo(rightEdge[0].x, rightEdge[0].y);
+          for (let i = 1; i < rightEdge.length; i++) ctx.lineTo(rightEdge[i].x, rightEdge[i].y);
+          const rimR = ctx.createLinearGradient(25, -40, -28, 38);
+          rimR.addColorStop(0, 'rgba(255,255,255,0.92)');
+          rimR.addColorStop(0.55, theme.pink);
+          rimR.addColorStop(1, '#FFFFFF');
+          ctx.strokeStyle = rimR;
+          ctx.lineWidth = 2.0;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          // Glossy specular spine running off-center along glass ridge
+          ctx.beginPath();
+          for (let i = 0; i < sampled.length; i++) {
+            const pt = sampled[i];
+            const sx = pt.x + pt.nx * 3.1;
+            const sy = pt.y + pt.ny * 3.1;
+            if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          }
+          const specGrad = ctx.createLinearGradient(24, -40, -24, 34);
+          specGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+          specGrad.addColorStop(0.5, 'rgba(224, 242, 254, 0.55)');
+          specGrad.addColorStop(1, 'rgba(255, 255, 255, 0.12)');
+          ctx.strokeStyle = specGrad;
+          ctx.lineWidth = 2.3;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          // Secondary translucent Mobius top-loop accent (adds 3D optical twist)
+          if (p > 0.15) {
+            const loopAlpha = clamp((p - 0.15) / 0.35);
+            ctx.save();
+            ctx.globalAlpha = loopAlpha;
+            ctx.beginPath();
+            ctx.moveTo(-8, -32);
+            ctx.bezierCurveTo(6, -46, 30, -42, 32, -22);
+            ctx.bezierCurveTo(22, -32, 6, -34, -8, -32);
+            ctx.closePath();
+            const twistFill = ctx.createLinearGradient(-8, -44, 32, -20);
+            twistFill.addColorStop(0, 'rgba(255,255,255,0.55)');
+            twistFill.addColorStop(1, 'rgba(56,189,248,0.22)');
+            ctx.fillStyle = twistFill;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Leading comet spark during drawing phase
+          if (p > 0.02 && p < 0.985) {
+            const tip = sampled[sampled.length - 1];
+            drawCometSpark(ctx, tip.x, tip.y, 7.5, Math.sin(p * Math.PI) * 0.95 + 0.15);
+          }
+        }
+      }
+
+      // Draw pearlescent orb cradled inside the J hook
+      drawPearlescentOrb(
+        ctx,
+        orbX,
+        orbY + orbOpts.offsetY,
+        orbR,
+        theme,
+        orbOpts.alpha,
+        orbOpts.scaleX,
+        orbOpts.scaleY
+      );
+    }
+
+    /**
+     * VARIANT 2: "Khối Lăng Kính"
+     * Thick beveled crystal squircle glass tile with chromatic rim dispersion & liquid recessed J channel
+     */
+    function drawVariantPrism(ctx, progress, theme, orbOpts) {
+      const p = clamp(progress);
+      const tileScale = lerp(0.84, 1.0, easeOutExpo(Math.min(1, p * 1.45)));
+      const tileAlpha = clamp(p * 2.2);
+      const orbX = -2, orbY = 12, orbR = 9.8;
+
+      if (tileAlpha > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = tileAlpha;
+        ctx.scale(tileScale, tileScale);
+
+        // Chromatic outer dispersion fringes (subtle offset cyan & pink glass refraction)
+        ctx.save();
+        ctx.translate(-1.6, -1.6);
+        traceSquircle(ctx, 90, 27);
+        ctx.strokeStyle = theme.isLight ? 'rgba(14, 165, 233, 0.45)' : 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(1.6, 1.6);
+        traceSquircle(ctx, 90, 27);
+        ctx.strokeStyle = 'rgba(236, 72, 153, 0.52)';
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+        ctx.restore();
+
+        // Elevation drop shadow
+        ctx.save();
+        ctx.translate(0, 6);
+        traceSquircle(ctx, 88, 26);
+        ctx.fillStyle = theme.isLight ? 'rgba(79, 70, 229, 0.18)' : 'rgba(2, 6, 23, 0.55)';
+        ctx.fill();
+        ctx.restore();
+
+        // Crystal Tile Glass Body
+        traceSquircle(ctx, 88, 26);
+        const bodyGrad = ctx.createLinearGradient(-44, -44, 44, 44);
+        if (theme.isLight) {
+          bodyGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.90)');
+          bodyGrad.addColorStop(0.45, 'rgba(224, 231, 255, 0.68)');
+          bodyGrad.addColorStop(0.82, 'rgba(186, 230, 253, 0.56)');
+          bodyGrad.addColorStop(1.0, 'rgba(251, 207, 232, 0.64)');
+        } else {
+          bodyGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.25)');
+          bodyGrad.addColorStop(0.42, 'rgba(139, 147, 255, 0.14)');
+          bodyGrad.addColorStop(0.78, 'rgba(56, 189, 248, 0.14)');
+          bodyGrad.addColorStop(1.0, 'rgba(236, 72, 153, 0.22)');
+        }
+        ctx.fillStyle = bodyGrad;
+        ctx.fill();
+
+        // Clipped diagonal optical prism refraction beams inside crystal tile
+        ctx.save();
+        traceSquircle(ctx, 88, 26);
+        ctx.clip();
+
+        const sheenGrad = ctx.createLinearGradient(-50, -35, 30, 45);
+        sheenGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0)');
+        sheenGrad.addColorStop(0.38, 'rgba(255, 255, 255, 0.24)');
+        sheenGrad.addColorStop(0.47, 'rgba(56, 189, 248, 0.18)');
+        sheenGrad.addColorStop(0.56, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = sheenGrad;
+        ctx.fillRect(-50, -50, 100, 100);
+
+        // Internal rose glow bouncing off bottom-left inner bevel from orb
+        const bounce = ctx.createRadialGradient(orbX, orbY, 2, orbX, orbY, 44);
+        bounce.addColorStop(0, 'rgba(236, 72, 153, 0.34)');
+        bounce.addColorStop(1, 'rgba(236, 72, 153, 0)');
+        ctx.fillStyle = bounce;
+        ctx.fillRect(-50, -50, 100, 100);
+        ctx.restore();
+
+        // Outer bright specular rim
+        traceSquircle(ctx, 88, 26);
+        const rimGrad = ctx.createLinearGradient(-44, -44, 44, 44);
+        rimGrad.addColorStop(0.0, '#FFFFFF');
+        rimGrad.addColorStop(0.35, 'rgba(255,255,255,0.45)');
+        rimGrad.addColorStop(0.72, theme.sky);
+        rimGrad.addColorStop(1.0, theme.pink);
+        ctx.strokeStyle = rimGrad;
+        ctx.lineWidth = 2.1;
+        ctx.stroke();
+
+        // Inner bevel ring (gives genuine thick-crystal chamfer look)
+        traceSquircle(ctx, 76, 21);
+        const innerBevel = ctx.createLinearGradient(-38, -38, 38, 38);
+        innerBevel.addColorStop(0.0, 'rgba(255, 255, 255, 0.55)');
+        innerBevel.addColorStop(0.5, 'rgba(255, 255, 255, 0.08)');
+        innerBevel.addColorStop(1.0, 'rgba(236, 72, 153, 0.45)');
+        ctx.strokeStyle = innerBevel;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Recessed Liquid J Channel carved into crystal
+        const jProg = clamp((p - 0.08) / 0.92);
+        if (jProg > 0.01) {
+          const pts = samplePolyline(PRISM_J_SPLINE, jProg);
+          if (pts.length >= 2) {
+            const traceJ = () => {
+              ctx.beginPath();
+              ctx.moveTo(pts[0].x, pts[0].y);
+              for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+            };
+
+            // Carved groove shadow
+            ctx.save();
+            ctx.translate(0, 2.2);
+            traceJ();
+            ctx.strokeStyle = theme.isLight ? 'rgba(79, 70, 229, 0.28)' : 'rgba(2, 6, 23, 0.52)';
+            ctx.lineWidth = 12.5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+            ctx.restore();
+
+            // Glowing liquid J outer bloom
+            traceJ();
+            const jGrad = ctx.createLinearGradient(17, -28, -19, 32);
+            if (theme.isLight) {
+              jGrad.addColorStop(0.0, '#4F46E5');
+              jGrad.addColorStop(0.55, '#0EA5E9');
+              jGrad.addColorStop(1.0, '#EC4899');
+            } else {
+              jGrad.addColorStop(0.0, '#FFFFFF');
+              jGrad.addColorStop(0.52, '#7DD3FC');
+              jGrad.addColorStop(1.0, '#F472B6');
+            }
+            ctx.strokeStyle = jGrad;
+            ctx.lineWidth = 10.2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            // Specular highlight thread along liquid J center
+            traceJ();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            if (jProg < 0.985) {
+              const tip = pts[pts.length - 1];
+              drawCometSpark(ctx, tip.x, tip.y, 7.0, Math.sin(jProg * Math.PI) * 0.95 + 0.1);
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      // Draw pearlescent orb held inside the crystal channel
+      drawPearlescentOrb(
+        ctx,
+        orbX,
+        orbY + orbOpts.offsetY,
+        orbR,
+        theme,
+        orbOpts.alpha,
+        orbOpts.scaleX,
+        orbOpts.scaleY
+      );
+    }
+
+    /**
+     * VARIANT 3: "Nhật Nguyệt Giao Quang"
+     * Two overlapping frosted liquid-glass crescent lenses forming a sharp modern J silhouette
+     * with an iridescent magenta-cyan refraction flare where they intersect around the orb
+     */
+    function drawVariantEclipse(ctx, progress, theme, orbOpts) {
+      const p = clamp(progress);
+      const orbX = -5, orbY = 11, orbR = 10.6;
+
+      // Lens A (Solar vertical sweeping crescent) & Lens B (Lunar cradling bowl crescent)
+      const pA = easeOutExpo(clamp(p / 0.78));
+      const pB = easeOutExpo(clamp((p - 0.16) / 0.84));
+      const overlapGlow = easeOutExpo(clamp((p - 0.42) / 0.58));
+
+      const traceLensA = () => {
+        ctx.beginPath();
+        ctx.moveTo(14, -44);
+        ctx.bezierCurveTo(36, -34, 38, 12, 16, 36);
+        ctx.bezierCurveTo(6, 46, -4, 42, -1, 30);
+        ctx.bezierCurveTo(15, 16, 17, -14, 6, -34);
+        ctx.bezierCurveTo(3, -40, 8, -46, 14, -44);
+        ctx.closePath();
+      };
+
+      const traceLensB = () => {
+        ctx.beginPath();
+        ctx.moveTo(26, 10);
+        ctx.bezierCurveTo(28, 34, 4, 48, -18, 40);
+        ctx.bezierCurveTo(-38, 32, -40, 8, -26, -4);
+        ctx.bezierCurveTo(-20, -9, -15, -3, -18, 4);
+        ctx.bezierCurveTo(-22, 16, -12, 27, 2, 24);
+        ctx.bezierCurveTo(14, 21, 20, 12, 26, 10);
+        ctx.closePath();
+      };
+
+      // Draw Lens A (Solar Pillar Crescent)
+      if (pA > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = pA;
+        ctx.translate((1 - pA) * 14, (1 - pA) * -18);
+        ctx.rotate((1 - pA) * 0.22);
+
+        traceLensA();
+        const gradA = ctx.createLinearGradient(6, -44, 28, 42);
+        if (theme.isLight) {
+          gradA.addColorStop(0.0, 'rgba(79, 70, 229, 0.72)');
+          gradA.addColorStop(0.55, 'rgba(14, 165, 233, 0.56)');
+          gradA.addColorStop(1.0, 'rgba(255, 255, 255, 0.78)');
+        } else {
+          gradA.addColorStop(0.0, 'rgba(255, 255, 255, 0.40)');
+          gradA.addColorStop(0.45, 'rgba(139, 147, 255, 0.34)');
+          gradA.addColorStop(1.0, 'rgba(56, 189, 248, 0.28)');
+        }
+        ctx.fillStyle = gradA;
+        ctx.fill();
+
+        const rimA = ctx.createLinearGradient(8, -44, 24, 40);
+        rimA.addColorStop(0, '#FFFFFF');
+        rimA.addColorStop(0.55, theme.sky);
+        rimA.addColorStop(1, theme.indigo);
+        ctx.strokeStyle = rimA;
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+
+        // Crisp specular glint along Solar Crescent outer edge
+        ctx.beginPath();
+        ctx.moveTo(16, -38);
+        ctx.bezierCurveTo(30, -25, 31, 6, 18, 26);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw Lens B (Lunar Bowl Crescent)
+      if (pB > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = pB;
+        ctx.translate((1 - pB) * -16, (1 - pB) * 14);
+        ctx.rotate((1 - pB) * -0.26);
+
+        traceLensB();
+        const gradB = ctx.createLinearGradient(-36, 0, 26, 42);
+        if (theme.isLight) {
+          gradB.addColorStop(0.0, 'rgba(255, 255, 255, 0.86)');
+          gradB.addColorStop(0.5, 'rgba(236, 72, 153, 0.48)');
+          gradB.addColorStop(1.0, 'rgba(79, 70, 229, 0.56)');
+        } else {
+          gradB.addColorStop(0.0, 'rgba(255, 255, 255, 0.36)');
+          gradB.addColorStop(0.5, 'rgba(236, 72, 153, 0.32)');
+          gradB.addColorStop(1.0, 'rgba(139, 147, 255, 0.24)');
+        }
+        ctx.fillStyle = gradB;
+        ctx.fill();
+
+        const rimB = ctx.createLinearGradient(-34, -2, 24, 36);
+        rimB.addColorStop(0, '#FFFFFF');
+        rimB.addColorStop(0.55, theme.pink);
+        rimB.addColorStop(1, theme.sky);
+        ctx.strokeStyle = rimB;
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // IRIDESCENT OPTICAL INTERSECTION FLARE (Double-Clipped Lens A ∩ Lens B)
+      if (overlapGlow > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = overlapGlow;
+        traceLensA();
+        ctx.clip();
+        traceLensB();
+        ctx.clip();
+
+        const prismGrad = ctx.createRadialGradient(12, 26, 1, 10, 26, 26);
+        prismGrad.addColorStop(0.0, '#FFFFFF');
+        prismGrad.addColorStop(0.32, '#38BDF8');
+        prismGrad.addColorStop(0.68, '#EC4899');
+        prismGrad.addColorStop(1.0, 'rgba(79, 70, 229, 0.45)');
+        ctx.fillStyle = prismGrad;
+        ctx.fillRect(-45, -45, 90, 95);
+
+        // Internal caustic refraction line
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(0, 36);
+        ctx.quadraticCurveTo(14, 28, 22, 14);
+        ctx.stroke();
+        ctx.restore();
+
+        // Subtle star glint right at the optical interference peak
+        drawCometSpark(ctx, 13, 25, 5.2, overlapGlow * 0.78);
+      }
+
+      // Comet spark tracing Lens B tip while unfolding
+      if (p > 0.18 && p < 0.96) {
+        const ang = lerp(Math.PI * 0.15, Math.PI * 1.15, pB);
+        drawCometSpark(ctx, Math.cos(ang) * 28, 14 + Math.sin(ang) * 26, 6.4, Math.sin(pB * Math.PI) * 0.9);
+      }
+
+      // Pearlescent orb nested in the lunar crescent
+      drawPearlescentOrb(
+        ctx,
+        orbX,
+        orbY + orbOpts.offsetY,
+        orbR,
+        theme,
+        orbOpts.alpha,
+        orbOpts.scaleX,
+        orbOpts.scaleY
+      );
+    }
+
+    // Unified Logo Dispatcher
+    function drawCreativeLogo(ctx, variant, progress, theme, orbOpts) {
+      if (variant === 'prism') {
+        drawVariantPrism(ctx, progress, theme, orbOpts);
+      } else if (variant === 'eclipse') {
+        drawVariantEclipse(ctx, progress, theme, orbOpts);
+      } else {
+        drawVariantRibbon(ctx, progress, theme, orbOpts);
+      }
+    }
+
+    // --- 8. LIVING AURORA MESH & SPLASH COMPOSITOR ------------------------------
+    function drawAuroraMesh(ctx, w, h, theme, alpha, phase = 0) {
+      if (alpha <= 0.005) return;
+      ctx.save();
+      ctx.globalAlpha = alpha * theme.auroraAlpha;
+      const maxD = Math.max(w, h);
+
+      const driftX = Math.sin(phase) * w * 0.04;
+      const driftY = Math.cos(phase * 0.8) * h * 0.03;
+
+      // Blob 1: Indigo upper-left
+      const g1 = ctx.createRadialGradient(w * 0.28 + driftX, h * 0.25 + driftY, 0, w * 0.28 + driftX, h * 0.25 + driftY, maxD * 0.62);
+      g1.addColorStop(0, theme.isLight ? 'rgba(79, 70, 229, 0.34)' : 'rgba(139, 147, 255, 0.44)');
+      g1.addColorStop(1, 'rgba(79, 70, 229, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, w, h);
+
+      // Blob 2: Sky Cyan right-center
+      const g2 = ctx.createRadialGradient(w * 0.84 - driftX, h * 0.50 - driftY, 0, w * 0.84 - driftX, h * 0.50 - driftY, maxD * 0.56);
+      g2.addColorStop(0, theme.isLight ? 'rgba(14, 165, 233, 0.30)' : 'rgba(56, 189, 248, 0.36)');
+      g2.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, w, h);
+
+      // Blob 3: Aurora Pink lower-left
+      const g3 = ctx.createRadialGradient(w * 0.20 + driftY, h * 0.78 - driftX, 0, w * 0.20 + driftY, h * 0.78 - driftX, maxD * 0.52);
+      g3.addColorStop(0, theme.isLight ? 'rgba(236, 72, 153, 0.24)' : 'rgba(236, 72, 153, 0.34)');
+      g3.addColorStop(1, 'rgba(236, 72, 153, 0)');
+      ctx.fillStyle = g3;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.restore();
+    }
+
+    /**
+     * Renders the complete splash animation frame at exact `timeMs` onto any target canvas.
+     * Used for BOTH the live 60fps interactive phone preview AND the HD .webm video export.
+     */
+    function renderSplashFrame(ctx, w, h, timeMs, opts) {
+      const {
+        variant,
+        themeKey,
+        reducedMotion,
+        dockTarget,     // { x, y, scale } in canvas logical coordinates
+        skipAlpha = 1,
+        ambientPhase = 0,
+        paintUnderlyingToday = false, // true during .webm video capture
+      } = opts;
+
+      const theme = THEMES[themeKey];
+      ctx.clearRect(0, 0, w, h);
+
+      if (paintUnderlyingToday) {
+        drawTodayDashboardToCanvas(ctx, w, h, variant, themeKey, dockTarget, timeMs, reducedMotion);
+      }
+
+      // REDUCED MOTION BRANCH (clean 350ms static fade-in -> graceful handoff)
+      if (reducedMotion) {
+        const fadeIn = clamp(timeMs / 160);
+        const fadeOut = timeMs > 230 ? 1 - clamp((timeMs - 230) / 120) : 1;
+        const masterAlpha = fadeOut * skipAlpha;
+        if (masterAlpha <= 0.005) return;
+
+        ctx.save();
+        ctx.globalAlpha = masterAlpha;
+        ctx.fillStyle = theme.base;
+        ctx.fillRect(0, 0, w, h);
+        drawAuroraMesh(ctx, w, h, theme, 0.85 * fadeIn, ambientPhase);
+
+        const baseScale = (w / 330) * 1.24;
+        ctx.save();
+        ctx.translate(w * 0.5, h * 0.45);
+        ctx.scale(baseScale, baseScale);
+        ctx.globalAlpha = masterAlpha * fadeIn;
+        drawCreativeLogo(ctx, variant, 1.0, theme, { offsetY: 0, alpha: 1, scaleX: 1, scaleY: 1 });
+        ctx.restore();
+
+        // Crisp static JWP wordmark
+        ctx.save();
+        ctx.globalAlpha = masterAlpha * fadeIn;
+        ctx.font = `800 ${Math.round(w * 0.088)}px "Be Vietnam Pro", sans-serif`;
+        ctx.fillStyle = theme.wordmark;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        drawTrackedText(ctx, 'JWP', w * 0.5, h * 0.45 + w * 0.28, w * 0.01);
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
+
+      // FULL CHOREOGRAPHY BRANCH (0ms -> 1600ms)
+      const dockT = easeStd(clamp((timeMs - 1180) / 420));
+      const bgFade = (1 - easeStd(clamp((timeMs - 1220) / 360))) * skipAlpha;
+
+      // 1. Splash backdrop + Living Aurora bloom (0–300ms bloom, 1220–1580ms fade into Today)
+      if (bgFade > 0.004) {
+        ctx.save();
+        ctx.globalAlpha = bgFade;
+        ctx.fillStyle = theme.base;
+        ctx.fillRect(0, 0, w, h);
+        const auroraBloom = easeOutQuart(clamp(timeMs / 340));
+        drawAuroraMesh(ctx, w, h, theme, auroraBloom, ambientPhase + timeMs * 0.0012);
+        ctx.restore();
+      }
+
+      // 2. Chromatic Dispersion Ripples (300ms -> 920ms)
+      const centerX = w * 0.5;
+      const centerY = h * 0.445;
+      const baseScale = (w / 330) * 1.28;
+      const impactX = centerX - 4 * baseScale;
+      const impactY = centerY + 12 * baseScale;
+
+      if (timeMs >= 300 && bgFade > 0.01) {
+        const r1Raw = clamp((timeMs - 300) / 580);
+        if (r1Raw > 0 && r1Raw < 1) {
+          const r1 = easeRipple(r1Raw);
+          const rad = lerp(12, w * 0.62, r1);
+          const a = Math.pow(1 - r1Raw, 1.8) * 0.78 * bgFade;
+          ctx.save();
+          // Outer soft cyan glow ring
+          ctx.strokeStyle = theme.sky;
+          ctx.globalAlpha = a * 0.55;
+          ctx.lineWidth = lerp(8, 1.5, r1) * (w / 330);
+          ctx.beginPath();
+          ctx.arc(impactX, impactY, rad, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Bright thin specular chromatic ring
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.globalAlpha = a * 0.85;
+          ctx.lineWidth = lerp(2.2, 0.6, r1) * (w / 330);
+          ctx.beginPath();
+          ctx.arc(impactX, impactY, rad - 1.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const r2Raw = clamp((timeMs - 350) / 600);
+        if (r2Raw > 0 && r2Raw < 1) {
+          const r2 = easeRipple(r2Raw);
+          const rad = lerp(10, w * 0.56, r2);
+          const a = Math.pow(1 - r2Raw, 1.75) * 0.72 * bgFade;
+          ctx.save();
+          ctx.strokeStyle = theme.pink;
+          ctx.globalAlpha = a * 0.62;
+          ctx.lineWidth = lerp(6.5, 1.2, r2) * (w / 330);
+          ctx.beginPath();
+          ctx.arc(impactX, impactY, rad, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#FBCFE8';
+          ctx.globalAlpha = a * 0.75;
+          ctx.lineWidth = lerp(1.6, 0.5, r2) * (w / 330);
+          ctx.beginPath();
+          ctx.arc(impactX, impactY, rad - 1, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // 3. Orb Fall (0–300ms) + Impact Squash/Bounce (300–620ms)
+      let orbOffsetY = 0;
+      let orbScaleX = 1;
+      let orbScaleY = 1;
+      let orbAlpha = 1;
+      let emblemDipY = 0;
+
+      if (timeMs < 300) {
+        const f = clamp(timeMs / 300);
+        const dropEase = easeGravity(f);
+        orbOffsetY = lerp(-175, 0, dropEase);
+        // Stretch vertically as velocity accelerates
+        const velFactor = Math.pow(f, 1.25);
+        orbScaleX = lerp(0.96, 0.84, velFactor);
+        orbScaleY = lerp(1.04, 1.24, velFactor);
+        orbAlpha = clamp(timeMs / 95);
+
+        // Luminous falling comet trail behind orb
+        ctx.save();
+        ctx.globalAlpha = orbAlpha * 0.65 * skipAlpha;
+        const trailHeadY = impactY + orbOffsetY * baseScale;
+        const trailLen = lerp(16, 78, velFactor) * (w / 330);
+        const trailGrad = ctx.createLinearGradient(impactX, trailHeadY - trailLen, impactX, trailHeadY);
+        trailGrad.addColorStop(0, 'rgba(236, 72, 153, 0)');
+        trailGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.35)');
+        trailGrad.addColorStop(1, 'rgba(255, 255, 255, 0.85)');
+        ctx.strokeStyle = trailGrad;
+        ctx.lineWidth = 7.5 * (w / 330);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(impactX, trailHeadY - trailLen);
+        ctx.lineTo(impactX, trailHeadY - 4);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        const sinceImpactSec = (timeMs - 300) / 1000;
+        const sp = dampedSpring(sinceImpactSec, 0.42, 420);
+        orbScaleX = 1 + (1.28 - 1) * sp;
+        orbScaleY = 1 + (0.74 - 1) * sp;
+        emblemDipY = 5.5 * sp * (w / 330);
+      }
+
+      // 4. Logo Draw Progress (420–920ms) + Curved Arc Flight to Top-Left Header Slot (1180–1600ms)
+      const logoDrawP = timeMs < 420 ? 0 : easeOutExpo(clamp((timeMs - 420) / 500));
+
+      // Quadratic Bezier curved flight arc into exact top-left header icon slot
+      const ctrlX = lerp(centerX, dockTarget.x, 0.25) - w * 0.16;
+      const ctrlY = lerp(centerY, dockTarget.y, 0.68);
+      const u = 1 - dockT;
+      const curX = u * u * centerX + 2 * u * dockT * ctrlX + dockT * dockT * dockTarget.x;
+      const curY = u * u * (centerY + emblemDipY) + 2 * u * dockT * ctrlY + dockT * dockT * dockTarget.y;
+      const curScale = lerp(baseScale, dockTarget.scale, dockT);
+
+      // Hand off cleanly to docked DOM canvas right at 1560-1600ms
+      const logoMasterAlpha = (paintUnderlyingToday ? 1 : (1 - clamp((timeMs - 1555) / 45))) * skipAlpha;
+
+      if (logoMasterAlpha > 0.005) {
+        ctx.save();
+        ctx.globalAlpha = logoMasterAlpha;
+        ctx.translate(curX, curY);
+        ctx.scale(curScale, curScale);
+        drawCreativeLogo(ctx, variant, logoDrawP, theme, {
+          offsetY: orbOffsetY,
+          alpha: orbAlpha,
+          scaleX: orbScaleX,
+          scaleY: orbScaleY,
+        });
+        ctx.restore();
+      }
+
+      // 5. Wordmark "JWP" (720–1120ms blur 10px->0px, letter-spacing 12px->3px, rise 12px; fades 1180–1320ms)
+      if (timeMs >= 720 && timeMs <= 1360) {
+        const wIn = easeOutExpo(clamp((timeMs - 720) / 400));
+        const wOut = timeMs > 1180 ? 1 - clamp((timeMs - 1180) / 140) : 1;
+        const wAlpha = wIn * wOut * skipAlpha;
+
+        if (wAlpha > 0.01) {
+          const blurPx = (1 - wIn) * 10 * (w / 330);
+          const tracking = lerp(12, 3, wIn) * (w / 330);
+          const riseY = lerp(12, 0, wIn) * (w / 330);
+
+          ctx.save();
+          ctx.globalAlpha = wAlpha;
+          if (blurPx > 0.35 && 'filter' in ctx) {
+            ctx.filter = `blur(${blurPx.toFixed(1)}px)`;
+          }
+          ctx.font = `800 ${Math.round(w * 0.086)}px "Be Vietnam Pro", sans-serif`;
+          ctx.fillStyle = theme.wordmark;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          drawTrackedText(ctx, 'JWP', centerX, centerY + w * 0.275 + riseY, tracking);
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawTrackedText(ctx, text, cx, y, trackingPx) {
+      const chars = text.split('');
+      const widths = chars.map((ch) => ctx.measureText(ch).width);
+      const totalW = widths.reduce((a, b) => a + b, 0) + trackingPx * (chars.length - 1);
+      let curX = cx - totalW / 2;
+      for (let i = 0; i < chars.length; i++) {
+        ctx.fillText(chars[i], curX + widths[i] / 2, y);
+        curX += widths[i] + trackingPx;
+      }
+    }
+
+    // --- 9. CANVAS REPLICA OF "HÔM NAY" DASHBOARD FOR .WEBM VIDEO EXPORT --------
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawTodayDashboardToCanvas(ctx, w, h, variant, themeKey, dockTarget, timeMs, reducedMotion) {
+      const theme = THEMES[themeKey];
+      const s = w / 340; // Reference scale
+
+      // Base background + living aurora
+      ctx.fillStyle = theme.base;
+      ctx.fillRect(0, 0, w, h);
+      drawAuroraMesh(ctx, w, h, theme, 0.78, 0.5);
+
+      const txtMain = theme.isLight ? '#0F172A' : '#FFFFFF';
+      const txtSub = theme.isLight ? '#475569' : '#94A3B8';
+      const cardFill = theme.isLight ? 'rgba(255,255,255,0.74)' : (themeKey === 'amoled' ? 'rgba(18,24,38,0.62)' : 'rgba(255,255,255,0.08)');
+      const cardStroke = theme.isLight ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.16)';
+
+      // Status bar
+      ctx.fillStyle = txtMain;
+      ctx.font = `600 ${11 * s}px "Be Vietnam Pro", sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('17:33', 24 * s, 20 * s);
+      // Punch hole
+      ctx.fillStyle = '#03050a';
+      ctx.beginPath();
+      ctx.arc(w / 2, 20 * s, 5.5 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Top Header
+      const headerY = 56 * s;
+      // Docked Mini Emblem (visible after landing or in reducedMotion after splash)
+      if ((reducedMotion && timeMs >= 260) || (!reducedMotion && timeMs >= 1560)) {
+        ctx.save();
+        ctx.translate(dockTarget.x, dockTarget.y);
+        ctx.scale(dockTarget.scale, dockTarget.scale);
+        drawCreativeLogo(ctx, variant, 1.0, theme, { offsetY: 0, alpha: 1, scaleX: 1, scaleY: 1 });
+        ctx.restore();
+      }
+
+      ctx.fillStyle = txtMain;
+      ctx.font = `800 ${15 * s}px "Be Vietnam Pro", sans-serif`;
+      ctx.fillText('JWP', 62 * s, headerY - 6 * s);
+      ctx.fillStyle = theme.sky;
+      ctx.font = `600 ${11 * s}px "Be Vietnam Pro", sans-serif`;
+      ctx.fillText('• Hôm nay', 100 * s, headerY - 6 * s);
+      ctx.fillStyle = txtSub;
+      ctx.font = `500 ${10.5 * s}px "Be Vietnam Pro", sans-serif`;
+      ctx.fillText('CN, 22/11 • 13/10 ÂL', 62 * s, headerY + 10 * s);
+
+      // Local badge
+      drawRoundRect(ctx, w - 92 * s, headerY - 12 * s, 76 * s, 24 * s, 12 * s);
+      ctx.fillStyle = theme.isLight ? 'rgba(16,185,129,0.14)' : 'rgba(255,255,255,0.10)';
+      ctx.fill();
+      ctx.strokeStyle = theme.isLight ? 'rgba(16,185,129,0.35)' : 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 1 * s;
+      ctx.stroke();
+      ctx.fillStyle = theme.isLight ? '#059669' : '#6EE7B7';
+      ctx.font = `600 ${10 * s}px "Be Vietnam Pro", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('Trên máy', w - 54 * s, headerY);
+
+      // Hero Liquid Glass Card
+      const heroY = 92 * s, heroH = 148 * s, padX = 16 * s;
+      drawRoundRect(ctx, padX, heroY, w - padX * 2, heroH, 26 * s);
+      ctx.fillStyle = cardFill;
+      ctx.fill();
+      ctx.strokeStyle = cardStroke;
+      ctx.lineWidth = 1.1 * s;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = txtSub;
+      ctx.font = `500 ${11.5 * s}px "Be Vietnam Pro", sans-serif`;
+      ctx.fillText('Hôm nay còn được chi', 32 * s, heroY + 26 * s);
+
+      ctx.fillStyle = txtMain;
+      ctx.font = `800 ${30 * s}px "Be Vietnam Pro", sans-serif`;
+      ctx.fillText('485.000 ₫', 32 * s, heroY + 64 * s);
+
+      // Glass Progress Bar
+      const barY = heroY + 96 * s, barW = w - 64 * s;
+      drawRoundRect(ctx, 32 * s, barY, barW, 10 * s, 5 * s);
+      ctx.fillStyle = theme.isLight ? 'rgba(79,70,229,0.12)' : 'rgba(255,255,255,0.12)';
+      ctx.fill();
+      drawRoundRect(ctx, 34 * s, barY + 2 * s, (barW - 4 * s) * 0.68, 6 * s, 3 * s);
+      const barG = ctx.createLinearGradient(34 * s, 0, 34 * s + barW * 0.68, 0);
+      barG.addColorStop(0, theme.indigo);
+      barG.addColorStop(0.55, theme.sky);
+      barG.addColorStop(1, theme.pink);
+      ctx.fillStyle = barG;
+      ctx.fill();
+
+      ctx.fillStyle = txtSub;
+      ctx.font = `500 ${10.5 * s}px "Be Vietnam Pro", sans-serif`;
+      ctx.fillText('Còn 8 ngày đến kỳ lương', 32 * s, heroY + 126 * s);
+      ctx.fillStyle = theme.sky;
+      ctx.font = `600 ${10.5 * s}px "Be Vietnam Pro", sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.fillText('30 ngày ổn định', w - 32 * s, heroY + 126 * s);
+
+      // Two Mini Cards
+      const miniY = heroY + heroH + 12 * s, miniH = 62 * s, colW = (w - padX * 2 - 10 * s) / 2;
+      [
+        { x: padX, label: 'Tổng 4 ví hoạt động', val: '18.420.000 ₫', color: txtMain },
+        { x: padX + colW + 10 * s, label: 'Đã chi hôm nay', val: '-115.000 ₫', color: theme.pink },
+      ].forEach((c) => {
+        drawRoundRect(ctx, c.x, miniY, colW, miniH, 16 * s);
+        ctx.fillStyle = cardFill;
+        ctx.fill();
+        ctx.strokeStyle = cardStroke;
+        ctx.lineWidth = 1 * s;
+        ctx.stroke();
+        ctx.textAlign = 'left';
+        ctx.fillStyle = txtSub;
+        ctx.font = `500 ${10 * s}px "Be Vietnam Pro", sans-serif`;
+        ctx.fillText(c.label, c.x + 12 * s, miniY + 21 * s);
+        ctx.fillStyle = c.color;
+        ctx.font = `700 ${14 * s}px "Be Vietnam Pro", sans-serif`;
+        ctx.fillText(c.val, c.x + 12 * s, miniY + 42 * s);
+      });
+
+      // Secondary Card: Việc cần làm
+      const todoY = miniY + miniH + 12 * s, todoH = h - todoY - 30 * s;
+      drawRoundRect(ctx, padX, todoY, w - padX * 2, todoH, 24 * s);
+      ctx.fillStyle = cardFill;
+      ctx.fill();
+      ctx.strokeStyle = cardStroke;
+      ctx.lineWidth = 1.1 * s;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = txtMain;
+      ctx.font = `700 ${12.5 * s}px "Be Vietnam Pro", sans-serif`;
+      ctx.fillText('Việc cần làm', 32 * s, todoY + 24 * s);
+
+      const items = [
+        { title: 'Tiền điện tháng 11', sub: 'Đến hạn mai', amt: '~620k', accent: '#F59E0B' },
+        { title: 'Quỹ Tết Âm lịch', sub: 'Góp tháng này', amt: '2,0tr', accent: '#EC4899' },
+      ];
+      items.forEach((it, idx) => {
+        const iy = todoY + 42 * s + idx * 64 * s;
+        drawRoundRect(ctx, 28 * s, iy, w - 56 * s, 54 * s, 16 * s);
+        ctx.fillStyle = theme.isLight ? 'rgba(79,70,229,0.05)' : 'rgba(255,255,255,0.06)';
+        ctx.fill();
+        ctx.fillStyle = it.accent;
+        ctx.beginPath();
+        ctx.arc(50 * s, iy + 27 * s, 11 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.textAlign = 'left';
+        ctx.fillStyle = txtMain;
+        ctx.font = `600 ${12 * s}px "Be Vietnam Pro", sans-serif`;
+        ctx.fillText(it.title, 70 * s, iy + 20 * s);
+        ctx.fillStyle = it.accent;
+        ctx.font = `500 ${10 * s}px "Be Vietnam Pro", sans-serif`;
+        ctx.fillText(it.sub, 70 * s, iy + 36 * s);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = txtMain;
+        ctx.font = `700 ${11.5 * s}px "Be Vietnam Pro", sans-serif`;
+        ctx.fillText(it.amt, w - 40 * s, iy + 27 * s);
+      });
+
+      // Floating "+ Ghi nhanh" Liquid Glass Pill
+      const fabW = 104 * s, fabH = 38 * s;
+      drawRoundRect(ctx, w - fabW - 18 * s, h - fabH - 34 * s, fabW, fabH, 19 * s);
+      const fabG = ctx.createLinearGradient(w - fabW - 18 * s, 0, w - 18 * s, 0);
+      fabG.addColorStop(0, theme.indigo);
+      fabG.addColorStop(0.55, theme.sky);
+      fabG.addColorStop(1, theme.pink);
+      ctx.fillStyle = fabG;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+      ctx.lineWidth = 1.2 * s;
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = `700 ${12 * s}px "Be Vietnam Pro", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('+ Ghi nhanh', w - fabW / 2 - 18 * s, h - fabH / 2 - 34 * s);
+
+      // Gesture Pill
+      drawRoundRect(ctx, w / 2 - 54 * s, h - 14 * s, 108 * s, 4 * s, 2 * s);
+      ctx.fillStyle = theme.isLight ? 'rgba(15,23,42,0.28)' : 'rgba(255,255,255,0.42)';
+      ctx.fill();
+    }
+
+    // --- 10. UI SYNC, DOCK HANDOFF & THEME STYLING ------------------------------
+    let canvasLogicalW = 330;
+    let canvasLogicalH = 715;
+    let dockTargetCoords = { x: 34, y: 56, scale: 0.34 };
+
+    function resizeCanvases() {
+      const rect = phoneScreen.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      canvasLogicalW = Math.max(200, rect.width);
+      canvasLogicalH = Math.max(400, rect.height);
+
+      splashCanvas.width = Math.round(canvasLogicalW * dpr);
+      splashCanvas.height = Math.round(canvasLogicalH * dpr);
+      splashCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Compute exact dock target coordinates from live DOM header slot
+      const slotRect = dockLogoSlot.getBoundingClientRect();
+      const relX = (slotRect.left - rect.left) + slotRect.width / 2;
+      const relY = (slotRect.top - rect.top) + slotRect.height / 2;
+      const baseScale = (canvasLogicalW / 330) * 1.28;
+      dockTargetCoords = {
+        x: relX,
+        y: relY,
+        scale: baseScale * 0.27,
+      };
+
+      // Setup HiDPI Dock Mini Logo Canvas
+      dockLogoCanvas.width = Math.round(slotRect.width * dpr);
+      dockLogoCanvas.height = Math.round(slotRect.height * dpr);
+      dockLogoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderDockedMiniLogo();
+    }
+
+    function renderDockedMiniLogo() {
+      const rect = dockLogoSlot.getBoundingClientRect();
+      const w = rect.width || 36;
+      const h = rect.height || 36;
+      dockLogoCtx.clearRect(0, 0, w, h);
+      dockLogoCtx.save();
+      dockLogoCtx.translate(w / 2, h / 2);
+      dockLogoCtx.scale(dockTargetCoords.scale, dockTargetCoords.scale);
+      drawCreativeLogo(dockLogoCtx, state.variant, 1.0, THEMES[state.theme], {
+        offsetY: 0, alpha: 1, scaleX: 1, scaleY: 1,
+      });
+      dockLogoCtx.restore();
+    }
+
+    function renderThumbnails() {
+      const map = [
+        { id: 'thumbRibbon', v: 'ribbon' },
+        { id: 'thumbPrism', v: 'prism' },
+        { id: 'thumbEclipse', v: 'eclipse' },
+      ];
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      map.forEach(({ id, v }) => {
+        const c = document.getElementById(id);
+        c.width = 44 * dpr;
+        c.height = 44 * dpr;
+        const ctx = c.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, 44, 44);
+        ctx.save();
+        ctx.translate(22, 22);
+        ctx.scale(0.41, 0.41);
+        drawCreativeLogo(ctx, v, 1.0, THEMES.dark, { offsetY: 0, alpha: 1, scaleX: 1, scaleY: 1 });
+        ctx.restore();
+      });
+
+      // Studio Header Mini Icon
+      const hc = studioHeaderIcon;
+      hc.width = 28 * dpr;
+      hc.height = 28 * dpr;
+      const hctx = hc.getContext('2d');
+      hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      hctx.clearRect(0, 0, 28, 28);
+      hctx.save();
+      hctx.translate(14, 14);
+      hctx.scale(0.26, 0.26);
+      drawCreativeLogo(hctx, state.variant, 1.0, THEMES.dark, { offsetY: 0, alpha: 1, scaleX: 1, scaleY: 1 });
+      hctx.restore();
+    }
+
+    function applyPhoneTheme(themeKey) {
+      const theme = THEMES[themeKey];
+      const isLight = theme.isLight;
+      phoneScreen.style.backgroundColor = theme.base;
+      document.getElementById('todayDashboard').style.backgroundColor = theme.base;
+
+      // Aurora Blobs inside Today Screen
+      document.getElementById('blobIndigo').style.background = `radial-gradient(circle, ${theme.indigo} 0%, transparent 70%)`;
+      document.getElementById('blobSky').style.background = `radial-gradient(circle, ${theme.sky} 0%, transparent 70%)`;
+      document.getElementById('blobIndigo').style.opacity = isLight ? '0.26' : (themeKey === 'amoled' ? '0.32' : '0.45');
+      document.getElementById('blobSky').style.opacity = isLight ? '0.24' : (themeKey === 'amoled' ? '0.26' : '0.35');
+      document.getElementById('blobPink').style.opacity = isLight ? '0.20' : (themeKey === 'amoled' ? '0.22' : '0.30');
+
+      // Glass card classes
+      const glassClass = isLight ? 'glass-card-light' : (themeKey === 'amoled' ? 'glass-card-amoled' : 'glass-card-dark');
+      ['heroCard', 'miniCard1', 'miniCard2', 'todoCard'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.classList.remove('glass-card-dark', 'glass-card-light', 'glass-card-amoled');
+        el.classList.add(glassClass);
+      });
+
+      // Typography contrast
+      document.getElementById('statusBar').className = `relative z-30 flex items-center justify-between px-6 pt-3 pb-1.5 text-[11px] font-semibold tracking-tight ${isLight ? 'text-slate-900' : 'text-slate-100'}`;
+      document.getElementById('todayBrandTitle').className = `text-[15px] font-extrabold tracking-wide ${isLight ? 'text-slate-900' : 'text-white'}`;
+      document.getElementById('todaySubTab').className = `text-[11px] font-semibold ${isLight ? 'text-indigo-600' : 'text-sky-300'}`;
+      document.getElementById('todayDateText').className = `text-[10.5px] font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`;
+      document.getElementById('localBadge').className = isLight
+        ? 'flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/12 text-emerald-700 border border-emerald-500/25 backdrop-blur-md'
+        : 'flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white/10 text-emerald-300 border border-white/15 backdrop-blur-md';
+
+      document.getElementById('heroLabel').className = `text-[11.5px] font-medium ${isLight ? 'text-slate-600' : 'text-slate-300'}`;
+      document.getElementById('heroAmount').className = `text-[31px] font-extrabold tracking-tight tabular-nums leading-none my-1.5 ${isLight ? 'text-slate-900' : 'text-white'}`;
+      document.getElementById('progressTrack').className = `w-full h-2.5 rounded-full p-[2px] mt-3 mb-2.5 overflow-hidden border ${isLight ? 'bg-indigo-950/10 border-indigo-500/15' : 'bg-white/10 border-white/10'}`;
+      document.getElementById('heroSubInfo').className = `flex items-center justify-between text-[10.5px] ${isLight ? 'text-slate-600' : 'text-slate-300/90'}`;
+      document.getElementById('miniVal1').className = `text-[14px] font-bold tabular-nums mt-0.5 ${isLight ? 'text-slate-900' : 'text-white'}`;
+      document.getElementById('todoHeading').className = `text-[12.5px] font-bold ${isLight ? 'text-slate-900' : 'text-white'}`;
+
+      ['todoItem1', 'todoItem2'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.className = isLight
+          ? 'flex items-center justify-between p-2.5 rounded-2xl bg-indigo-500/[0.06] border border-indigo-500/10'
+          : 'flex items-center justify-between p-2.5 rounded-2xl bg-white/[0.06] border border-white/10';
+      });
+      document.querySelectorAll('.todo-title').forEach((el) => {
+        el.className = `todo-title text-[12px] font-semibold truncate ${isLight ? 'text-slate-900' : 'text-white'}`;
+      });
+      document.querySelectorAll('.todo-amt').forEach((el) => {
+        el.className = `todo-amt text-[11.5px] font-bold tabular-nums shrink-0 ml-2 ${isLight ? 'text-slate-800' : 'text-slate-200'}`;
+      });
+      document.getElementById('bottomNav').className = `mt-3 pt-2.5 border-t flex items-center justify-around text-[9.5px] font-medium ${isLight ? 'border-slate-900/10 text-slate-500' : 'border-white/10 text-slate-400'}`;
+      document.getElementById('gesturePill').className = `w-28 h-1 rounded-full ${isLight ? 'bg-slate-900/25' : 'bg-white/40'}`;
+
+      renderDockedMiniLogo();
+    }
+
+    function triggerHapticPulse() {
+      hapticDot.classList.remove('bg-slate-600');
+      hapticDot.classList.add('bg-pink-400');
+      hapticText.classList.remove('text-slate-400');
+      hapticText.classList.add('text-pink-300');
+      hapticBadge.classList.add('border-pink-400/60', 'bg-pink-500/15');
+
+      hapticRing.classList.remove('haptic-ring-active');
+      void hapticRing.offsetWidth; // restart CSS animation cleanly
+      hapticRing.classList.add('haptic-ring-active');
+
+      phoneBezel.classList.add('haptic-bump');
+      setTimeout(() => phoneBezel.classList.remove('haptic-bump'), 120);
+      setTimeout(() => {
+        hapticDot.classList.remove('bg-pink-400');
+        hapticDot.classList.add('bg-slate-600');
+        hapticText.classList.remove('text-pink-300');
+        hapticText.classList.add('text-slate-400');
+        hapticBadge.classList.remove('border-pink-400/60', 'bg-pink-500/15');
+      }, 420);
+    }
+
+    function showStudioToast(msg, type = 'info') {
+      studioToast.textContent = msg;
+      studioToast.classList.remove('hidden', 'bg-emerald-500/15', 'border-emerald-400/30', 'text-emerald-200', 'bg-amber-500/15', 'border-amber-400/30', 'text-amber-200', 'bg-sky-500/15', 'border-sky-400/30', 'text-sky-200');
+      if (type === 'success') {
+        studioToast.classList.add('bg-emerald-500/15', 'border-emerald-400/30', 'text-emerald-200');
+      } else if (type === 'warn') {
+        studioToast.classList.add('bg-amber-500/15', 'border-amber-400/30', 'text-amber-200');
+      } else {
+        studioToast.classList.add('bg-sky-500/15', 'border-sky-400/30', 'text-sky-200');
+      }
+      clearTimeout(showStudioToast._t);
+      showStudioToast._t = setTimeout(() => studioToast.classList.add('hidden'), 4800);
+    }
+
+    function updateControlHighlights() {
+      // Play / Pause button
+      iconPause.classList.toggle('hidden', !state.isPlaying);
+      iconPlay.classList.toggle('hidden', state.isPlaying);
+      txtPlayPause.textContent = state.isPlaying ? 'Tạm dừng' : 'Tiếp tục';
+
+      // Variants
+      variantTag.textContent = VARIANT_META[state.variant].tag;
+      variantBtns.forEach((btn) => {
+        const active = btn.dataset.variant === state.variant;
+        btn.className = active
+          ? 'variant-btn group text-left p-3 rounded-2xl border border-sky-400/70 bg-gradient-to-br from-indigo-500/20 via-sky-500/15 to-pink-500/15 shadow-lg shadow-sky-500/10 transition-all flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2'
+          : 'variant-btn group text-left p-3 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] transition-all flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2';
+      });
+
+      // Speed
+      speedBtns.forEach((btn) => {
+        const active = parseFloat(btn.dataset.speed) === state.speed;
+        btn.className = active
+          ? 'speed-btn py-2 px-2 rounded-lg text-xs font-semibold bg-indigo-500 text-white shadow-md shadow-indigo-500/30 transition'
+          : 'speed-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      });
+
+      // Theme
+      themeBtns.forEach((btn) => {
+        const active = btn.dataset.theme === state.theme;
+        btn.className = active
+          ? 'theme-btn py-2 px-2 rounded-lg text-xs font-semibold bg-sky-500 text-white shadow-md shadow-sky-500/30 transition'
+          : 'theme-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+      });
+    }
+
+    function updateTimelineUI() {
+      const total = state.reducedMotion ? REDUCED_DURATION_MS : DURATION_MS;
+      timelineScrubber.max = String(total);
+      timelineScrubber.value = String(Math.round(clamp(state.timeMs, 0, total)));
+      msReadout.textContent = `${Math.round(clamp(state.timeMs, 0, total))} ms / ${total} ms`;
+
+      if (state.isSkipping) {
+        statusStateLabel.textContent = 'Đang bỏ qua (180ms)';
+      } else if (state.inHold) {
+        statusStateLabel.textContent = 'Màn Hôm nay (Nghỉ 1.8s)';
+      } else if (!state.isPlaying) {
+        statusStateLabel.textContent = 'Đang tạm dừng';
+      } else {
+        statusStateLabel.textContent = state.reducedMotion ? 'Giảm chuyển động' : 'Đang chạy';
+      }
+
+      // Highlight active phase chips
+      const t = state.timeMs;
+      phaseChips.forEach((chip, idx) => {
+        let active = false;
+        if (!state.reducedMotion && !state.inHold) {
+          if (idx === 0) active = t >= 0 && t < 300;
+          if (idx === 1) active = t >= 300 && t < 480;
+          if (idx === 2) active = t >= 420 && t < 920;
+          if (idx === 3) active = t >= 720 && t < 1120;
+          if (idx === 4) active = t >= 1180 && t <= 1600;
+        }
+        chip.className = active
+          ? 'phase-chip px-1.5 py-1.5 rounded-lg text-[10.5px] font-bold border border-sky-400/60 bg-sky-500/20 text-sky-200 shadow-sm transition text-center truncate'
+          : 'phase-chip px-1.5 py-1.5 rounded-lg text-[10.5px] font-semibold border border-white/10 bg-white/[0.03] text-slate-400 hover:text-slate-200 hover:bg-white/[0.07] transition text-center truncate';
+      });
+
+      // Sync docked mini logo visibility on Today dashboard for pixel-perfect handoff
+      const showDocked = state.reducedMotion
+        ? (state.timeMs >= 260 || state.inHold)
+        : (state.timeMs >= 1555 || state.inHold);
+      dockLogoCanvas.style.opacity = showDocked ? '1' : '0';
+    }
+
+    function replaySplash() {
+      state.timeMs = 0;
+      state.holdElapsedMs = 0;
+      state.inHold = false;
+      state.isSkipping = false;
+      state.hapticFired = false;
+      state.isPlaying = true;
+      updateControlHighlights();
+      updateTimelineUI();
+    }
+
+    // --- 11. MAIN 60FPS ANIMATION LOOP ------------------------------------------
+    function tick(ts) {
+      if (!state.lastFrameTs) state.lastFrameTs = ts;
+      const dt = Math.min(50, ts - state.lastFrameTs); // Clamp frame delta on tab wake
+      state.lastFrameTs = ts;
+      state.ambientPhase += dt * 0.0011;
+
+      const total = state.reducedMotion ? REDUCED_DURATION_MS : DURATION_MS;
+      let skipAlpha = 1;
+
+      if (state.isSkipping) {
+        state.skipElapsedMs += dt;
+        skipAlpha = 1 - clamp(state.skipElapsedMs / 180);
+        if (state.skipElapsedMs >= 180) {
+          state.isSkipping = false;
+          state.timeMs = total;
+          state.inHold = true;
+          state.holdElapsedMs = 0;
+        }
+      } else if (state.isPlaying) {
+        if (state.inHold) {
+          state.holdElapsedMs += dt;
+          if (state.autoLoop && state.holdElapsedMs >= LOOP_HOLD_MS) {
+            state.timeMs = 0;
+            state.holdElapsedMs = 0;
+            state.inHold = false;
+            state.hapticFired = false;
+          }
+        } else {
+          const prevT = state.timeMs;
+          state.timeMs += dt * state.speed;
+
+          // Trigger haptic pulse at exactly 300ms impact
+          if (!state.reducedMotion && !state.hapticFired && prevT < 300 && state.timeMs >= 300) {
+            state.hapticFired = true;
+            triggerHapticPulse();
+          }
+
+          if (state.timeMs >= total) {
+            state.timeMs = total;
+            state.inHold = true;
+            state.holdElapsedMs = 0;
+          }
+        }
+      }
+
+      // Render splash frame onto HiDPI phone canvas
+      if (state.inHold && !state.isSkipping) {
+        splashCtx.clearRect(0, 0, canvasLogicalW, canvasLogicalH);
+      } else {
+        renderSplashFrame(splashCtx, canvasLogicalW, canvasLogicalH, state.timeMs, {
+          variant: state.variant,
+          themeKey: state.theme,
+          reducedMotion: state.reducedMotion,
+          dockTarget: dockTargetCoords,
+          skipAlpha,
+          ambientPhase: state.ambientPhase,
+          paintUnderlyingToday: false,
+        });
+      }
+
+      updateTimelineUI();
+      requestAnimationFrame(tick);
+    }
+
+    // --- 12. 60FPS .WEBM VIDEO EXPORTER (captureStream + MediaRecorder) ---------
+    async function exportWebmVideo() {
+      if (state.isRecording) return;
+
+      try {
+        const recCanvas = document.createElement('canvas');
+        // High-definition 9:19.5 vertical mobile video (540 x 1170)
+        const recW = 540;
+        const recH = 1170;
+        recCanvas.width = recW;
+        recCanvas.height = recH;
+        const recCtx = recCanvas.getContext('2d');
+
+        if (typeof MediaRecorder === 'undefined' || typeof recCanvas.captureStream !== 'function') {
+          showStudioToast('Trình duyệt hiện tại không hỗ trợ MediaRecorder/captureStream để xuất .webm. Hãy thử trên Chrome/Edge mới nhất.', 'warn');
+          return;
+        }
+
+        const mimeCandidates = [
+          'video/webm;codecs=vp9',
+          'video/webm;codecs=vp8',
+          'video/webm',
+        ];
+        const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m));
+        if (!mimeType) {
+          showStudioToast('Trình duyệt không hỗ trợ định dạng mã hóa WebM.', 'warn');
+          return;
+        }
+
+        state.isRecording = true;
+        btnExportVideo.disabled = true;
+        txtExportVideo.textContent = 'Đang ghi 60fps... 0%';
+        exportProgressBar.style.width = '0%';
+
+        const stream = recCanvas.captureStream(60);
+        const recorder = new MediaRecorder(stream, {
+          mimeType,
+          videoBitsPerSecond: 6_500_000,
+        });
+
+        const chunks = [];
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        const finishedPromise = new Promise((resolve, reject) => {
+          recorder.onstop = () => resolve();
+          recorder.onerror = (err) => reject(err);
+        });
+
+        // Compute exact dock slot coordinates for the recording canvas resolution
+        const s = recW / 340;
+        const recBaseScale = (recW / 330) * 1.28;
+        const recDock = {
+          x: 34 * s,
+          y: 56 * s,
+          scale: recBaseScale * 0.27,
+        };
+
+        const recordDurationMs = state.reducedMotion ? 1100 : 1900; // 1.6s splash + clean hold on Hôm nay
+        recorder.start();
+
+        await new Promise((resolve) => {
+          const startTs = performance.now();
+          function recStep(now) {
+            const elapsed = now - startTs;
+            const pct = clamp(elapsed / recordDurationMs);
+            exportProgressBar.style.width = `${Math.round(pct * 100)}%`;
+            txtExportVideo.textContent = `Đang ghi 60fps... ${Math.round(pct * 100)}%`;
+
+            const animTime = state.reducedMotion
+              ? Math.min(elapsed, REDUCED_DURATION_MS + 10)
+              : Math.min(elapsed, DURATION_MS + 10);
+
+            renderSplashFrame(recCtx, recW, recH, animTime, {
+              variant: state.variant,
+              themeKey: state.theme,
+              reducedMotion: state.reducedMotion,
+              dockTarget: recDock,
+              skipAlpha: 1,
+              ambientPhase: elapsed * 0.001,
+              paintUnderlyingToday: true,
+            });
+
+            if (elapsed < recordDurationMs) {
+              requestAnimationFrame(recStep);
+            } else {
+              resolve();
+            }
+          }
+          requestAnimationFrame(recStep);
+        });
+
+        recorder.stop();
+        await finishedPromise;
+
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `JWP_Splash_${state.variant}_${state.theme}.webm`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        showStudioToast(`Đã xuất xong video demo: JWP_Splash_${state.variant}_${state.theme}.webm`, 'success');
+      } catch (err) {
+        showStudioToast(`Không thể xuất video trên môi trường này (${err && err.message ? err.message : 'lỗi MediaRecorder'}).`, 'warn');
+      } finally {
+        state.isRecording = false;
+        btnExportVideo.disabled = false;
+        txtExportVideo.textContent = 'Tải video demo (.webm)';
+        exportProgressBar.style.width = '0%';
+      }
+    }
+
+    // --- 13. EVENT BINDINGS -----------------------------------------------------
+    btnPlayPause.addEventListener('click', () => {
+      if (state.inHold) {
+        replaySplash();
+        return;
+      }
+      state.isPlaying = !state.isPlaying;
+      updateControlHighlights();
+    });
+
+    btnReplay.addEventListener('click', replaySplash);
+
+    chkAutoLoop.addEventListener('change', (e) => {
+      state.autoLoop = e.target.checked;
+      if (state.autoLoop && state.inHold && state.holdElapsedMs >= LOOP_HOLD_MS) {
+        replaySplash();
+      }
+    });
+
+    chkReducedMotion.addEventListener('change', (e) => {
+      state.reducedMotion = e.target.checked;
+      replaySplash();
+    });
+
+    // Interactive Scrubber
+    timelineScrubber.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      state.isPlaying = false;
+      state.inHold = false;
+      state.isSkipping = false;
+      state.timeMs = val;
+      if (!state.reducedMotion && Math.abs(val - 300) <= 16) {
+        if (!state.hapticFired) {
+          state.hapticFired = true;
+          triggerHapticPulse();
+        }
+      } else {
+        state.hapticFired = false;
+      }
+      updateControlHighlights();
+      updateTimelineUI();
+    });
+
+    // Phase Chips jump & inspect
+    phaseChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (state.reducedMotion) {
+          state.reducedMotion = false;
+          chkReducedMotion.checked = false;
+        }
+        const jumpMs = parseFloat(chip.dataset.jump);
+        state.timeMs = jumpMs;
+        state.inHold = false;
+        state.isSkipping = false;
+        state.isPlaying = true;
+        state.hapticFired = jumpMs >= 300;
+        if (jumpMs >= 300 && jumpMs <= 420) triggerHapticPulse();
+        updateControlHighlights();
+        updateTimelineUI();
+      });
+    });
+
+    // Logo Variant Switcher
+    variantBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.variant = btn.dataset.variant;
+        renderDockedMiniLogo();
+        renderThumbnails();
+        replaySplash();
+      });
+    });
+
+    // Speed Switcher
+    speedBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.speed = parseFloat(btn.dataset.speed);
+        updateControlHighlights();
+        if (state.inHold) replaySplash();
+      });
+    });
+
+    // Theme Switcher
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.theme = btn.dataset.theme;
+        applyPhoneTheme(state.theme);
+        updateControlHighlights();
+      });
+    });
+
+    // Direct Tap on Phone Screen -> "Chạm để bỏ qua" (180ms fast fade into Hôm nay)
+    phoneScreen.addEventListener('click', () => {
+      const total = state.reducedMotion ? REDUCED_DURATION_MS : DURATION_MS;
+      if (!state.inHold && !state.isSkipping && state.timeMs < total - 60) {
+        state.isSkipping = true;
+        state.skipElapsedMs = 0;
+        skipToast.style.opacity = '1';
+        clearTimeout(phoneScreen._skipToastTimer);
+        phoneScreen._skipToastTimer = setTimeout(() => {
+          skipToast.style.opacity = '0';
+        }, 1650);
+      } else if (state.inHold) {
+        // Clicking on Today screen replays smoothly for convenient testing
+        replaySplash();
+      }
+    });
+
+    btnExportVideo.addEventListener('click', exportWebmVideo);
+
+    window.addEventListener('resize', () => {
+      resizeCanvases();
+    });
+
+    // --- 14. INITIALIZE STUDIO --------------------------------------------------
+    window.addEventListener('load', () => {
+      applyPhoneTheme(state.theme);
+      updateControlHighlights();
+      renderThumbnails();
+      resizeCanvases();
+      // Re-measure after Google Font settles
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          resizeCanvases();
+          renderThumbnails();
+        });
+      }
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>

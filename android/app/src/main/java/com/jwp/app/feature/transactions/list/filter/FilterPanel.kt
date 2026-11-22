@@ -1,11 +1,11 @@
 package com.jwp.app.feature.transactions.list.filter
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -37,7 +37,6 @@ class FilterActions(
  * Bảng lọc nâng cao: ví, danh mục, nhãn và khoảng số tiền. Chip chạm lần nữa để bỏ chọn.
  * Danh mục / ví đã lưu trữ không hiện trong danh sách chọn.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FilterPanel(
     filter: AdvancedFilter,
@@ -113,14 +112,14 @@ fun FilterPanel(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Section(titleRes: Int, chips: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(titleRes)
-        FlowRow(
+        // Một hàng cuộn ngang: danh sách dài (nhiều ví, danh mục, nhãn) không đẩy bảng lọc dài ra
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) { chips() }
     }
 }
