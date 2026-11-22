@@ -72,6 +72,7 @@ use crate::{
             model::{Reminder, Schedule, ScheduleInput, ScheduledItem},
             repo as schedules,
         },
+        profile::{repo as profile, repo::ProfileImportReport},
         settings::repo as settings,
         snapshot::{
             model::{RestoreReport, SnapshotPreview},
@@ -145,6 +146,18 @@ impl JwpCore {
 
     pub fn set_setting(&self, key: String, value: String) -> AppResult<()> {
         settings::set(&*self.state.db()?, &key, &value, self.state.now_ms())
+    }
+
+    // ---- Hồ sơ cài đặt ----
+
+    /// Xuất tuỳ chọn giao diện / thông báo ra JSON (không gồm dữ liệu nhạy cảm).
+    pub fn export_settings_profile(&self) -> AppResult<String> {
+        profile::export(&*self.state.db()?)
+    }
+
+    /// Nhập hồ sơ cài đặt; giá trị sai hoặc khoá lạ bị bỏ qua.
+    pub fn import_settings_profile(&self, json: String) -> AppResult<ProfileImportReport> {
+        profile::import(&*self.state.db()?, &json, self.state.now_ms())
     }
 
     // ---- Ví ----
