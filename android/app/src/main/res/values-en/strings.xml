@@ -704,4 +704,5 @@
     <string name="debt_repaid_of">Repaid %1$s / %2$s</string>
     <string name="debt_settled_lent">Fully collected</string>
     <string name="debt_settled_borrowed">Fully repaid</string>
+    <string name="icon_bank_logos">Banks and e-wallets</string>
 </resources>

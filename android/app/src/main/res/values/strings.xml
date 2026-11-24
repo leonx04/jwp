@@ -704,4 +704,5 @@
     <string name="debt_repaid_of">Đã trả %1$s / %2$s</string>
     <string name="debt_settled_lent">Đã thu đủ</string>
     <string name="debt_settled_borrowed">Đã trả đủ</string>
+    <string name="icon_bank_logos">Ngân hàng và ví điện tử</string>
 </resources>

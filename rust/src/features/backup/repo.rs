@@ -44,13 +44,20 @@ pub fn apply(conn: &Connection, plan: &ImportPlan, now_ms: i64) -> AppResult<Imp
     for a in &plan.accounts {
         if accounts.contains_key(&a.legacy_id) {
             report.accounts_existing += 1;
+            // Nhập lại bản sao lưu mới: bổ sung logo cho ví chưa có biểu tượng, không đè biểu tượng người dùng đã chọn
+            if let Some(icon) = &a.icon {
+                tx.execute(
+                    "UPDATE accounts SET icon = ?1 WHERE legacy_id = ?2 AND icon IS NULL",
+                    params![icon, a.legacy_id],
+                )?;
+            }
             continue;
         }
         tx.execute(
             "INSERT INTO accounts
                 (name, kind, initial_balance, color, include_in_total, archived, sort_order,
-                 created_at, updated_at, legacy_id)
-             VALUES (?1, ?2, 0, ?3, ?4, ?5, ?6, ?7, ?7, ?8)",
+                 created_at, updated_at, legacy_id, icon)
+             VALUES (?1, ?2, 0, ?3, ?4, ?5, ?6, ?7, ?7, ?8, ?9)",
             params![
                 a.name,
                 a.kind,
@@ -59,7 +66,8 @@ pub fn apply(conn: &Connection, plan: &ImportPlan, now_ms: i64) -> AppResult<Imp
                 a.archived,
                 order,
                 now_ms,
-                a.legacy_id
+                a.legacy_id,
+                a.icon
             ],
         )?;
         accounts.insert(a.legacy_id.clone(), tx.last_insert_rowid());

@@ -160,6 +160,8 @@ pub struct OldAccount {
     pub archived: Option<bool>,
     /// Ví trả sau / thẻ tín dụng.
     pub is_credit: Option<bool>,
+    /// Khoá biểu tượng của app cũ, ví dụ `bank:TPB` (logo ngân hàng / ví điện tử).
+    pub icon: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]

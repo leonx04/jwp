@@ -48,6 +48,8 @@ pub struct PlannedAccount {
     pub name: String,
     pub kind: AccountKind,
     pub color: Option<String>,
+    /// Khoá biểu tượng mới (`bank:tpb`...), nếu app cũ dùng logo ngân hàng / ví.
+    pub icon: Option<String>,
     pub include_in_total: bool,
     pub archived: bool,
 }
@@ -257,6 +259,14 @@ fn flow_of(kind: &str) -> Option<Flow> {
     }
 }
 
+/// `bank:TPB` (app cũ) → `bank:tpb` (khoá biểu tượng của app mới). Các khoá khác của app cũ (biểu tượng
+/// Ionicons) không có tương đương nên bỏ qua; người dùng chọn lại trong app.
+fn bank_icon_key(old: Option<&str>) -> Option<String> {
+    let code = old?.trim().strip_prefix("bank:")?.to_ascii_lowercase();
+    let valid = !code.is_empty() && code.len() <= 20 && code.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit());
+    valid.then(|| format!("bank:{code}"))
+}
+
 fn plan_accounts(accounts: &[OldAccount]) -> Vec<PlannedAccount> {
     let mut seen = HashSet::new();
     accounts
@@ -267,6 +277,7 @@ fn plan_accounts(accounts: &[OldAccount]) -> Vec<PlannedAccount> {
             name: clean_name(&a.name, MAX_ACCOUNT_NAME),
             kind: infer_kind(a),
             color: check_color(a.color.as_deref()).ok().flatten(),
+            icon: bank_icon_key(a.icon.as_deref()),
             include_in_total: a.include_in_balance.unwrap_or(true),
             archived: a.archived.unwrap_or(false),
         })
@@ -1045,5 +1056,19 @@ mod tests {
         })));
         assert_eq!(plan.accounts.len(), 1);
         assert_eq!(plan.transactions.len(), 1);
+    }
+
+    #[test]
+    fn bank_logo_keys_are_carried_over_in_lowercase() {
+        let plan = plan(backup(json!({
+            "accounts": [
+                { "id": "a", "name": "TP Bank", "icon": "bank:TPB" },
+                { "id": "b", "name": "Tiền mặt", "icon": "cash-outline" },
+                { "id": "c", "name": "Lạ", "icon": "bank:" },
+                { "id": "d", "name": "Không có" }
+            ]
+        })));
+        let icons: Vec<_> = plan.accounts.iter().map(|a| a.icon.clone()).collect();
+        assert_eq!(icons, vec![Some("bank:tpb".to_owned()), None, None, None]);
     }
 }

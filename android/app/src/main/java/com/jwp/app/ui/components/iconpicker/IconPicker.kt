@@ -79,6 +79,8 @@ fun IconPicker(
     if (!expanded) return
     JwpText(text = stringResource(R.string.icon_default_hint), style = JwpTheme.type.caption, color = colors.textMuted)
     var query by remember { mutableStateOf("") }
+    // Ví: logo ngân hàng / ví điện tử đóng gói sẵn, lọc theo cùng ô tìm kiếm
+    if (onPickImage != null) BankLogoGrid(query = query, selected = selected, onSelect = onSelect)
     val results = remember(query) { searchIcons(query) }
 
     JwpTextField(
