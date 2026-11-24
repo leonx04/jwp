@@ -3,6 +3,9 @@ package com.jwp.app.feature.entry.form
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.core.data.CoreGateway
+import com.jwp.app.core.notice.Notice
+import com.jwp.app.core.notice.NoticeCenter
+import com.jwp.app.feature.budgets.list.DEFAULT_CYCLE_START_DAY
 import com.jwp.app.core.error.errorMessageRes
 import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.entry.model.EntryRequest
@@ -54,6 +57,7 @@ private class EntryData(
 class EntryFormViewModel(
     private val gateway: CoreGateway,
     private val request: EntryRequest,
+    private val notices: NoticeCenter,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(initialState())
@@ -256,7 +260,8 @@ class EntryFormViewModel(
         _state.update { it.copy(saving = true, errorRes = null) }
         viewModelScope.launch {
             try {
-                gateway.mutate { core -> write(core, current) }
+                val savedExpenseId = gateway.mutate { core -> write(core, current) }
+                savedExpenseId?.let { postBudgetAlerts(it) }
                 _state.update { it.copy(saving = false, done = true) }
             } catch (e: CancellationException) {
                 throw e
@@ -268,9 +273,20 @@ class EntryFormViewModel(
         }
     }
 
-    /** Ghi xuống lõi Rust (chạy ở luồng IO). Số tiền và phí được Rust đọc từ chuỗi người dùng gõ. */
-    private fun write(core: uniffi.jwp_core.JwpCore, s: EntryFormState) {
-        val accountId = s.effectiveAccountId ?: return
+    /** Báo nếu khoản chi vừa lưu làm ngân sách nào vượt qua mức mới. Lỗi ở bước này không làm hỏng việc lưu. */
+    private suspend fun postBudgetAlerts(transactionId: Long) {
+        val alerts = runCatching {
+            gateway.query { it.budgetAlertsForTransaction(transactionId, DEFAULT_CYCLE_START_DAY) }
+        }.getOrDefault(emptyList())
+        if (alerts.isNotEmpty()) notices.post(Notice.BudgetAlerts(alerts))
+    }
+
+    /**
+     * Ghi xuống lõi Rust (chạy ở luồng IO). Số tiền và phí được Rust đọc từ chuỗi người dùng gõ.
+     * Trả về id khoản chi vừa lưu (để kiểm tra ngân sách); chuyển tiền và thu nhập thì trả `null`.
+     */
+    private fun write(core: uniffi.jwp_core.JwpCore, s: EntryFormState): Long? {
+        val accountId = s.effectiveAccountId ?: return null
         val amount = parseAmount(s.amountText)
         val note = s.note.trim().ifEmpty { null }
         if (s.isTransfer) {
@@ -289,8 +305,9 @@ class EntryFormViewModel(
                 is EntryRequest.EditTransfer -> core.updateTransfer(request.id, input)
                 else -> core.createTransfer(input)
             }
+            return null
         } else {
-            val flow = s.flow ?: return
+            val flow = s.flow ?: return null
             val input = TransactionInput(
                 accountId = accountId,
                 categoryId = s.effectiveCategoryId,
@@ -318,6 +335,7 @@ class EntryFormViewModel(
             } else {
                 core.clearFuelLog(saved.id)
             }
+            return if (flow == Flow.EXPENSE) saved.id else null
         }
     }
 

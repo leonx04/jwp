@@ -49,7 +49,7 @@ private val SWAP_BUTTON_SIZE = 40.dp
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EntrySheet(request: EntryRequest, onClose: () -> Unit) {
-    val viewModel = appViewModel(key = "entry-${request.key}") { EntryFormViewModel(it.gateway, request) }
+    val viewModel = appViewModel(key = "entry-${request.key}") { EntryFormViewModel(it.gateway, request, it.notices) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.done) { if (state.done) onClose() }
 

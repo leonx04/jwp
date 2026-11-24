@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +68,12 @@ import com.jwp.app.feature.tags.list.TagsScreen
 import com.jwp.app.feature.shell.navigation.ShellActions
 import com.jwp.app.feature.today.TodayScreen
 import com.jwp.app.feature.today.TodayViewModel
+import com.jwp.app.core.di.LocalAppContainer
+import com.jwp.app.core.notice.Notice
+import com.jwp.app.feature.notice.NoticeBanner
+import com.jwp.app.feature.reports.flow.SalaryFlowScreen
+import com.jwp.app.feature.reports.month.MonthReportScreen
+import com.jwp.app.feature.reports.wrapped.WrappedScreen
 import com.jwp.app.feature.transactions.list.TransactionsScreen
 import com.jwp.app.feature.transactions.list.TransactionsViewModel
 import com.jwp.app.R
@@ -90,6 +97,9 @@ private const val TAB_FADE_MS = 140
  * nên đổi tab không dựng lại hay tải lại dữ liệu. Màn phủ (chi tiết ví, danh mục) và bảng trượt
  * (form nhập) nằm trên cùng.
  */
+/** Dải thông báo nằm dưới thanh tiêu đề kính. */
+private val NOTICE_TOP_OFFSET = 76.dp
+
 @Composable
 fun AppShell(preferencesViewModel: PreferencesViewModel) {
     val colors = JwpTheme.colors
@@ -105,6 +115,9 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
             showTransactionsTab = { tab = AppTab.TRANSACTIONS },
         )
     }
+    var notice by remember { mutableStateOf<Notice?>(null) }
+    val container = LocalAppContainer.current
+    LaunchedEffect(container) { container.notices.events.collect { notice = it } }
     val closeSheet = { sheet = null }
     val popRoute = { routes = routes.dropLast(1) }
 
@@ -161,6 +174,15 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
             // Màn phủ: chỉ vẽ màn trên cùng của ngăn xếp
             routes.lastOrNull()?.let { route -> RouteContent(route, actions, onBack = popRoute) }
 
+            NoticeBanner(
+                notice = notice,
+                onDismiss = { notice = null },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = NOTICE_TOP_OFFSET, start = Dimens.TopBarMargin, end = Dimens.TopBarMargin),
+            )
+
             // Bảng trượt luôn nằm trên cùng
             SheetHost(sheet, onClose = closeSheet)
         }
@@ -191,6 +213,9 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             viewModel = appViewModel { StatsViewModel(it.gateway, it.changes) },
             onOpenBudgets = { actions.openRoute(Route.Budgets) },
             onOpenBudget = { actions.openSheet(SheetRequest.BudgetForm(it)) },
+            onOpenReport = { actions.openRoute(Route.MonthReport) },
+            onOpenFlow = { actions.openRoute(Route.SalaryFlow) },
+            onOpenWrapped = { actions.openRoute(Route.Wrapped) },
         )
         AppTab.SETTINGS -> SettingsScreen(
             viewModel = preferencesViewModel,
@@ -236,6 +261,9 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
         )
         Route.Salary -> SalaryScreen(onBack = onBack)
         Route.Tet -> TetScreen(onBack = onBack)
+        Route.MonthReport -> MonthReportScreen(onBack = onBack)
+        Route.SalaryFlow -> SalaryFlowScreen(onBack = onBack)
+        Route.Wrapped -> WrappedScreen(onBack = onBack)
         Route.DataCheck -> DataCheckScreen(
             onBack = onBack,
             onOpenTransaction = { actions.openSheet(SheetRequest.Entry(EntryRequest.EditTransaction(it))) },

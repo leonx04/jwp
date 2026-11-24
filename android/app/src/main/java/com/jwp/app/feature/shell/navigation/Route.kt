@@ -25,4 +25,10 @@ sealed interface Route {
     data object Salary : Route
 
     data object Tet : Route
+
+    data object MonthReport : Route
+
+    data object SalaryFlow : Route
+
+    data object Wrapped : Route
 }

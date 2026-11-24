@@ -3,6 +3,7 @@ package com.jwp.app.core.di
 import android.content.Context
 import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.core.data.DataChanges
+import com.jwp.app.core.notice.NoticeCenter
 import java.io.File
 import kotlinx.coroutines.async
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +20,9 @@ class AppContainer(context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val changes = DataChanges()
+
+    /** Thông báo ngắn trên màn hình (vd cảnh báo ngân sách sau khi lưu khoản chi). */
+    val notices = NoticeCenter()
 
     val gateway = CoreGateway(
         core = scope.async(Dispatchers.IO) {

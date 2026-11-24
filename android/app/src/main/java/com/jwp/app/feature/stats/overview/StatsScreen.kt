@@ -2,6 +2,9 @@ package com.jwp.app.feature.stats.overview
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.jwp.app.ui.components.button.JwpChip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,8 +50,18 @@ import com.jwp.app.ui.theme.dimension.Dimens
 import uniffi.jwp_core.Transaction
 
 /** Màn Phân tích: tổng thu chi của tháng, chi theo danh mục, xu hướng, khoản lớn, ngân sách. */
+/** Lối vào các màn báo cáo từ tab Phân tích. */
+private class ReportLinks(val onReport: () -> Unit, val onFlow: () -> Unit, val onWrapped: () -> Unit)
+
 @Composable
-fun StatsScreen(viewModel: StatsViewModel, onOpenBudgets: () -> Unit, onOpenBudget: (Long) -> Unit) {
+fun StatsScreen(
+    viewModel: StatsViewModel,
+    onOpenBudgets: () -> Unit,
+    onOpenBudget: (Long) -> Unit,
+    onOpenReport: () -> Unit,
+    onOpenFlow: () -> Unit,
+    onOpenWrapped: () -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LazyColumn(
@@ -60,7 +73,7 @@ fun StatsScreen(viewModel: StatsViewModel, onOpenBudgets: () -> Unit, onOpenBudg
             is StatsUiState.Failure -> item(key = "error") {
                 ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
             }
-            is StatsUiState.Ready -> ready(current, viewModel, onOpenBudgets, onOpenBudget)
+            is StatsUiState.Ready -> ready(current, viewModel, onOpenBudgets, onOpenBudget, ReportLinks(onOpenReport, onOpenFlow, onOpenWrapped))
         }
     }
 }
@@ -70,7 +83,15 @@ private fun LazyListScope.ready(
     viewModel: StatsViewModel,
     onOpenBudgets: () -> Unit,
     onOpenBudget: (Long) -> Unit,
+    links: ReportLinks,
 ) {
+    item(key = "reports", contentType = "reports") {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            JwpChip(text = stringResource(R.string.report_title), selected = false, onClick = links.onReport)
+            JwpChip(text = stringResource(R.string.flow_chart_title), selected = false, onClick = links.onFlow)
+            JwpChip(text = stringResource(R.string.wrapped_title), selected = false, onClick = links.onWrapped)
+        }
+    }
     item(key = "month", contentType = "month") {
         MonthSwitcher(
             label = stringResource(R.string.stats_month, state.month, state.year),
