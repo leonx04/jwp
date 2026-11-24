@@ -65,3 +65,23 @@ Lịch trả nợ gắn vào khoản nợ (điều khoản vay lưu trong DB), g
 | P9-38 | (máy) Chi tiết ví → Đối chiếu | nhập số dư thật khác | thấy chênh lệch và gợi ý |
 | P9-39 | (máy) Cài đặt → Kiểm tra dữ liệu | mở | thấy các nhóm vấn đề; chạm giao dịch mẫu mở form sửa |
 | P9-40 | (máy) Chi tiết ví thẻ tín dụng | mở | thấy thẻ sao kê, hạn mức, hạn thanh toán |
+
+## Bổ sung: trả góp, gợi ý nợ, kỳ thanh toán thẻ
+- **Trả góp** (`debts/plan`, migration 0013): chia khoản nợ thành N kỳ theo tháng; kỳ nào đã trả đủ tính theo tổng đã trả luỹ kế; kỳ cuối gom phần còn lại; ngày cuối tháng giữ đúng ngày gốc (31 → 28 → 31).
+- **Gợi ý nợ** (`debts/suggest`): giao dịch có tiêu đề như "cho Hùng mượn", "vay mẹ" chưa gắn vào sổ nợ; "Thêm vào sổ nợ" biến giao dịch đó thành khoản đầu của khoản nợ (số dư ví giữ nguyên, không còn tính vào thống kê chi); "Bỏ qua" thì không gợi ý lại.
+- **Kỳ thanh toán thẻ / ví trả sau** hiện trong Kế hoạch và trong thẻ "Cần chi đến kỳ lương".
+
+| ID | Cho trước | Khi | Thì |
+|---|---|---|---|
+| P9-I01 | Nợ 1.000, 3 kỳ, mỗi kỳ 400 | dựng kỳ | 400, 400, 200 |
+| P9-I02 | Nợ 900, 10 kỳ, mỗi kỳ 500 | dựng kỳ | dừng sớm: 500, 400 |
+| P9-I03 | Đã trả 500, kỳ 400 / 400 / 400 | xem trạng thái | kỳ 1 đã trả, kỳ 2 và 3 chưa; quá hạn nếu hạn đã qua |
+| P9-I04 | Kỳ đầu 31/1 | dựng kỳ | 31/1, 28/2, 31/3 |
+| P9-I05 | Số kỳ 0 hoặc > 360, số tiền 0, ngày sai, nợ đã tất toán | lập kế hoạch | `InvalidInput` |
+| P9-I06 | Khoản nợ đi vay có kế hoạch | "cần chi đến kỳ lương" | kỳ chưa trả có hạn đến mốc được tính; khoản cho vay thì không |
+| P9-S01 | "Cho vay Hùng", "cho Anh Văn vay", "Vay mẹ", "mượn của Hùng" | nhận diện | đúng chiều và tên |
+| P9-S02 | "Phở bò", "vay", "vay 500k mua xe", câu quá dài | nhận diện | không gợi ý |
+| P9-S03 | Cho vay nhưng giao dịch là thu | gợi ý | bỏ qua (chiều tiền không khớp) |
+| P9-S04 | Chấp nhận gợi ý | thêm vào sổ nợ | số dư ví không đổi, giao dịch thành điều chỉnh, không gợi ý lại |
+| P9-S05 | (máy) Sổ nợ có giao dịch kiểu "cho vay X" | mở | hiện thẻ gợi ý; "Thêm vào sổ nợ" tạo khoản nợ |
+| P9-C01 | Thẻ còn phải trả, có hạn trước mốc lương | xem Hôm nay | có dòng "Thanh toán <thẻ>" |

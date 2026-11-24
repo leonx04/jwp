@@ -21,12 +21,13 @@ Mỗi phase có một thư mục `phase-N-tên/` gồm `README.md` ghi rõ:
 | 5 | [phase-5-complete-crud](phase-5-complete-crud/README.md) | xong (build + test; chưa kiểm trên máy thật) |
 | 5b | [phase-5b-icons-category-order](phase-5b-icons-category-order/README.md) | xong (build + test; ví đã kiểm trên máy thật) |
 | 6 | [phase-6-tags-search-suggest](phase-6-tags-search-suggest/README.md) | xong (build + test; chưa kiểm trên máy thật) |
-| 12 | [phase-12-personalization](phase-12-personalization/README.md) | đang làm: màu chủ đạo, thông báo, hồ sơ cài đặt, khoá app, lọc giao dịch, ảnh ví, cần chi đến kỳ lương đã viết và build được; chưa kiểm trên máy. Chưa có onboarding, widget |
-| 11 | [phase-11-goals-salary-tet-fuel](phase-11-goals-salary-tet-fuel/README.md) | lõi Rust xong và có test; giao diện Kotlin mới viết, chưa build |
-| 10 | [phase-10-backup-export-import](phase-10-backup-export-import/README.md) | lõi Rust xong và có test; giao diện Kotlin mới viết, chưa build |
-| 9 | [phase-9-debts-loans-checks](phase-9-debts-loans-checks/README.md) | lõi Rust xong và có test; giao diện Kotlin mới viết, chưa build |
+| 13 | [phase-13-receipt-ask](phase-13-receipt-ask/README.md) | lõi Rust có test; giao diện build được, chưa kiểm trên máy |
+| 12 | [phase-12-personalization](phase-12-personalization/README.md) | màu chủ đạo, thông báo, hồ sơ, khoá app, lọc giao dịch, ảnh ví, onboarding, widget: build được; lọc giao dịch và màu đã kiểm trên máy, còn lại chưa |
+| 11 | [phase-11-goals-salary-tet-fuel](phase-11-goals-salary-tet-fuel/README.md) | xong; thêm thống kê đổ xăng và hiệu ứng ăn mừng (Phase 12 bổ sung); build được, chưa kiểm trên máy |
+| 10 | [phase-10-backup-export-import](phase-10-backup-export-import/README.md) | xong (nhập từ app cũ đã kiểm trên máy với dữ liệu thật); chưa có khôi phục kiểu gộp, chưa nhập ngân sách / lịch từ Ivy |
+| 9 | [phase-9-debts-loans-checks](phase-9-debts-loans-checks/README.md) | xong; sổ nợ đã kiểm trên máy; trả góp, gợi ý nợ, kỳ thanh toán thẻ build được, chưa kiểm trên máy |
 | 8 | [phase-8-schedules-forecast](phase-8-schedules-forecast/README.md) | xong (build + test; đã kiểm trên máy thật: lịch, thanh toán kỳ, thẻ hôm nay còn được chi, nhập tiền, tiền tệ; thông báo nền chưa kiểm) |
-| 7 | [phase-7-budgets-stats](phase-7-budgets-stats/README.md) | xong một phần (build + test; chưa có báo cáo, Sankey, Wrapped) |
+| 7 | [phase-7-budgets-stats](phase-7-budgets-stats/README.md) | xong; báo cáo tháng, Sankey, Wrapped, cảnh báo ngân sách build được, chưa kiểm trên máy |
 
 Kịch bản gom thành CSV để chạy tự động: xem [docs/testing](../testing/README.md).
 

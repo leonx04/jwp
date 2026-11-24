@@ -54,3 +54,14 @@ Thống kê đổ xăng chưa có màn hình (lõi đã có), hiệu ứng ăn m
 | P11-32 | (máy) Cài đặt → Lương | nhập 30tr gộp → Tính | thấy thực nhận, bảo hiểm, thuế |
 | P11-33 | (máy) Cài đặt → Quỹ Tết | nhập chi dự kiến → Tính | thấy ngày Tết, số cần để dành mỗi tháng |
 | P11-34 | (máy) Form chi, tiêu đề "Đổ xăng" | nhập giá 21.350 | hiện giá lần trước, tăng/giảm, số lít ước tính; lưu rồi mở lại vẫn giữ giá |
+
+## Bổ sung: thống kê đổ xăng, ăn mừng
+- Cài đặt → Công cụ → Thống kê đổ xăng: số lần, tổng tiền và lít, giá trung bình, quãng đường, tiền và lít mỗi 100 km theo kỳ.
+- Mục tiêu tiết kiệm: khi một mục tiêu vừa đạt (lần tải này đạt mà lần trước chưa), hiện lời chúc và mưa giấy màu; lần đầu mở màn hình không ăn mừng các mục tiêu đã đạt từ trước.
+
+| ID | Cho trước | Khi | Thì |
+|---|---|---|---|
+| P11-F01 | Chưa đổ xăng nào trong kỳ | mở thống kê | báo trống |
+| P11-F02 | Hai kỳ chọn khác nhau | đổi kỳ | số liệu đổi theo |
+| P11-G01 | Mục tiêu đã đạt từ trước | mở màn hình lần đầu | không ăn mừng |
+| P11-G02 | Góp tiền làm mục tiêu đạt | quay lại | có lời chúc và mưa giấy |

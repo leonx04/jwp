@@ -41,6 +41,10 @@ P10-X2,phase-10-backup-export-import,ui,"Ngân sách có danh mục lạ, ngày 
 P10-X3,phase-10-backup-export-import,ui,Lịch trỏ ví không có / tần suất lạ / ngày sai,nhập,bỏ lịch đó và các kỳ của nó,todo
 P10-X4,phase-10-backup-export-import,ui,Khoản nợ trỏ người không có,nhập,bỏ khoản nợ và lần ghi của nó,todo
 P10-X5,phase-10-backup-export-import,ui,Nhập cùng file hai lần,nhập lần hai,không thêm gì,todo
+P10-N01,phase-10-backup-export-import,rust,"Chưa chọn thư mục tự sao lưu, 10 giao dịch trở lên",mở Hôm nay,hiện thẻ nhắc,todo
+P10-N02,phase-10-backup-export-import,rust,Đã chọn thư mục / dưới 10 giao dịch,mở Hôm nay,không nhắc,todo
+P10-N03,phase-10-backup-export-import,rust,"Bấm ""Để sau""",trước / sau 14 ngày,không nhắc / nhắc lại,todo
+P10-N04,phase-10-backup-export-import,ui,(máy) Sao lưu → Chia sẻ CSV,bấm,mở bảng chia sẻ kèm file CSV,todo
 P11-01,phase-11-goals-salary-tet-fuel,rust,"Mục tiêu 30tr, đã có 10tr, còn 100 ngày",xem tiến độ,"thiếu 20tr, 33%, còn 4 tháng, cần góp 5tr/tháng",todo
 P11-02,phase-11-goals-salary-tet-fuel,rust,"Thiếu 10 đồng, còn 3 tháng",xem tiến độ,cần góp 4 đồng/tháng (làm tròn lên),todo
 P11-03,phase-11-goals-salary-tet-fuel,rust,Mục tiêu đã đủ / quá hạn / hạn hôm nay / không hạn,xem tiến độ,xong không còn kế hoạch; quá hạn bị đánh dấu; hôm nay còn 1 tháng; không hạn thì không kế hoạch,todo
@@ -75,6 +79,10 @@ P11-31,phase-11-goals-salary-tet-fuel,ui,(máy) Mở mục tiêu góp tay,góp 5
 P11-32,phase-11-goals-salary-tet-fuel,ui,(máy) Cài đặt → Lương,nhập 30tr gộp → Tính,"thấy thực nhận, bảo hiểm, thuế",todo
 P11-33,phase-11-goals-salary-tet-fuel,ui,(máy) Cài đặt → Quỹ Tết,nhập chi dự kiến → Tính,"thấy ngày Tết, số cần để dành mỗi tháng",todo
 P11-34,phase-11-goals-salary-tet-fuel,ui,"(máy) Form chi, tiêu đề ""Đổ xăng""",nhập giá 21.350,"hiện giá lần trước, tăng/giảm, số lít ước tính; lưu rồi mở lại vẫn giữ giá",todo
+P11-F01,phase-11-goals-salary-tet-fuel,rust,Chưa đổ xăng nào trong kỳ,mở thống kê,báo trống,todo
+P11-F02,phase-11-goals-salary-tet-fuel,rust,Hai kỳ chọn khác nhau,đổi kỳ,số liệu đổi theo,todo
+P11-G01,phase-11-goals-salary-tet-fuel,ui,Mục tiêu đã đạt từ trước,mở màn hình lần đầu,không ăn mừng,todo
+P11-G02,phase-11-goals-salary-tet-fuel,rust,Góp tiền làm mục tiêu đạt,quay lại,có lời chúc và mưa giấy,todo
 P12-01,phase-12-personalization,rust,Không chọn màu,áp màu chủ đạo,giữ nguyên bộ màu chủ đề,todo
 P12-02,phase-12-personalization,rust,Chọn vàng sáng / chàm đậm,áp màu,chữ trên nền là tối / trắng,todo
 P12-03,phase-12-personalization,rust,Giao diện tối,áp màu,màu được pha sáng hơn gốc,todo
@@ -83,7 +91,7 @@ P12-05,phase-12-personalization,ui,(máy) Cài đặt → chọn một màu,quay
 P12-06,phase-12-personalization,ui,Hồ sơ có giá trị sai và khoá lạ,nhập,"chỉ giá trị hợp lệ được áp, còn lại đếm là bỏ qua",todo
 P12-07,phase-12-personalization,rust,Cài đặt có PIN và thư mục sao lưu,xuất hồ sơ,file không chứa PIN hay thư mục,todo
 P12-08,phase-12-personalization,ui,File không phải hồ sơ / bản mới hơn,nhập,"`InvalidInput`, không đổi gì",todo
-P12-09,phase-12-personalization,rust,PIN 6 số,băm rồi kiểm tra,"đúng PIN khớp, sai thì không; chuỗi lưu không chứa PIN; hai lần băm cho kết quả khác nhau",todo
+P12-09,phase-12-personalization,rust,PIN 6 số,băm rồi kiểm tra,"đúng PIN khớp, sai thì không; chuỗi lưu không chứa PIN; hai lần băm khác nhau",todo
 P12-10,phase-12-personalization,rust,Chuỗi băm sai định dạng,kiểm tra,"không khớp, không ném lỗi",todo
 P12-11,phase-12-personalization,rust,Rời app 14 / 15 giây,quay lại,không khoá / khoá lại,todo
 P12-12,phase-12-personalization,ui,Sai PIN 5 lần,nhập lần thứ 6 trong 30 giây,bị chặn; sau 30 giây nhập lại được,todo
@@ -96,6 +104,36 @@ P12-18,phase-12-personalization,ui,Ảnh bất kỳ,chọn làm biểu tượng 
 P12-19,phase-12-personalization,ui,(máy) Form ví → Chọn ảnh,lưu,"danh sách và chi tiết ví hiện ảnh; ""Bỏ ảnh"" về biểu tượng mặc định",todo
 P12-20,phase-12-personalization,rust,Có khoản chi định kỳ trước và sau ngày nhận lương,xem Hôm nay,"chỉ khoản chưa trả đến mốc lương, quá hạn lên trước, có tổng",todo
 P12-21,phase-12-personalization,rust,Khoản thu hoặc đã trả hoặc quá mốc,xem thẻ,không hiện,todo
+P12-22,phase-12-personalization,rust,"Chưa có ví nào, chưa qua màn chào",mở app,hiện onboarding; chọn ví + số dư → tạo đúng ví; bỏ qua → vào app,todo
+P12-23,phase-12-personalization,rust,Đã có ví,mở app,"không hiện onboarding, kể cả sau khi xoá hết ví",todo
+P12-24,phase-12-personalization,rust,Chọn ví nhưng số dư gõ sai,hoàn tất,"báo lỗi, không ví nào được tạo",todo
+P12-25,phase-12-personalization,ui,"Hai ngân sách, một vượt",chọn cho widget,ngân sách vượt; hạn mức 0 bị bỏ; phần trăm tối đa 999,todo
+P12-26,phase-12-personalization,ui,"(máy) Thêm widget ""Hôm nay còn được chi""",thêm khoản chi,"widget cập nhật sau khoảng 1,5 giây; bật ""Ẩn số dư"" thì che số",todo
+P13-R01,phase-13-receipt-ask,rust,"Biên lai chuyển khoản có số tiền, người nhận, nội dung, mã GD, thời gian, phí miễn phí, số dư",đọc,đúng từng trường; số dư không bị nhầm là số tiền,todo
+P13-R02,phase-13-receipt-ask,rust,"Có số dư 9.999.999 và số tiền 200.000, số tiền bằng chữ",đọc,số tiền là 200.000,todo
+P13-R03,phase-13-receipt-ask,rust,Phí giao dịch 3.300,đọc,"phí 3.300, số tiền chính vẫn đúng",todo
+P13-R04,phase-13-receipt-ask,rust,"Dấu ""+"" và ""Người chuyển""",đọc,khoản thu; đối tác là người chuyển,todo
+P13-R05,phase-13-receipt-ask,rust,"`l50.ooo`, `21/11/2O26`",đọc,150.000; ngày 21/11/2026,todo
+P13-R06,phase-13-receipt-ask,rust,Nhãn và giá trị ở hai hàng,đọc,ghép đúng,todo
+P13-R07,phase-13-receipt-ask,rust,"Số tài khoản, mã giao dịch dài",đọc,không bị coi là tiền,todo
+P13-R08,phase-13-receipt-ask,rust,"Ngày `05-11-2026 09:30`, `2026-11-05`, `05/11/26`; ngày 31/02 hoặc ở tương lai",đọc,đúng ngày giờ; ngày sai hoặc chưa tới thì bỏ,todo
+P13-R09,phase-13-receipt-ask,rust,"""SPayLater"", ""Nạp tiền vào ví""",đọc,"cờ trả sau, cờ nạp tiền",todo
+P13-R10,phase-13-receipt-ask,rust,"Nguồn tiền ""Techcombank"" / ""Ví MoMo""",khớp ví,khớp ví có tên đó; tên dài nhất thắng; tên dưới 3 ký tự không khớp,todo
+P13-R11,phase-13-receipt-ask,rust,"Hoá đơn siêu thị ""Tổng cộng 88.500, tiền khách đưa 100.000""",đọc,88.500,todo
+P13-R12,phase-13-receipt-ask,rust,Chữ rỗng hoặc không có số tiền; số quá lớn,đọc,"không có số tiền, độ tin cậy 0",todo
+P13-R13,phase-13-receipt-ask,rust,Các dòng OCR lệch nhẹ theo chiều dọc,ghép hàng,"cùng hàng nối bằng 3 dấu cách, từ trên xuống, trái sang phải",todo
+P13-R14,phase-13-receipt-ask,ui,(máy) Quét biên lai → chọn ảnh chụp màn hình chuyển khoản,quét,"mở form với số tiền, tiêu đề, ngày, ví đã điền",todo
+P13-R15,phase-13-receipt-ask,ui,(máy) Quét lại biên lai đã nhập,quét,"hỏi ""Vẫn nhập?""",todo
+P13-A01,phase-13-receipt-ask,rust,"""Tháng này tôi chi bao nhiêu?""",hỏi,"chi, tháng này",todo
+P13-A02,phase-13-receipt-ask,rust,"""Tháng này ăn uống hết bao nhiêu?""",hỏi,"chi, danh mục Ăn uống (dài nhất thắng so với ""ăn"")",todo
+P13-A03,phase-13-receipt-ask,rust,"""Tháng 12 chi bao nhiêu"" khi hôm nay là 21/11",hỏi,tháng 12 năm trước,todo
+P13-A04,phase-13-receipt-ask,rust,"""Hôm nay còn được chi bao nhiêu""",hỏi,số còn được chi,todo
+P13-A05,phase-13-receipt-ask,rust,"""Ai nợ tôi"" / ""Tôi nợ ai""",hỏi,đúng chiều nợ,todo
+P13-A06,phase-13-receipt-ask,rust,"""Số dư momo"" / ""Tổng số dư""",hỏi,số dư ví / tổng,todo
+P13-A07,phase-13-receipt-ask,rust,"""Tháng này đổ xăng hết bao nhiêu""",hỏi,"từ khoá ""do xang""",todo
+P13-A08,phase-13-receipt-ask,rust,"""Xin chào"", chuỗi rỗng",hỏi,không hiểu,todo
+P13-A09,phase-13-receipt-ask,rust,"Ví không tính vào tổng, khoản điều chỉnh",hỏi tổng chi,không tính; hỏi đúng ví đó thì tính,todo
+P13-A10,phase-13-receipt-ask,ui,(máy) Phân tích → Hỏi đáp → gõ câu hỏi,hỏi,"hiện câu trả lời bằng chữ, giữ lịch sử 6 câu gần nhất",todo
 P2-01,phase-2-wallets-transactions,rust,Chưa có ví,"tạo ví ""Tiền mặt"" số dư ban đầu 100.000",số dư ví là 100.000,todo
 P2-02,phase-2-wallets-transactions,rust,Ví số dư 100.000,thêm thu 500.000 và chi 120.000,số dư 480.000,todo
 P2-03,phase-2-wallets-transactions,rust,"Hai ví A, B",thêm thu cho A,số dư B không đổi,todo
@@ -204,6 +242,20 @@ P7-18,phase-7-budgets-stats,rust,4 khoản chi và 1 khoản thu,"khoản chi l�
 P7-19,phase-7-budgets-stats,ui,(máy) Có giao dịch trong tháng,mở tab Phân tích,"thấy biểu đồ tròn, cột, khoản lớn",todo
 P7-20,phase-7-budgets-stats,ui,(máy) Tab Phân tích,bấm mũi tên tháng trước,"số liệu đổi theo tháng; tháng này không có nút ""tháng sau""",todo
 P7-21,phase-7-budgets-stats,ui,(máy) Phân tích → Quản lý,"thêm ngân sách ""Ăn uống"" 3tr",thanh tiến độ hiện đúng số đã chi,todo
+P7-R01,phase-7-budgets-stats,rust,"Thu 12tr, chi 5tr tháng 11; chi 1tr tháng 10",báo cáo tháng 11,"tiết kiệm 58%, chi tăng 400%, số ngày có chi và ngày lớn nhất đúng",todo
+P7-R02,phase-7-budgets-stats,rust,Tháng đang diễn ra / đã qua,chi trung bình mỗi ngày,chia theo số ngày đã qua / số ngày của tháng,todo
+P7-R03,phase-7-budgets-stats,rust,"Khoản điều chỉnh số dư, ví không tính vào tổng",báo cáo,không được tính,todo
+P7-R04,phase-7-budgets-stats,rust,"Tháng 0, 13 hoặc năm 1800",báo cáo,`InvalidInput`,todo
+P7-R05,phase-7-budgets-stats,rust,"Thu 1000, chi 600 + 100",Sankey,có nút còn lại 300; vào = ra ở nút giữa,todo
+P7-R06,phase-7-budgets-stats,rust,"Chi 800, thu 500",Sankey,"có nút ""chi vượt thu"" 300, không có ""còn lại""",todo
+P7-R07,phase-7-budgets-stats,rust,9 danh mục chi,Sankey,"giữ 5 lớn nhất, 4 còn lại gom thành ""khác""",todo
+P7-R08,phase-7-budgets-stats,rust,"Chi ở thứ hai và thứ hai tuần sau, hôm nay 30/11",Wrapped,thứ chi nhiều nhất là thứ hai; chuỗi không chi đúng; chỉ tính đến hôm nay,todo
+P7-R09,phase-7-budgets-stats,rust,"Khoảng rỗng, ngược hoặc dài hơn 10 năm",Wrapped / Sankey,`InvalidInput`,todo
+P7-R10,phase-7-budgets-stats,rust,"Ngân sách 1.000, đã chi 500",thêm khoản 350 (85%),"cảnh báo ""sắp hết""; thêm khoản 10 nữa thì không báo lại",todo
+P7-R11,phase-7-budgets-stats,rust,Khoản chi làm vượt ngay,lưu,"cảnh báo ""vượt""",todo
+P7-R12,phase-7-budgets-stats,rust,"Thu nhập, danh mục khác, kỳ cũ",lưu,không có cảnh báo,todo
+P7-R13,phase-7-budgets-stats,ui,(máy) Phân tích → Báo cáo tháng / Dòng chảy / Tổng kết,mở,"hiện đúng số, chuyển tháng được",todo
+P7-R14,phase-7-budgets-stats,ui,(máy) Lưu khoản chi làm ngân sách sắp hết,lưu,dải thông báo xuất hiện ở đầu màn hình,todo
 P8-01,phase-8-schedules-forecast,rust,Lặp hằng ngày mỗi 3 ngày từ 1/11,sinh kỳ 1–10/11,"1, 4, 7, 10",todo
 P8-02,phase-8-schedules-forecast,rust,Hằng tuần Thứ Hai và Thứ Sáu,sinh kỳ trong 2 tuần,"đúng các thứ, kỳ trước ngày bắt đầu bị bỏ",todo
 P8-03,phase-8-schedules-forecast,rust,"Hằng tuần, mỗi 2 tuần",sinh kỳ,cách nhau 14 ngày,todo
@@ -244,6 +296,12 @@ P8-37,phase-8-schedules-forecast,ui,"(máy) Lịch nhắc trước 1 ngày, gi�
 P8-38,phase-8-schedules-forecast,ui,"(máy) Form nhập, ô số tiền",gõ `1500000`,hiện `1.500.000`; gõ `50k` hiện nguyên `50k`,todo
 P8-39,phase-8-schedules-forecast,ui,(máy) Cài đặt → Tiền tệ,chọn `$` rồi `₫`,mọi số tiền đổi ký hiệu và quay lại đúng,todo
 P8-40,phase-8-schedules-forecast,ui,(máy) Cài app bản release,mở app,không crash khi khởi động (WorkManager),todo
+P8-N01,phase-8-schedules-forecast,rust,Giờ yên lặng 22:00–07:00,"23:00, 06:59, 07:00, 12:00","yên lặng, yên lặng, không, không",todo
+P8-N02,phase-8-schedules-forecast,rust,Giờ yên lặng bắt đầu = kết thúc hoặc sai định dạng,bất kỳ lúc nào,không yên lặng,todo
+P8-N03,phase-8-schedules-forecast,rust,Báo cáo sáng 08:00,07:59 / 08:00; đã gửi hôm nay,không / có; không gửi lại,todo
+P8-N04,phase-8-schedules-forecast,rust,Báo cáo sáng tắt hoặc nhắc nhở tắt,quá giờ hẹn,không gửi,todo
+P8-N05,phase-8-schedules-forecast,ui,"(máy) Có khoản đến hạn, bấm ""Hoãn 1 ngày"" trên thông báo",bấm,"kỳ dời sang ngày mai, thông báo tắt",todo
+P8-N06,phase-8-schedules-forecast,ui,"(máy) Bấm ""Đã trả""",bấm,"ghi giao dịch theo số của lịch, kỳ thành đã trả",todo
 P9-01,phase-9-debts-loans-checks,rust,Hai khoản nợ cùng tên khác dấu/hoa,tạo,dùng chung một người,todo
 P9-02,phase-9-debts-loans-checks,rust,Cho vay 300k có chọn ví,tạo,số dư ví giảm 300k; giao dịch không tính vào thống kê chi,todo
 P9-03,phase-9-debts-loans-checks,rust,Đi vay 200k có chọn ví,tạo,số dư ví tăng 200k,todo
@@ -284,3 +342,15 @@ P9-37,phase-9-debts-loans-checks,ui,(máy) Cài đặt → Máy tính khoản va
 P9-38,phase-9-debts-loans-checks,ui,(máy) Chi tiết ví → Đối chiếu,nhập số dư thật khác,thấy chênh lệch và gợi ý,todo
 P9-39,phase-9-debts-loans-checks,ui,(máy) Cài đặt → Kiểm tra dữ liệu,mở,thấy các nhóm vấn đề; chạm giao dịch mẫu mở form sửa,todo
 P9-40,phase-9-debts-loans-checks,ui,(máy) Chi tiết ví thẻ tín dụng,mở,"thấy thẻ sao kê, hạn mức, hạn thanh toán",todo
+P9-I01,phase-9-debts-loans-checks,rust,"Nợ 1.000, 3 kỳ, mỗi kỳ 400",dựng kỳ,"400, 400, 200",todo
+P9-I02,phase-9-debts-loans-checks,rust,"Nợ 900, 10 kỳ, mỗi kỳ 500",dựng kỳ,"dừng sớm: 500, 400",todo
+P9-I03,phase-9-debts-loans-checks,rust,"Đã trả 500, kỳ 400 / 400 / 400",xem trạng thái,"kỳ 1 đã trả, kỳ 2 và 3 chưa; quá hạn nếu hạn đã qua",todo
+P9-I04,phase-9-debts-loans-checks,rust,Kỳ đầu 31/1,dựng kỳ,"31/1, 28/2, 31/3",todo
+P9-I05,phase-9-debts-loans-checks,rust,"Số kỳ 0 hoặc > 360, số tiền 0, ngày sai, nợ đã tất toán",lập kế hoạch,`InvalidInput`,todo
+P9-I06,phase-9-debts-loans-checks,rust,Khoản nợ đi vay có kế hoạch,"""cần chi đến kỳ lương""",kỳ chưa trả có hạn đến mốc được tính; khoản cho vay thì không,todo
+P9-S01,phase-9-debts-loans-checks,rust,"""Cho vay Hùng"", ""cho Anh Văn vay"", ""Vay mẹ"", ""mượn của Hùng""",nhận diện,đúng chiều và tên,todo
+P9-S02,phase-9-debts-loans-checks,rust,"""Phở bò"", ""vay"", ""vay 500k mua xe"", câu quá dài",nhận diện,không gợi ý,todo
+P9-S03,phase-9-debts-loans-checks,rust,Cho vay nhưng giao dịch là thu,gợi ý,bỏ qua (chiều tiền không khớp),todo
+P9-S04,phase-9-debts-loans-checks,rust,Chấp nhận gợi ý,thêm vào sổ nợ,"số dư ví không đổi, giao dịch thành điều chỉnh, không gợi ý lại",todo
+P9-S05,phase-9-debts-loans-checks,ui,"(máy) Sổ nợ có giao dịch kiểu ""cho vay X""",mở,"hiện thẻ gợi ý; ""Thêm vào sổ nợ"" tạo khoản nợ",todo
+P9-C01,phase-9-debts-loans-checks,rust,"Thẻ còn phải trả, có hạn trước mốc lương",xem Hôm nay,"có dòng ""Thanh toán <thẻ>""",todo

@@ -57,3 +57,14 @@ Importer nay nhập thêm nhãn (gắn vào giao dịch), ngân sách (danh mụ
 | P10-X3 | Lịch trỏ ví không có / tần suất lạ / ngày sai | nhập | bỏ lịch đó và các kỳ của nó |
 | P10-X4 | Khoản nợ trỏ người không có | nhập | bỏ khoản nợ và lần ghi của nó |
 | P10-X5 | Nhập cùng file hai lần | nhập lần hai | không thêm gì |
+
+## Bổ sung: nhắc bật tự sao lưu, chia sẻ CSV
+- Thẻ ở màn Hôm nay nhắc bật tự sao lưu khi đã có từ 10 giao dịch mà chưa chọn thư mục; "Để sau" ẩn 14 ngày.
+- Nút "Chia sẻ CSV" ghi file tạm vào `cache/share/` rồi mở bảng chia sẻ của hệ thống (FileProvider chỉ mở đúng thư mục đó).
+
+| ID | Cho trước | Khi | Thì |
+|---|---|---|---|
+| P10-N01 | Chưa chọn thư mục tự sao lưu, 10 giao dịch trở lên | mở Hôm nay | hiện thẻ nhắc |
+| P10-N02 | Đã chọn thư mục / dưới 10 giao dịch | mở Hôm nay | không nhắc |
+| P10-N03 | Bấm "Để sau" | trước / sau 14 ngày | không nhắc / nhắc lại |
+| P10-N04 | (máy) Sao lưu → Chia sẻ CSV | bấm | mở bảng chia sẻ kèm file CSV |

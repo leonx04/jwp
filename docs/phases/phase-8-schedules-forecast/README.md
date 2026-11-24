@@ -68,3 +68,18 @@ Lịch chuyển tiền giữa hai ví, trả góp, hoá đơn ví trả sau (pha
 | P8-38 | (máy) Form nhập, ô số tiền | gõ `1500000` | hiện `1.500.000`; gõ `50k` hiện nguyên `50k` |
 | P8-39 | (máy) Cài đặt → Tiền tệ | chọn `$` rồi `₫` | mọi số tiền đổi ký hiệu và quay lại đúng |
 | P8-40 | (máy) Cài app bản release | mở app | không crash khi khởi động (WorkManager) |
+
+## Bổ sung: thông báo nâng cao
+- **Báo cáo buổi sáng** (mặc định tắt): đến giờ hẹn, báo số còn được chi hôm nay và các khoản cần chi đến kỳ lương; mỗi ngày một lần.
+- **Giờ yên lặng** (mặc định tắt): không báo trong khoảng đã chọn, kể cả qua nửa đêm; thông báo đến ngay khi hết giờ yên lặng.
+- **Nút hành động** trên thông báo nhắc hạn: "Đã trả / Đã nhận" (không có với khoản ước tính) và "Hoãn 1 ngày".
+- Việc nền kiểm tra mỗi giờ (trước đây ba giờ) để bắt đúng giờ hẹn.
+
+| ID | Cho trước | Khi | Thì |
+|---|---|---|---|
+| P8-N01 | Giờ yên lặng 22:00–07:00 | 23:00, 06:59, 07:00, 12:00 | yên lặng, yên lặng, không, không |
+| P8-N02 | Giờ yên lặng bắt đầu = kết thúc hoặc sai định dạng | bất kỳ lúc nào | không yên lặng |
+| P8-N03 | Báo cáo sáng 08:00 | 07:59 / 08:00; đã gửi hôm nay | không / có; không gửi lại |
+| P8-N04 | Báo cáo sáng tắt hoặc nhắc nhở tắt | quá giờ hẹn | không gửi |
+| P8-N05 | (máy) Có khoản đến hạn, bấm "Hoãn 1 ngày" trên thông báo | bấm | kỳ dời sang ngày mai, thông báo tắt |
+| P8-N06 | (máy) Bấm "Đã trả" | bấm | ghi giao dịch theo số của lịch, kỳ thành đã trả |

@@ -41,3 +41,27 @@ Báo cáo tháng, dòng chảy đồng lương (Sankey), tổng kết kỳ "Wrap
 | P7-19 | (máy) Có giao dịch trong tháng | mở tab Phân tích | thấy biểu đồ tròn, cột, khoản lớn |
 | P7-20 | (máy) Tab Phân tích | bấm mũi tên tháng trước | số liệu đổi theo tháng; tháng này không có nút "tháng sau" |
 | P7-21 | (máy) Phân tích → Quản lý | thêm ngân sách "Ăn uống" 3tr | thanh tiến độ hiện đúng số đã chi |
+
+## Bổ sung: báo cáo, Sankey, Wrapped, cảnh báo ngân sách
+Lõi `features/reports` và `features/budgets/alerts`; giao diện `feature/reports/{month,flow,wrapped}`, chip lối vào ở tab Phân tích.
+- **Báo cáo tháng**: thu / chi / chênh lệch, tỉ lệ tiết kiệm, so với tháng trước, chi trung bình mỗi ngày, số ngày có chi, ngày chi nhiều nhất, danh mục chi nhiều nhất, khoản chi lớn.
+- **Dòng chảy đồng lương (Sankey)**: nguồn thu → tổng → nơi tiêu và phần còn lại; chi vượt thu thì có nút "lấy từ số dư"; danh mục nhỏ gom vào "khác". Bố cục tính ở `SankeyLayout` (thuần, có test).
+- **Wrapped**: tháng này / tháng trước / 3 tháng / năm nay; danh mục chi nhiều nhất, khoản chi lớn nhất, ngày và thứ chi nhiều nhất, chuỗi ngày không chi dài nhất, khoản hay gặp nhất.
+- **Cảnh báo ngân sách**: ngay sau khi lưu khoản chi, nếu nó đẩy một ngân sách qua mức "sắp hết" (80%) hoặc "vượt" thì hiện dải thông báo; không báo lại khi vẫn ở cùng mức.
+
+| ID | Cho trước | Khi | Thì |
+|---|---|---|---|
+| P7-R01 | Thu 12tr, chi 5tr tháng 11; chi 1tr tháng 10 | báo cáo tháng 11 | tiết kiệm 58%, chi tăng 400%, số ngày có chi và ngày lớn nhất đúng |
+| P7-R02 | Tháng đang diễn ra / đã qua | chi trung bình mỗi ngày | chia theo số ngày đã qua / số ngày của tháng |
+| P7-R03 | Khoản điều chỉnh số dư, ví không tính vào tổng | báo cáo | không được tính |
+| P7-R04 | Tháng 0, 13 hoặc năm 1800 | báo cáo | `InvalidInput` |
+| P7-R05 | Thu 1000, chi 600 + 100 | Sankey | có nút còn lại 300; vào = ra ở nút giữa |
+| P7-R06 | Chi 800, thu 500 | Sankey | có nút "chi vượt thu" 300, không có "còn lại" |
+| P7-R07 | 9 danh mục chi | Sankey | giữ 5 lớn nhất, 4 còn lại gom thành "khác" |
+| P7-R08 | Chi ở thứ hai và thứ hai tuần sau, hôm nay 30/11 | Wrapped | thứ chi nhiều nhất là thứ hai; chuỗi không chi đúng; chỉ tính đến hôm nay |
+| P7-R09 | Khoảng rỗng, ngược hoặc dài hơn 10 năm | Wrapped / Sankey | `InvalidInput` |
+| P7-R10 | Ngân sách 1.000, đã chi 500 | thêm khoản 350 (85%) | cảnh báo "sắp hết"; thêm khoản 10 nữa thì không báo lại |
+| P7-R11 | Khoản chi làm vượt ngay | lưu | cảnh báo "vượt" |
+| P7-R12 | Thu nhập, danh mục khác, kỳ cũ | lưu | không có cảnh báo |
+| P7-R13 | (máy) Phân tích → Báo cáo tháng / Dòng chảy / Tổng kết | mở | hiện đúng số, chuyển tháng được |
+| P7-R14 | (máy) Lưu khoản chi làm ngân sách sắp hết | lưu | dải thông báo xuất hiện ở đầu màn hình |
