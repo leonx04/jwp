@@ -70,6 +70,7 @@ use crate::{
             model::{LoanInput, LoanSchedule},
         },
         quickadd::{logic as quickadd_logic, model::QuickEntry},
+        receipt::{logic as receipt_logic, model::ReceiptDraft},
         reconcile::{model::ReconcileResult, repo as reconcile},
         salary::{
             logic as salary_logic,
@@ -158,6 +159,22 @@ impl JwpCore {
 
     pub fn set_setting(&self, key: String, value: String) -> AppResult<()> {
         settings::set(&*self.state.db()?, &key, &value, self.state.now_ms())
+    }
+
+    // ---- Biên lai (OCR) ----
+
+    /// Đọc chữ OCR của biên lai thành bản nháp giao dịch (số tiền, chiều, người nhận, ngày, mã giao dịch...).
+    pub fn parse_receipt_text(&self, text: String) -> ReceiptDraft {
+        receipt_logic::parse(&text, self.state.now_ms())
+    }
+
+    /// Ví khớp với chữ mô tả nguồn tiền trên biên lai.
+    pub fn match_receipt_account(&self, source_text: String) -> AppResult<Option<i64>> {
+        let accounts: Vec<(i64, String)> = accounts::list(&*self.state.db()?, false)?
+            .into_iter()
+            .map(|a| (a.id, a.name))
+            .collect();
+        Ok(receipt_logic::match_account(&source_text, &accounts))
     }
 
     // ---- Hỏi đáp tiếng Việt ----
