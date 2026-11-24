@@ -2,6 +2,7 @@ package com.jwp.app.feature.receipt.scan
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -21,6 +22,8 @@ import kotlinx.coroutines.launch
 import uniffi.jwp_core.Flow
 import uniffi.jwp_core.ReceiptDraft
 import uniffi.jwp_core.TransactionFilter
+
+private const val TAG = "ReceiptScan"
 
 /** Trạng thái quét biên lai. */
 @Immutable
@@ -93,6 +96,7 @@ class ReceiptScanViewModel(private val gateway: CoreGateway) : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                Log.e(TAG, "Quét biên lai thất bại", e)
                 _state.update { ReceiptScanState(errorRes = R.string.receipt_failed) }
             }
         }

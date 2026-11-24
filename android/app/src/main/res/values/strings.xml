@@ -695,4 +695,6 @@
     <string name="widget_until">Đến %1$d/%2$d (còn %3$d ngày)</string>
     <string name="widget_budget">Ngân sách %1$s: %2$d%%</string>
     <string name="widget_open_app">Mở app</string>
+    <string name="add_menu_paste_receipt">Dán ảnh biên lai</string>
+    <string name="add_menu_manual">Thêm giao dịch</string>
 </resources>

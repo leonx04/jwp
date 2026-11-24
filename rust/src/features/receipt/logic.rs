@@ -140,7 +140,7 @@ const LABELS: &[(Label, &[&str])] = &[
         Label::Amount,
         &[
             "so tien giao dich", "so tien thanh toan", "so tien chuyen khoan", "so tien chuyen", "so tien gd",
-            "so tien", "gia tri giao dich", "gia tri", "amount", "st",
+            "so tien", "gia tri giao dich", "gia tri", "amount", "st", "gd",
         ],
     ),
     (Label::Category, &["danh muc", "phan loai", "loai chi tieu"]),
@@ -153,7 +153,7 @@ const LABELS: &[(Label, &[&str])] = &[
         Label::Source,
         &[
             "nguon tien", "tai khoan nguon", "tu tai khoan", "tu vi", "phuong thuc thanh toan", "hinh thuc thanh toan",
-            "thanh toan bang", "thanh toan qua", "thanh toan tu", "nguon thanh toan", "tai khoan the",
+            "thanh toan bang", "thanh toan qua", "thanh toan tu", "nguon thanh toan", "tai khoan the", "tai khoan/the",
         ],
     ),
     (
@@ -164,7 +164,7 @@ const LABELS: &[(Label, &[&str])] = &[
             "doi tac", "thanh toan cho", "diem ban",
         ],
     ),
-    (Label::SenderName, &["ten nguoi chuyen", "nguoi chuyen", "nguoi gui", "ten tai khoan chuyen"]),
+    (Label::SenderName, &["ten nguoi chuyen", "nguoi chuyen", "nguoi gui", "ten tai khoan chuyen", "tu:"]),
     (
         Label::Ref,
         &[
@@ -177,7 +177,7 @@ const LABELS: &[(Label, &[&str])] = &[
         Label::Content,
         &[
             "noi dung chuyen khoan", "noi dung chuyen tien", "noi dung giao dich", "noi dung thanh toan", "noi dung",
-            "loi nhan", "tin nhan", "dien giai", "mo ta", "ghi chu", "message", "chi tiet giao dich", "don hang", "san pham",
+            "nd:", "loi nhan", "tin nhan", "dien giai", "mo ta", "ghi chu", "message", "chi tiet giao dich", "don hang", "san pham",
         ],
     ),
     (Label::Service, &["dich vu", "loai giao dich", "loai dich vu"]),
@@ -489,7 +489,7 @@ fn pick_fee(all: &[Candidate], rows: &[Row], tags: &[Tagged]) -> Option<i64> {
         return Some(c.value);
     }
     let free = tags.iter().enumerate().any(|(i, t)| {
-        t.label == Some(Label::Fee) && {
+        matches!(t.label, Some(Label::Fee | Label::Total)) && {
             let norm = text_of(&rows[i.min(rows.len() - 1)].folded);
             norm.contains("mien phi") || norm.contains("free") || norm.contains("khong mat phi")
         }
@@ -560,7 +560,7 @@ fn find_date(fixed: &[char], now_ms: i64) -> Option<(Date, Option<u32>)> {
 /// Giờ `h:mm` (hoặc `hh:mm:ss`) trong khoảng ngắn quanh vị trí `near` (trước hoặc sau ngày).
 fn find_time(fixed: &[char], near: usize) -> Option<u32> {
     let n = fixed.len();
-    let from = near.saturating_sub(10);
+    let from = near.saturating_sub(24);
     let to = (near + 12).min(n);
     for i in from..to {
         if fixed[i] != ':' || i == 0 || i + 2 >= n {
@@ -609,6 +609,18 @@ fn first_value(tags: &[Tagged], label: Label) -> Option<String> {
     tags.iter()
         .find(|t| t.label == Some(label) && !t.value.is_empty() && letters(&t.value) >= 2)
         .map(|t| t.value.clone())
+}
+
+/// Tên người / cửa hàng: nhiều chỗ cùng nhãn thì lấy chỗ đầy đủ nhất (tiêu đề MoMo hay bị cắt xuống dòng,
+/// còn dòng "Người nhận" thì đủ tên). Bỏ dấu gạch / ngăn cách thừa ở cuối ("NGUYEN VAN A -").
+fn best_name(tags: &[Tagged], label: Label) -> Option<String> {
+    let mut best: Option<&Tagged> = None;
+    for t in tags.iter().filter(|t| t.label == Some(label) && letters(&t.value) >= 2) {
+        if best.is_none_or(|b| letters(&t.value) > letters(&b.value)) {
+            best = Some(t);
+        }
+    }
+    best.map(|t| t.value.trim_end_matches(|c: char| c.is_whitespace() || "-–|:".contains(c)).to_owned())
 }
 
 /// Mã giao dịch: từ đầu tiên dài ≥ 6 ký tự chữ-số có chứa chữ số.
@@ -668,7 +680,8 @@ fn detect_kind(rows: &[Row], tags: &[Tagged], sign: Option<char>) -> Option<Flow
 
 /// Đọc chữ OCR của một biên lai. `now_ms` để loại ngày ở tương lai (đọc sai).
 pub fn parse(text: &str, now_ms: i64) -> ReceiptDraft {
-    let rows: Vec<Row> = text.lines().map(str::trim).filter(|l| !l.is_empty()).map(make_row).collect();
+    // SMS ngân hàng ngăn các mục bằng '|' ("GD: +500,000VND | SD: ... | TU: ..."): mỗi mục là một hàng
+    let rows: Vec<Row> = text.lines().flat_map(|l| l.split('|')).map(str::trim).filter(|l| !l.is_empty()).map(make_row).collect();
     if rows.is_empty() {
         return ReceiptDraft {
             amount: None,
@@ -737,8 +750,8 @@ pub fn parse(text: &str, now_ms: i64) -> ReceiptDraft {
     let occurred_at = occurred_at.filter(|ms| *ms <= now_ms + 86_400_000 + VN_OFFSET_MS);
 
     let counterparty = match kind {
-        Some(Flow::Income) => first_value(&tags, Label::SenderName).or_else(|| first_value(&tags, Label::ReceiverName)),
-        _ => first_value(&tags, Label::ReceiverName).or_else(|| first_value(&tags, Label::SenderName)),
+        Some(Flow::Income) => best_name(&tags, Label::SenderName).or_else(|| best_name(&tags, Label::ReceiverName)),
+        _ => best_name(&tags, Label::ReceiverName).or_else(|| best_name(&tags, Label::SenderName)),
     }
     .map(|n| title_case(&n));
     let content = first_value(&tags, Label::Content);
@@ -768,11 +781,16 @@ pub fn parse(text: &str, now_ms: i64) -> ReceiptDraft {
 pub fn match_account(text: &str, accounts: &[(i64, String)]) -> Option<i64> {
     let hay = crate::core::text::normalize_for_search(text);
     let padded = format!(" {hay} ");
+    let compact_hay: String = hay.split_whitespace().collect();
     accounts
         .iter()
         .filter_map(|(id, name)| {
             let needle = crate::core::text::normalize_for_search(name);
-            (needle.chars().count() >= 3 && padded.contains(&format!(" {needle} "))).then_some((needle.len(), *id))
+            let whole = needle.chars().count() >= 3 && padded.contains(&format!(" {needle} "));
+            // "TPBank" trên biên lai ↔ ví tên "TP Bank": so lại khi bỏ hết khoảng trắng (tên đủ dài để khỏi khớp nhầm)
+            let compact: String = needle.split_whitespace().collect();
+            let spaced = compact.chars().count() >= 4 && compact_hay.contains(&compact);
+            (whole || spaced).then_some((needle.len(), *id))
         })
         .max_by_key(|(len, _)| *len)
         .map(|(_, id)| id)
@@ -902,6 +920,9 @@ Số dư 3.500.000 VND";
         assert_eq!(match_account("MB Bank - 0123", &wallets), Some(2)); // tên dài nhất thắng
         assert_eq!(match_account("Techcombank", &wallets), None);
         assert_eq!(match_account("", &wallets), None);
+        // "TPBank" trên biên lai ↔ ví đặt tên "TP Bank"
+        let tp = vec![(9, "TP Bank".to_owned()), (3, "Momo".to_owned())];
+        assert_eq!(match_account("TPBank", &tp), Some(9));
         // "MB" chỉ 2 ký tự: quá ngắn để khớp một mình
         assert_eq!(match_account("MB", &wallets), None);
     }
@@ -910,5 +931,80 @@ Số dư 3.500.000 VND";
     fn huge_numbers_are_rejected() {
         let r = parse("Số tiền 99.999.999.999.999 VND", now());
         assert_eq!(r.amount, None);
+    }
+
+    // ---- Ảnh mẫu thật (docs/testing): SMS ngân hàng, MoMo chuyển tiền, MoMo trả quán ----
+
+    #[test]
+    fn real_bank_balance_sms() {
+        let r = parse(
+            "Thông báo biến động số dư
+TK 03xxx999|GD: +500,000VND 21/11/26 22:40 |SD:
+503,492VND|TU: TRAN VAN BINH -
+10000000002|ND: TRAN VAN BINH chuyen tien
+I2R9YYSI/371487",
+            now(),
+        );
+        assert_eq!(r.amount, Some(500_000), "{r:?}");
+        assert_eq!(r.kind, Some(Flow::Income), "{r:?}");
+        assert_eq!(r.occurred_at, Some(at(2026, 11, 21, 22, 40)), "{r:?}");
+        assert!(r.counterparty.as_deref().is_some_and(|c| c.contains("Tran Van Binh")), "{r:?}");
+    }
+
+    #[test]
+    fn real_momo_transfer_to_person() {
+        let r = parse(
+            "Chi Tiết Giao Dịch
+THANH TOÁN CHO PHAM THI
+HOA (TPBANK)
+-75.000đ
+Trạng thái Thành công
+Thời gian 14:19 - 22/11/2026
+Quá trình giao dịch
+Mã giao dịch 100000000001
+Tài khoản/thẻ Túi Thần Tài *
+Tổng Miễn phí
+Danh mục Di chuyển
+*Tiền từ Túi Thần Tài sẽ được rút về Ví và thanh toán từ Ví
+Số thẻ/TK 10000000001
+Ngân hàng Ngân hàng TMCP Tiên Phong
+Người nhận PHAM THI HOA
+Số tiền 75.000đ
+Tin nhắn TRAN VAN BINH chuyen tien qua MoMo",
+            now(),
+        );
+        assert_eq!(r.amount, Some(75_000), "{r:?}");
+        assert_eq!(r.kind, Some(Flow::Expense), "{r:?}");
+        assert_eq!(r.occurred_at, Some(at(2026, 11, 22, 14, 19)), "{r:?}");
+        assert_eq!(r.transaction_ref.as_deref(), Some("100000000001"), "{r:?}");
+        assert_eq!(r.fee, Some(0), "{r:?}");
+        assert!(r.counterparty.as_deref().is_some_and(|c| c.contains("Pham Thi Hoa")), "{r:?}");
+    }
+
+    #[test]
+    fn real_momo_merchant_payment() {
+        let r = parse(
+            "Chi Tiết Giao Dịch
+EM NƯỚNG
+-1.092.500đ
+Trạng thái Thành công
+Thời gian 20:36 - 22/11/2026
+Quá trình giao dịch
+Mã giao dịch 100000000002
+Tài khoản/thẻ TPBank
+Tổng Miễn phí
+Danh mục Ăn uống
+Dịch vụ EM NƯỚNG
+Cửa hàng EM NƯỚNG
+Nội dung 51EKEZKSBXGN7TD204NI
+Mã đơn hàng 51EKEZKSBXGN7TD204NI",
+            now(),
+        );
+        assert_eq!(r.amount, Some(1_092_500), "{r:?}");
+        assert_eq!(r.kind, Some(Flow::Expense), "{r:?}");
+        assert_eq!(r.occurred_at, Some(at(2026, 11, 22, 20, 36)), "{r:?}");
+        assert_eq!(r.transaction_ref.as_deref(), Some("100000000002"), "{r:?}");
+        assert!(r.counterparty.as_deref().is_some_and(|c| c.to_lowercase().contains("em n")), "{r:?}");
+        assert_eq!(r.source_text.as_deref().map(str::to_lowercase).as_deref(), Some("tpbank"), "{r:?}");
     }
 }

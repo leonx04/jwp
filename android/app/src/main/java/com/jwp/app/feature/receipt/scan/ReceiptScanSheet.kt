@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -36,7 +37,7 @@ private const val CAPTURE_FILE = "receipt-capture.jpg"
  * rồi mới lưu. `onResult` nhận dữ liệu điền sẵn.
  */
 @Composable
-fun ReceiptScanSheet(onClose: () -> Unit, onResult: (EntryPrefill) -> Unit) {
+fun ReceiptScanSheet(onClose: () -> Unit, onResult: (EntryPrefill) -> Unit, pasteNow: Boolean = false) {
     val viewModel = appViewModel(key = "receipt-scan") { ReceiptScanViewModel(it.gateway) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -52,6 +53,14 @@ fun ReceiptScanSheet(onClose: () -> Unit, onResult: (EntryPrefill) -> Unit) {
     }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) viewModel.scan(context, uri, onResult)
+    }
+
+    // Mở từ menu "Dán ảnh biên lai": đọc luôn ảnh trong bộ nhớ tạm, khỏi bấm thêm
+    LaunchedEffect(pasteNow) {
+        if (pasteNow) {
+            val pasted = readClipboardImage(context)
+            if (pasted != null) viewModel.scan(context, pasted, onResult) else viewModel.clipboardEmpty()
+        }
     }
 
     JwpSheet(title = stringResource(R.string.receipt_title), onClose = onClose) {

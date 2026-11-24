@@ -74,6 +74,7 @@ import com.jwp.app.feature.ask.AskScreen
 import com.jwp.app.feature.fuel.stats.FuelStatsScreen
 import com.jwp.app.feature.notice.NoticeBanner
 import com.jwp.app.feature.receipt.scan.ReceiptScanSheet
+import com.jwp.app.feature.shell.addmenu.AddMenu
 import com.jwp.app.feature.reports.flow.SalaryFlowScreen
 import com.jwp.app.feature.reports.month.MonthReportScreen
 import com.jwp.app.feature.reports.wrapped.WrappedScreen
@@ -119,6 +120,7 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
         )
     }
     var notice by remember { mutableStateOf<Notice?>(null) }
+    var addMenuOpen by remember { mutableStateOf(false) }
     val container = LocalAppContainer.current
     LaunchedEffect(container) { container.notices.events.collect { notice = it } }
     val closeSheet = { sheet = null }
@@ -154,12 +156,26 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
 
             if (tab == AppTab.TODAY || tab == AppTab.TRANSACTIONS) {
                 AddButton(
-                    onClick = { sheet = SheetRequest.Entry(EntryRequest.New(EntryKind.EXPENSE)) },
+                    onClick = { addMenuOpen = !addMenuOpen },
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .graphicsLayer { alpha = chromeAlpha }
                         .navigationBarsPadding()
                         .padding(end = 22.dp, bottom = 98.dp),
+                )
+            }
+
+            if (addMenuOpen && (tab == AppTab.TODAY || tab == AppTab.TRANSACTIONS)) {
+                AddMenu(
+                    onPasteReceipt = {
+                        addMenuOpen = false
+                        sheet = SheetRequest.ReceiptScan(pasteNow = true)
+                    },
+                    onAddManually = {
+                        addMenuOpen = false
+                        sheet = SheetRequest.Entry(EntryRequest.New(EntryKind.EXPENSE))
+                    },
+                    onDismiss = { addMenuOpen = false },
                 )
             }
 
@@ -203,7 +219,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
             onOpenPlan = { actions.openRoute(Route.Plan) },
             onOpenBackup = { actions.openRoute(Route.Backup) },
-            onScanReceipt = { actions.openSheet(SheetRequest.ReceiptScan) },
+            onScanReceipt = { actions.openSheet(SheetRequest.ReceiptScan()) },
         )
         AppTab.TRANSACTIONS -> TransactionsScreen(
             viewModel = appViewModel { TransactionsViewModel(it.gateway, it.changes) },
@@ -313,7 +329,8 @@ private fun SheetHost(sheet: SheetRequest?, onClose: () -> Unit, onOpen: (SheetR
 private fun SheetContent(sheet: SheetRequest, onClose: () -> Unit, onOpen: (SheetRequest) -> Unit) {
     when (sheet) {
         is SheetRequest.Entry -> EntrySheet(request = sheet.request, onClose = onClose)
-        SheetRequest.ReceiptScan -> ReceiptScanSheet(
+        is SheetRequest.ReceiptScan -> ReceiptScanSheet(
+            pasteNow = sheet.pasteNow,
             onClose = onClose,
             onResult = { prefill -> onOpen(SheetRequest.Entry(EntryRequest.New(prefill.kind, prefill.accountId, prefill))) },
         )
