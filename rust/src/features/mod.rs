@@ -17,6 +17,7 @@ pub mod loans;
 pub mod profile;
 pub mod quickadd;
 pub mod reconcile;
+pub mod reports;
 pub mod recurrence;
 pub mod salary;
 pub mod schedules;

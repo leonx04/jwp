@@ -22,8 +22,9 @@ use crate::{
         },
         backup::{logic as backup_logic, model::ImportReport, repo as backup},
         budgets::{
+            alerts as budget_alerts,
             logic as budget_logic,
-            model::{Budget, BudgetInput, BudgetProgress},
+            model::{Budget, BudgetAlert, BudgetInput, BudgetProgress},
             repo as budgets,
         },
         categories::{
@@ -77,6 +78,10 @@ use crate::{
         snapshot::{
             model::{RestoreReport, SnapshotPreview},
             repo as snapshot,
+        },
+        reports::{
+            model::{MonthReport, Sankey, Wrapped},
+            repo as reports,
         },
         stats::{
             model::{CategoryTotal, MonthTotal},
@@ -657,6 +662,38 @@ impl JwpCore {
             self.state.now_ms(),
             default_start_day.clamp(1, 31),
         )
+    }
+
+    /// Cảnh báo ngân sách sau khi lưu khoản chi `transaction_id`: chỉ những ngân sách vừa bị đẩy
+    /// qua mức "sắp hết" hoặc "đã vượt". Rỗng nếu không có gì cần báo.
+    pub fn budget_alerts_for_transaction(
+        &self,
+        transaction_id: i64,
+        default_start_day: u32,
+    ) -> AppResult<Vec<BudgetAlert>> {
+        budget_alerts::alerts_for_transaction(
+            &*self.state.db()?,
+            transaction_id,
+            self.state.now_ms(),
+            default_start_day.clamp(1, 31),
+        )
+    }
+
+    // ---- Báo cáo ----
+
+    /// Báo cáo một tháng dương lịch (giờ Việt Nam).
+    pub fn month_report(&self, year: i32, month: u32) -> AppResult<MonthReport> {
+        reports::month_report(&*self.state.db()?, year, month, self.state.now_ms())
+    }
+
+    /// Dòng chảy đồng lương trong `[from, to)`: nguồn thu → tổng → nơi tiêu và phần còn lại.
+    pub fn salary_flow(&self, from: i64, to: i64) -> AppResult<Sankey> {
+        reports::sankey(&*self.state.db()?, from, to)
+    }
+
+    /// Tổng kết một khoảng thời gian (`[from, to)`, tối đa 10 năm).
+    pub fn period_wrapped(&self, from: i64, to: i64) -> AppResult<Wrapped> {
+        reports::wrapped(&*self.state.db()?, from, to, self.state.now_ms())
     }
 
     // ---- Thống kê ----

@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.runtime.getValue
@@ -23,6 +26,8 @@ import com.jwp.app.feature.settings.preferences.PreferencesRepository
 import com.jwp.app.feature.settings.preferences.PreferencesViewModel
 import com.jwp.app.feature.shell.AppShell
 import com.jwp.app.ui.components.formatters.ProvideFormatters
+import com.jwp.app.ui.splash.intro.SplashGate
+import com.jwp.app.ui.splash.intro.SplashIntro
 import com.jwp.app.ui.theme.JwpTheme
 import com.jwp.app.ui.theme.palette.parseHexColor
 
@@ -45,17 +50,24 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(lock.enabled) { setRecentsScreenshotEnabled(!lock.enabled) }
 
                 JwpTheme(mode = preferences.theme, accent = parseHexColor(preferences.accent)) {
-                    if (preferences.loaded && lock.loaded) {
-                        ProvideFormatters(
-                            hideBalance = preferences.hideBalance,
-                            currencySymbol = preferences.currency.symbol,
-                        ) {
-                            // Đang khoá thì không dựng nội dung: không lộ dữ liệu cả với trình đọc màn hình
-                            if (lock.locked) LockScreen(lock, lockViewModel) else AppShell(preferencesViewModel)
+                    Box(Modifier.fillMaxSize()) {
+                        var splashDone by remember { mutableStateOf(SplashGate.played) }
+                        if (preferences.loaded && lock.loaded) {
+                            ProvideFormatters(
+                                hideBalance = preferences.hideBalance,
+                                currencySymbol = preferences.currency.symbol,
+                            ) {
+                                // Đang khoá thì không dựng nội dung: không lộ dữ liệu cả với trình đọc màn hình
+                                if (lock.locked) LockScreen(lock, lockViewModel) else AppShell(preferencesViewModel)
+                            }
+                        } else {
+                            // Chờ đọc chủ đề (vài mili-giây) để không nháy sai màu lúc mở app
+                            Box(Modifier.fillMaxSize().background(JwpTheme.colors.background))
                         }
-                    } else {
-                        // Chờ đọc chủ đề (vài mili-giây) để không nháy sai màu lúc mở app
-                        Box(Modifier.fillMaxSize().background(JwpTheme.colors.background))
+                        // Phủ lên cả app (kể cả màn khoá) để logo không phải chạy hai lần
+                        if (!splashDone && preferences.loaded && lock.loaded) {
+                            SplashIntro(onFinished = { SplashGate.played = true; splashDone = true })
+                        }
                     }
                 }
             }

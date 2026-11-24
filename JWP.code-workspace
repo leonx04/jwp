@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "../JWP"
+		},
+		{
+			"path": "../Base"
+		},
+		{
+			"path": "."
+		}
+	],
+	"settings": {}
+}

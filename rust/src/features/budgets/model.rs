@@ -62,3 +62,16 @@ pub struct BudgetProgress {
     /// Giữ tốc độ này sẽ vượt hạn mức trước hết kỳ.
     pub will_exceed: bool,
 }
+
+/// Cảnh báo sau khi lưu một khoản chi làm ngân sách vượt qua một mức mới.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct BudgetAlert {
+    pub budget_id: i64,
+    pub name: String,
+    /// `Warning` = sắp hết (từ 80%), `Over` = đã vượt.
+    pub state: BudgetState,
+    pub spent: i64,
+    pub amount: i64,
+    /// Còn lại, âm khi vượt.
+    pub remaining: i64,
+}
