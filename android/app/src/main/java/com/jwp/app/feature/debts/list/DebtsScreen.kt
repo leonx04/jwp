@@ -41,6 +41,7 @@ import com.jwp.app.ui.theme.JwpTheme
 import com.jwp.app.ui.theme.dimension.Dimens
 import uniffi.jwp_core.DebtDirection
 import uniffi.jwp_core.DebtStatusFilter
+import uniffi.jwp_core.DebtSuggestion
 import uniffi.jwp_core.DebtSummary
 import uniffi.jwp_core.DebtView
 
@@ -73,7 +74,7 @@ fun DebtsScreen(onBack: () -> Unit, onOpenDebt: (Long) -> Unit, onAddDebt: () ->
                 is DebtsUiState.Failure -> item(key = "error") {
                     ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
                 }
-                is DebtsUiState.Ready -> ready(current, onOpenDebt, onAddDebt)
+                is DebtsUiState.Ready -> ready(current, viewModel, onOpenDebt, onAddDebt)
             }
         }
     }
@@ -85,8 +86,25 @@ private fun DebtStatusFilter.labelRes(): Int = when (this) {
     DebtStatusFilter.ALL -> R.string.debts_filter_all
 }
 
-private fun LazyListScope.ready(state: DebtsUiState.Ready, onOpenDebt: (Long) -> Unit, onAddDebt: () -> Unit) {
+private fun LazyListScope.ready(
+    state: DebtsUiState.Ready,
+    viewModel: DebtsViewModel,
+    onOpenDebt: (Long) -> Unit,
+    onAddDebt: () -> Unit,
+) {
     item(key = "summary") { SummaryCard(state.summary) }
+    if (state.suggestions.isNotEmpty()) {
+        item(key = "suggest-head") {
+            JwpText(
+                text = stringResource(R.string.debts_suggestions),
+                style = JwpTheme.type.heading,
+                modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+            )
+        }
+        items(state.suggestions, key = { "sg-${it.transactionId}" }, contentType = { "suggestion" }) { suggestion ->
+            SuggestionRow(suggestion, onAdd = { viewModel.adopt(suggestion) }, onDismiss = { viewModel.dismiss(suggestion) })
+        }
+    }
     if (state.debts.isEmpty()) {
         item(key = "empty") { EmptyState(title = stringResource(R.string.debts_empty)) }
     }
@@ -168,6 +186,38 @@ private fun DebtRow(view: DebtView, onClick: () -> Unit) {
                 style = JwpTheme.type.caption,
                 color = colors.textMuted,
             )
+        }
+    }
+}
+
+@Composable
+private fun SuggestionRow(suggestion: DebtSuggestion, onAdd: () -> Unit, onDismiss: () -> Unit) {
+    val colors = JwpTheme.colors
+    val lent = suggestion.direction == DebtDirection.LENT
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(colors.surface, RoundedCornerShape(Dimens.RadiusMedium))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        JwpText(
+            text = stringResource(
+                if (lent) R.string.debts_suggestion_lent else R.string.debts_suggestion_borrowed,
+                suggestion.personName,
+                moneyString(suggestion.amount),
+            ),
+            style = JwpTheme.type.bodyMedium,
+        )
+        JwpText(
+            text = LocalDateFormatter.current.dateTime(suggestion.occurredAt) + " · " + suggestion.title,
+            style = JwpTheme.type.caption,
+            color = colors.textMuted,
+            maxLines = 1,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            JwpButton(text = stringResource(R.string.debts_suggestion_add), onClick = onAdd, kind = ButtonKind.TONAL)
+            JwpButton(text = stringResource(R.string.debts_suggestion_dismiss), onClick = onDismiss, kind = ButtonKind.TONAL)
         }
     }
 }

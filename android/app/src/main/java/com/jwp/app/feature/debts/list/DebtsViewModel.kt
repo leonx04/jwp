@@ -14,7 +14,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import uniffi.jwp_core.DebtStatusFilter
+import uniffi.jwp_core.DebtSuggestion
 
 private const val STOP_TIMEOUT_MS = 5_000L
 
@@ -37,9 +39,23 @@ class DebtsViewModel(
 
     fun retry() = changes.notifyChanged()
 
+    /** Thêm giao dịch được gợi ý vào sổ nợ. */
+    fun adopt(suggestion: DebtSuggestion) {
+        viewModelScope.launch {
+            runCatching { gateway.mutate { it.adoptDebtSuggestion(suggestion.transactionId, suggestion.personName) } }
+        }
+    }
+
+    /** Không gợi ý lại giao dịch này. */
+    fun dismiss(suggestion: DebtSuggestion) {
+        viewModelScope.launch {
+            runCatching { gateway.mutate { it.dismissDebtSuggestion(suggestion.transactionId) } }
+        }
+    }
+
     private suspend fun load(filter: DebtStatusFilter): DebtsUiState = try {
         gateway.query { core ->
-            DebtsUiState.Ready(summary = core.debtSummary(), debts = core.listDebts(filter))
+            DebtsUiState.Ready(summary = core.debtSummary(), debts = core.listDebts(filter), suggestions = core.suggestDebts())
         }
     } catch (e: CancellationException) {
         throw e

@@ -590,4 +590,23 @@
     <string name="fuel_stats_cost_100">Cost per 100 km</string>
     <string name="fuel_stats_liters_100">Liters per 100 km</string>
     <string name="goals_congrats">Congratulations! You reached “%1$s”.</string>
+    <string name="plan_installments_title">Installments</string>
+    <string name="plan_installments_hint">Split the debt into monthly installments to see which are paid, upcoming or overdue.</string>
+    <string name="plan_installments_create">Create installment plan</string>
+    <string name="plan_installments_edit">Edit plan</string>
+    <string name="plan_installments_remove">Remove plan</string>
+    <string name="plan_installments_count">Number of installments</string>
+    <string name="plan_installments_first_due">First due date</string>
+    <string name="plan_installments_amount_each">Amount per installment</string>
+    <string name="plan_installments_progress">%1$d of %2$d installments paid</string>
+    <string name="plan_installment_row">Installment %1$d · %2$s</string>
+    <string name="plan_installment_paid">Paid</string>
+    <string name="plan_installment_pending">Not due yet</string>
+    <string name="plan_installment_overdue">Overdue</string>
+    <string name="upcoming_installment">Installment · %1$s</string>
+    <string name="debts_suggestions">Suggestions from history</string>
+    <string name="debts_suggestion_lent">Did you lend %1$s %2$s?</string>
+    <string name="debts_suggestion_borrowed">Did you borrow %2$s from %1$s?</string>
+    <string name="debts_suggestion_add">Add to debts</string>
+    <string name="debts_suggestion_dismiss">Dismiss</string>
 </resources>

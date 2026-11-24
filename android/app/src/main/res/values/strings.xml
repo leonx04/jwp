@@ -590,4 +590,23 @@
     <string name="fuel_stats_cost_100">Tiền xăng mỗi 100 km</string>
     <string name="fuel_stats_liters_100">Số lít mỗi 100 km</string>
     <string name="goals_congrats">Chúc mừng! Bạn đã đạt mục tiêu “%1$s”.</string>
+    <string name="plan_installments_title">Trả góp</string>
+    <string name="plan_installments_hint">Chia khoản nợ thành nhiều kỳ theo tháng để theo dõi kỳ nào đã trả, sắp đến hạn hay quá hạn.</string>
+    <string name="plan_installments_create">Lập kế hoạch trả góp</string>
+    <string name="plan_installments_edit">Sửa kế hoạch</string>
+    <string name="plan_installments_remove">Bỏ kế hoạch</string>
+    <string name="plan_installments_count">Số kỳ</string>
+    <string name="plan_installments_first_due">Hạn kỳ đầu</string>
+    <string name="plan_installments_amount_each">Số tiền mỗi kỳ</string>
+    <string name="plan_installments_progress">Đã trả %1$d / %2$d kỳ</string>
+    <string name="plan_installment_row">Kỳ %1$d · %2$s</string>
+    <string name="plan_installment_paid">Đã trả</string>
+    <string name="plan_installment_pending">Chưa đến hạn</string>
+    <string name="plan_installment_overdue">Quá hạn</string>
+    <string name="upcoming_installment">Trả góp %1$s</string>
+    <string name="debts_suggestions">Gợi ý từ lịch sử</string>
+    <string name="debts_suggestion_lent">Bạn đã cho %1$s vay %2$s?</string>
+    <string name="debts_suggestion_borrowed">Bạn đã vay %1$s %2$s?</string>
+    <string name="debts_suggestion_add">Thêm vào sổ nợ</string>
+    <string name="debts_suggestion_dismiss">Bỏ qua</string>
 </resources>

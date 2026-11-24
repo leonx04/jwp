@@ -8,6 +8,8 @@ import com.jwp.app.R
 import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.core.data.DataChanges
 import com.jwp.app.core.error.errorMessageRes
+import com.jwp.app.core.time.toIso
+import com.jwp.app.core.time.todayVn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,15 +19,28 @@ import kotlinx.coroutines.launch
 import uniffi.jwp_core.Account
 import uniffi.jwp_core.AppException
 import uniffi.jwp_core.DebtDetail
+import uniffi.jwp_core.DebtPlan
+import uniffi.jwp_core.DebtPlanInput
 import uniffi.jwp_core.DebtRecordInput
 import uniffi.jwp_core.DebtRecordType
 import uniffi.jwp_core.JwpCore
 import uniffi.jwp_core.parseAmount
 
+/** Ô nhập kế hoạch trả góp. */
+@Immutable
+data class PlanFormState(
+    val installmentsText: String = "",
+    val firstDue: String = todayVn().plusMonths(1).toIso(),
+    val amountEachText: String = "",
+)
+
 /** Trạng thái bảng chi tiết khoản nợ. */
 @Immutable
 data class DebtDetailState(
     val detail: DebtDetail? = null,
+    val plan: DebtPlan? = null,
+    /** Đang soạn kế hoạch trả góp. */
+    val planForm: PlanFormState? = null,
     val accounts: List<Account> = emptyList(),
     /** Loại lần ghi đang soạn. */
     val kind: DebtRecordType = DebtRecordType.REPAY,
@@ -56,10 +71,12 @@ class DebtDetailViewModel(
     private fun reload() {
         viewModelScope.launch {
             try {
-                val (detail, accounts) = gateway.query { it.getDebt(debtId) to it.listAccounts(includeArchived = false) }
+                val loaded = gateway.query { Triple(it.getDebt(debtId), it.listAccounts(includeArchived = false), it.getDebtPlan(debtId)) }
+                val (detail, accounts, plan) = loaded
                 _state.update {
                     it.copy(
                         detail = detail,
+                        plan = plan,
                         accounts = accounts,
                         // Mặc định tiền trả bằng số còn nợ để trả một lần là xong
                         amountText = if (it.amountText.isEmpty() && it.kind == DebtRecordType.REPAY) {
@@ -99,6 +116,53 @@ class DebtDetailViewModel(
         }
         _state.update { it.copy(amountText = "") }
     }
+
+    /** Mở ô soạn kế hoạch trả góp; có sẵn kế hoạch thì điền lại giá trị cũ. */
+    fun startPlan() = _state.update { s ->
+        val plan = s.plan
+        s.copy(
+            planForm = if (plan != null) {
+                PlanFormState(plan.installments.toString(), plan.firstDue, plan.amountEach.toString())
+            } else {
+                PlanFormState(amountEachText = s.detail?.view?.outstanding?.takeIf { it > 0 }?.toString().orEmpty())
+            },
+            errorRes = null,
+        )
+    }
+
+    fun cancelPlan() = _state.update { it.copy(planForm = null) }
+
+    fun setPlanInstallments(value: String) = editPlan { it.copy(installmentsText = value.filter(Char::isDigit)) }
+
+    fun setPlanFirstDue(value: String) = editPlan { it.copy(firstDue = value) }
+
+    fun setPlanAmountEach(value: String) = editPlan { it.copy(amountEachText = value) }
+
+    private fun editPlan(change: (PlanFormState) -> PlanFormState) =
+        _state.update { s -> s.planForm?.let { s.copy(planForm = change(it), errorRes = null) } ?: s }
+
+    /** Lưu kế hoạch trả góp từ ô đang soạn. */
+    fun savePlan() {
+        val form = _state.value.planForm ?: return
+        val installments = form.installmentsText.toUIntOrNull()
+        if (installments == null) {
+            _state.update { it.copy(errorRes = R.string.error_invalid_input) }
+            return
+        }
+        act {
+            it.setDebtPlan(
+                DebtPlanInput(
+                    debtId = debtId,
+                    installments = installments,
+                    firstDue = form.firstDue,
+                    amountEach = parseAmount(form.amountEachText),
+                ),
+            )
+        }
+        _state.update { it.copy(planForm = null) }
+    }
+
+    fun clearPlan() = act { it.clearDebtPlan(debtId) }
 
     fun deleteRecord(recordId: Long) = act { it.deleteDebtRecord(recordId) }
 

@@ -4,6 +4,8 @@ import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import uniffi.jwp_core.DebtDirection
+import uniffi.jwp_core.DueInstallment
 import uniffi.jwp_core.Flow
 import uniffi.jwp_core.ItemState
 import uniffi.jwp_core.ScheduledItem
@@ -37,13 +39,14 @@ class UpcomingExpensesTest {
     @Test
     fun `chi giu khoan chi chua tra den moc luong`() {
         val result = buildUpcoming(
-            listOf(
+            scheduled = listOf(
                 item("Tiền nhà", "2026-11-25", 3_000_000),
                 item("Lương", "2026-12-01", 20_000_000, flow = Flow.INCOME),
                 item("Đã trả", "2026-11-23", state = ItemState.PAID),
                 item("Quá mốc", "2026-12-05"),
                 item("Điện", "2026-11-30", 500_000),
             ),
+            installments = emptyList(),
             untilDate = "2026-12-01",
             today = today,
         )
@@ -54,7 +57,8 @@ class UpcomingExpensesTest {
     @Test
     fun `khoan qua han dem rieng va xep truoc`() {
         val result = buildUpcoming(
-            listOf(item("Sắp tới", "2026-11-25"), item("Trễ", "2026-11-10")),
+            scheduled = listOf(item("Sắp tới", "2026-11-25"), item("Trễ", "2026-11-10")),
+            installments = emptyList(),
             untilDate = "2026-12-01",
             today = today,
         )
@@ -64,8 +68,34 @@ class UpcomingExpensesTest {
 
     @Test
     fun `khong co khoan nao thi rong`() {
-        val result = buildUpcoming(emptyList(), "2026-12-01", today)
+        val result = buildUpcoming(emptyList(), emptyList(), "2026-12-01", today)
         assertTrue(result.isEmpty)
         assertEquals(0L, result.total)
+    }
+
+    private fun due(person: String, date: String, amount: Long, direction: DebtDirection) = DueInstallment(
+        debtId = 1L,
+        personName = person,
+        direction = direction,
+        number = 1u,
+        dueDate = date,
+        amount = amount,
+        overdue = false,
+    )
+
+    @Test
+    fun `ky tra gop chi tinh khi minh la nguoi tra va gop chung voi lich`() {
+        val result = buildUpcoming(
+            scheduled = listOf(item("Điện", "2026-11-30", 500_000)),
+            installments = listOf(
+                due("Phương", "2026-11-25", 1_000_000, DebtDirection.BORROWED),
+                due("Hùng", "2026-11-26", 700_000, DebtDirection.LENT), // người khác trả mình: không phải khoản chi
+                due("Mẹ", "2026-12-10", 300_000, DebtDirection.BORROWED), // quá mốc
+            ),
+            untilDate = "2026-12-01",
+            today = today,
+        )
+        assertEquals(listOf("Phương", "Điện"), result.items.map { it.title })
+        assertEquals(1_500_000L, result.total)
     }
 }

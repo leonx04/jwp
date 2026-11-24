@@ -22,7 +22,6 @@ import com.jwp.app.ui.components.money.MoneyText
 import com.jwp.app.ui.components.text.JwpText
 import com.jwp.app.ui.theme.JwpTheme
 import com.jwp.app.ui.theme.dimension.Dimens
-import uniffi.jwp_core.ScheduledItem
 
 /** Số khoản hiện trên thẻ; còn lại xem ở màn Kế hoạch. */
 private const val MAX_ROWS = 5
@@ -75,7 +74,7 @@ fun UpcomingExpensesCard(upcoming: UpcomingExpenses, onOpenPlan: () -> Unit) {
 }
 
 @Composable
-private fun UpcomingRow(item: ScheduledItem) {
+private fun UpcomingRow(item: UpcomingItem) {
     val colors = JwpTheme.colors
     val date = parseIso(item.date)
     val days = date?.let(::daysFromToday) ?: 0L
@@ -84,7 +83,10 @@ private fun UpcomingRow(item: ScheduledItem) {
         days > 0 -> stringResource(R.string.item_days_left, days.toInt())
         else -> stringResource(R.string.item_days_overdue, (-days).toInt())
     }
-    val title = item.title.ifBlank { stringResource(R.string.plan_title) }
+    val title = when (item.source) {
+        UpcomingSource.INSTALLMENT -> stringResource(R.string.upcoming_installment, item.title)
+        UpcomingSource.SCHEDULE -> item.title.ifBlank { stringResource(R.string.plan_title) }
+    }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
             JwpText(text = title, style = JwpTheme.type.body, maxLines = 1)
