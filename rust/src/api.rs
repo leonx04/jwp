@@ -20,6 +20,11 @@ use crate::{
             model::{Account, AccountInput},
             repo as accounts,
         },
+        ask::{
+            logic as ask_logic,
+            model::{Answer, AskKind},
+            repo as ask_repo,
+        },
         backup::{logic as backup_logic, model::ImportReport, repo as backup},
         budgets::{
             alerts as budget_alerts,
@@ -153,6 +158,61 @@ impl JwpCore {
 
     pub fn set_setting(&self, key: String, value: String) -> AppResult<()> {
         settings::set(&*self.state.db()?, &key, &value, self.state.now_ms())
+    }
+
+    // ---- Hỏi đáp tiếng Việt ----
+
+    /// Trả lời một câu hỏi tiếng Việt về chi tiêu, số dư, nợ ("tháng này ăn uống hết bao nhiêu?").
+    /// Không hiểu thì `kind = NotUnderstood`. Hiểu bằng luật nên chạy hoàn toàn trên máy.
+    pub fn ask(&self, question: String) -> AppResult<Answer> {
+        let db = self.state.db()?;
+        let today = self.today();
+        let categories: Vec<ask_logic::CategoryRef> = categories::list(&db, true)?
+            .into_iter()
+            .map(|c| {
+                let mut aliases: Vec<String> = c.key.as_deref().map(ask_logic::default_aliases).unwrap_or_default().iter().map(|a| (*a).to_owned()).collect();
+                if let Some(name) = c.name.as_deref() {
+                    aliases.push(crate::core::text::normalize_for_search(name));
+                }
+                ask_logic::CategoryRef { id: c.id, aliases, flow: c.kind }
+            })
+            .collect();
+        let accounts: Vec<(i64, String)> = accounts::list(&db, false)?.into_iter().map(|a| (a.id, a.name)).collect();
+        let q = ask_logic::parse(&question, &ask_logic::AskContext { today, categories: &categories, accounts: &accounts });
+        let (from, to) = ask_logic::period_range(q.period, today);
+
+        let (amount, count, biggest) = match q.kind {
+            AskKind::Spent => {
+                let (sum, n) = ask_repo::total(&db, &q, Flow::Expense, from, to)?;
+                (Some(sum), n, None)
+            }
+            AskKind::Earned => {
+                let (sum, n) = ask_repo::total(&db, &q, Flow::Income, from, to)?;
+                (Some(sum), n, None)
+            }
+            AskKind::BiggestExpense => {
+                let top = ask_repo::biggest(&db, &q, from, to)?;
+                (top.as_ref().map(|t| t.amount), i64::from(top.is_some()), top)
+            }
+            AskKind::Balance => match q.account_id {
+                Some(id) => (Some(accounts::get(&db, id)?.balance), 1, None),
+                None => (Some(account_logic::total_balance(&accounts::list(&db, false)?)?), 0, None),
+            },
+            AskKind::SafeToSpend => (Some(forecast::safe_to_spend(&db, today)?.remaining_today), 0, None),
+            AskKind::OwedToMe => (Some(debts::summary(&db, today)?.lent_outstanding), 0, None),
+            AskKind::IOwe => (Some(debts::summary(&db, today)?.borrowed_outstanding), 0, None),
+            AskKind::NotUnderstood => (None, 0, None),
+        };
+        Ok(Answer {
+            kind: q.kind,
+            period: q.period,
+            amount,
+            count,
+            category_id: q.category_id,
+            account_id: q.account_id,
+            keyword: q.keyword,
+            biggest,
+        })
     }
 
     // ---- Trả góp & gợi ý nợ ----
