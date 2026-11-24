@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widget màn hình chính (tối) -->
+    <color name="widget_background">#F20E1220</color>
+    <color name="widget_text">#FFF3F4FB</color>
+    <color name="widget_muted">#FF9AA0BC</color>
+    <color name="widget_negative">#FFFF6B6B</color>
+</resources>

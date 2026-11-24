@@ -24,6 +24,18 @@
             </intent-filter>
         </activity>
 
+        <!-- Widget "Hôm nay còn được chi" -->
+        <receiver
+            android:name=".feature.widget.TodayWidgetProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_info" />
+        </receiver>
+
         <!-- Nút hành động trên thông báo nhắc hạn (đã trả / hoãn 1 ngày): chỉ nhận từ chính app -->
         <receiver
             android:name=".feature.reminders.action.ReminderActionReceiver"

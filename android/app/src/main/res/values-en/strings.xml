@@ -687,4 +687,10 @@
     <string name="receipt_privacy">The image is read on this device only, never sent anywhere and not saved.</string>
     <string name="plan_credit">Cards / pay-later due</string>
     <string name="upcoming_credit">Pay %1$s</string>
+    <string name="widget_label">Left to spend today</string>
+    <string name="widget_description">What you can still spend today, the daily limit and the budget that needs attention.</string>
+    <string name="widget_per_day">Daily limit: %1$s</string>
+    <string name="widget_until">Until %1$d/%2$d (%3$d days left)</string>
+    <string name="widget_budget">Budget %1$s: %2$d%%</string>
+    <string name="widget_open_app">Open app</string>
 </resources>
