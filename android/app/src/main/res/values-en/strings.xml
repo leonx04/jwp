@@ -685,4 +685,6 @@
     <string name="receipt_duplicate">Transaction ID %1$s is already in your records. You may have entered it already.</string>
     <string name="receipt_duplicate_continue">Enter anyway</string>
     <string name="receipt_privacy">The image is read on this device only, never sent anywhere and not saved.</string>
+    <string name="plan_credit">Cards / pay-later due</string>
+    <string name="upcoming_credit">Pay %1$s</string>
 </resources>

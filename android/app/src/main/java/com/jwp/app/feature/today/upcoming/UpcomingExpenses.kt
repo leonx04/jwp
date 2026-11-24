@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.jwp.app.core.time.toIso
 import com.jwp.app.core.time.todayVn
 import java.time.LocalDate
+import uniffi.jwp_core.CreditStatus
 import uniffi.jwp_core.DebtDirection
 import uniffi.jwp_core.DueInstallment
 import uniffi.jwp_core.Flow
@@ -16,7 +17,7 @@ import uniffi.jwp_core.ScheduledItem
 private const val OVERDUE_LOOKBACK_DAYS = 90L
 
 /** Nguồn của một dòng: lịch định kỳ hay kỳ trả góp của khoản nợ. */
-enum class UpcomingSource { SCHEDULE, INSTALLMENT }
+enum class UpcomingSource { SCHEDULE, INSTALLMENT, CREDIT }
 
 /** Một khoản cần chi: tên (rỗng = dùng tên mặc định), ngày hiệu lực `YYYY-MM-DD`, số tiền. */
 @Immutable
@@ -36,11 +37,13 @@ data class UpcomingExpenses(
 
 /**
  * Lọc và sắp xếp: chỉ khoản chi chưa trả có ngày hiệu lực không muộn hơn mốc, theo ngày (quá hạn tự nằm
- * đầu vì ngày cũ hơn). Kỳ trả góp chỉ tính khi mình là người phải trả (đi vay). Thuần để test được.
+ * đầu vì ngày cũ hơn). Kỳ trả góp chỉ tính khi mình là người phải trả (đi vay); kỳ sao kê của thẻ / ví trả sau
+ * tính theo số còn phải trả. Thuần để test được.
  */
 fun buildUpcoming(
     scheduled: List<ScheduledItem>,
     installments: List<DueInstallment>,
+    credits: List<CreditStatus>,
     untilDate: String,
     today: LocalDate,
 ): UpcomingExpenses {
@@ -51,7 +54,15 @@ fun buildUpcoming(
     val fromDebts = installments
         .filter { it.direction == DebtDirection.BORROWED && it.dueDate <= untilDate }
         .map { UpcomingItem(it.personName, it.dueDate, it.amount, UpcomingSource.INSTALLMENT) }
-    val items = (fromSchedules + fromDebts).sortedWith(compareBy({ it.date }, { it.title }))
+    val fromCredits = credits.mapNotNull { credit ->
+        val due = credit.dueDate
+        if (credit.remainingDue > 0 && due != null && due <= untilDate) {
+            UpcomingItem(credit.accountName, due, credit.remainingDue, UpcomingSource.CREDIT)
+        } else {
+            null
+        }
+    }
+    val items = (fromSchedules + fromDebts + fromCredits).sortedWith(compareBy({ it.date }, { it.title }))
     return UpcomingExpenses(
         items = items,
         total = items.sumOf { it.amount },
@@ -67,5 +78,5 @@ fun JwpCore.loadUpcomingExpenses(safe: SafeToSpend, today: LocalDate = todayVn()
         to = safe.untilDate,
         includeDone = false,
     )
-    return buildUpcoming(scheduled, dueInstallments(safe.untilDate), safe.untilDate, today)
+    return buildUpcoming(scheduled, dueInstallments(safe.untilDate), creditStatuses(), safe.untilDate, today)
 }

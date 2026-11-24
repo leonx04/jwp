@@ -685,4 +685,6 @@
     <string name="receipt_duplicate">Mã giao dịch %1$s đã có trong sổ. Có thể bạn đã nhập khoản này rồi.</string>
     <string name="receipt_duplicate_continue">Vẫn nhập</string>
     <string name="receipt_privacy">Ảnh được đọc ngay trên máy, không gửi đi đâu và không được lưu lại.</string>
+    <string name="plan_credit">Thẻ / ví trả sau cần thanh toán</string>
+    <string name="upcoming_credit">Thanh toán %1$s</string>
 </resources>

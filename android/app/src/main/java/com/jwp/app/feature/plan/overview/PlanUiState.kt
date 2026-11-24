@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.jwp.app.feature.lookup.data.Lookups
 import uniffi.jwp_core.CashflowForecast
+import uniffi.jwp_core.CreditStatus
 import uniffi.jwp_core.RecurringSuggestion
 import uniffi.jwp_core.Schedule
 import uniffi.jwp_core.ScheduledItem
@@ -32,6 +33,8 @@ sealed interface PlanUiState {
         val upcoming: List<ScheduledItem>,
         /** Các kỳ đã trả / bỏ qua gần đây, mới nhất trước; chạm để xem và hoàn tác. */
         val recent: List<ScheduledItem>,
+        /** Thẻ / ví trả sau còn phải thanh toán kỳ sao kê, hạn gần nhất trước. */
+        val credits: List<CreditStatus>,
         val schedules: List<Schedule>,
         val forecast: CashflowForecast,
         val suggestions: List<RecurringSuggestion>,

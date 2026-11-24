@@ -45,6 +45,7 @@ import com.jwp.app.ui.components.state.LoadingState
 import com.jwp.app.ui.components.text.JwpText
 import com.jwp.app.ui.theme.JwpTheme
 import com.jwp.app.ui.theme.dimension.Dimens
+import uniffi.jwp_core.CreditStatus
 import uniffi.jwp_core.Flow
 import uniffi.jwp_core.ItemState
 import uniffi.jwp_core.RecurringSuggestion
@@ -108,6 +109,11 @@ private fun LazyListScope.ready(
         items(state.recent, key = { "r-${it.scheduleId}-${it.dueDate}" }, contentType = { "recent" }) { item ->
             DoneRow(item, state.lookups) { onOpenItem(item.scheduleId, item.dueDate) }
         }
+    }
+
+    if (state.credits.isNotEmpty()) {
+        item(key = "credit-head", contentType = "head") { Heading(R.string.plan_credit) }
+        items(state.credits, key = { "cr-${it.accountId}" }, contentType = { "credit" }) { credit -> CreditRow(credit) }
     }
 
     if (state.suggestions.isNotEmpty()) {
@@ -227,6 +233,32 @@ private fun ItemRow(item: ScheduledItem, lookups: Lookups, onClick: () -> Unit) 
             style = JwpTheme.type.bodyStrong,
             color = if (isIncome) colors.income else colors.expense,
         )
+    }
+}
+
+/** Kỳ sao kê của thẻ / ví trả sau: còn phải trả bao nhiêu, hạn nào. */
+@Composable
+private fun CreditRow(credit: CreditStatus) {
+    val colors = JwpTheme.colors
+    val days = credit.daysToDue
+    val whenText = when {
+        days == null -> ""
+        days == 0L -> stringResource(R.string.item_due_today)
+        days > 0 -> stringResource(R.string.item_days_left, days.toInt())
+        else -> stringResource(R.string.item_days_overdue, (-days).toInt())
+    }
+    val dateText = credit.dueDate?.let(::parseIso)?.let { LocalDateFormatter.current.day(it) }.orEmpty()
+    Card(onClick = {}) {
+        Column(Modifier.weight(1f)) {
+            JwpText(text = credit.accountName, style = JwpTheme.type.bodyMedium, maxLines = 1)
+            JwpText(
+                text = listOf(whenText, dateText).filter { it.isNotEmpty() }.joinToString(" · "),
+                style = JwpTheme.type.caption,
+                color = if ((days ?: 0L) < 0) colors.expense else colors.textMuted,
+                maxLines = 1,
+            )
+        }
+        MoneyText(amount = credit.remainingDue, sign = MoneySign.MINUS, style = JwpTheme.type.bodyStrong, color = colors.expense)
     }
 }
 

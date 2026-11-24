@@ -4,6 +4,7 @@ import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import uniffi.jwp_core.CreditStatus
 import uniffi.jwp_core.DebtDirection
 import uniffi.jwp_core.DueInstallment
 import uniffi.jwp_core.Flow
@@ -47,6 +48,7 @@ class UpcomingExpensesTest {
                 item("Điện", "2026-11-30", 500_000),
             ),
             installments = emptyList(),
+            credits = emptyList(),
             untilDate = "2026-12-01",
             today = today,
         )
@@ -59,6 +61,7 @@ class UpcomingExpensesTest {
         val result = buildUpcoming(
             scheduled = listOf(item("Sắp tới", "2026-11-25"), item("Trễ", "2026-11-10")),
             installments = emptyList(),
+            credits = emptyList(),
             untilDate = "2026-12-01",
             today = today,
         )
@@ -68,7 +71,7 @@ class UpcomingExpensesTest {
 
     @Test
     fun `khong co khoan nao thi rong`() {
-        val result = buildUpcoming(emptyList(), emptyList(), "2026-12-01", today)
+        val result = buildUpcoming(emptyList(), emptyList(), emptyList(), "2026-12-01", today)
         assertTrue(result.isEmpty)
         assertEquals(0L, result.total)
     }
@@ -92,10 +95,45 @@ class UpcomingExpensesTest {
                 due("Hùng", "2026-11-26", 700_000, DebtDirection.LENT), // người khác trả mình: không phải khoản chi
                 due("Mẹ", "2026-12-10", 300_000, DebtDirection.BORROWED), // quá mốc
             ),
+            credits = emptyList(),
             untilDate = "2026-12-01",
             today = today,
         )
         assertEquals(listOf("Phương", "Điện"), result.items.map { it.title })
         assertEquals(1_500_000L, result.total)
+    }
+
+    private fun credit(name: String, due: String?, remaining: Long) = CreditStatus(
+        accountId = 1L,
+        accountName = name,
+        owed = remaining,
+        creditLimit = null,
+        available = null,
+        utilizationPercent = null,
+        highUtilization = false,
+        statementCloseDate = null,
+        statementAmount = remaining,
+        paidSinceClose = 0L,
+        remainingDue = remaining,
+        dueDate = due,
+        daysToDue = null,
+    )
+
+    @Test
+    fun `ky thanh toan the chi tinh khi con phai tra va co han den moc luong`() {
+        val result = buildUpcoming(
+            scheduled = emptyList(),
+            installments = emptyList(),
+            credits = listOf(
+                credit("SPayLater", "2026-11-28", 800_000),
+                credit("Thẻ A", "2026-12-15", 500_000), // quá mốc
+                credit("Thẻ B", null, 300_000), // chưa đặt hạn
+                credit("Thẻ C", "2026-11-26", 0), // đã trả đủ
+            ),
+            untilDate = "2026-12-01",
+            today = today,
+        )
+        assertEquals(listOf("SPayLater"), result.items.map { it.title })
+        assertEquals(800_000L, result.total)
     }
 }

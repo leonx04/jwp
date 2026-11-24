@@ -50,6 +50,7 @@ class PlanViewModel(
                     todayIso,
                     includeDone = true,
                 ).filter { it.state != ItemState.PENDING }.sortedByDescending { it.date }.take(RECENT_MAX),
+                credits = core.creditStatuses().filter { it.remainingDue > 0 && it.dueDate != null }.sortedBy { it.dueDate },
                 schedules = core.listSchedules(includeInactive = true),
                 forecast = core.cashflowForecast(FORECAST_DAYS),
                 suggestions = core.detectRecurring(),

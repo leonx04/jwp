@@ -85,6 +85,7 @@ private fun UpcomingRow(item: UpcomingItem) {
     }
     val title = when (item.source) {
         UpcomingSource.INSTALLMENT -> stringResource(R.string.upcoming_installment, item.title)
+        UpcomingSource.CREDIT -> stringResource(R.string.upcoming_credit, item.title)
         UpcomingSource.SCHEDULE -> item.title.ifBlank { stringResource(R.string.plan_title) }
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
