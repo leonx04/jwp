@@ -62,7 +62,7 @@ fun DebtDetailSheet(debtId: Long, onClose: () -> Unit) {
             color = if (lent) colors.income else colors.expense,
         )
         JwpText(
-            text = stringResource(R.string.debt_paid, moneyString(view.repaid)),
+            text = stringResource(if (lent) R.string.debt_collected else R.string.debt_paid, moneyString(view.repaid)),
             style = JwpTheme.type.caption,
             color = colors.textMuted,
         )

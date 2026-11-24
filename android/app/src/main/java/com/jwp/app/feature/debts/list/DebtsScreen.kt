@@ -27,6 +27,11 @@ import com.jwp.app.core.time.parseIso
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.button.JwpChip
+import com.jwp.app.feature.debts.list.row.DebtProgress
+import com.jwp.app.feature.debts.list.row.DebtRowModel
+import com.jwp.app.feature.debts.list.row.sortedForDisplay
+import com.jwp.app.feature.debts.list.row.toRowModel
+import com.jwp.app.ui.components.chart.progress.ProgressBar
 import com.jwp.app.ui.components.formatters.LocalDateFormatter
 import com.jwp.app.ui.components.layout.OVERLAY_BOTTOM_INSET
 import com.jwp.app.ui.components.layout.rememberContentPadding
@@ -108,7 +113,7 @@ private fun LazyListScope.ready(
     if (state.debts.isEmpty()) {
         item(key = "empty") { EmptyState(title = stringResource(R.string.debts_empty)) }
     }
-    items(state.debts, key = { it.debt.id }, contentType = { "debt" }) { view ->
+    items(state.debts.sortedForDisplay(), key = { it.debt.id }, contentType = { "debt" }) { view ->
         DebtRow(view) { onOpenDebt(view.debt.id) }
     }
     item(key = "add") {
@@ -153,12 +158,15 @@ private fun DebtRow(view: DebtView, onClick: () -> Unit) {
         view.overdue -> stringResource(R.string.debt_overdue)
         else -> null
     }
-    Row(
+    val model = view.toRowModel()
+    Column(
         Modifier
             .fillMaxWidth()
             .background(colors.surface, RoundedCornerShape(Dimens.RadiusMedium))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -176,18 +184,41 @@ private fun DebtRow(view: DebtView, onClick: () -> Unit) {
             )
         }
         Column(horizontalAlignment = Alignment.End) {
+            val settled = model.progress == DebtProgress.SETTLED
+            // Khoản đã xong hiện số tiền gốc (mờ), không hiện "0 đ" gây hiểu nhầm là chưa có gì
             MoneyText(
-                amount = view.outstanding,
+                amount = if (settled) model.total else model.outstanding,
                 style = JwpTheme.type.bodyStrong,
-                color = if (lent) colors.income else colors.expense,
+                color = if (settled) colors.textMuted else if (lent) colors.income else colors.expense,
             )
             JwpText(
-                text = stringResource(R.string.debt_paid, moneyString(view.repaid)),
+                text = model.detailText(),
                 style = JwpTheme.type.caption,
                 color = colors.textMuted,
             )
         }
     }
+    if (model.progress == DebtProgress.PARTIAL) {
+        ProgressBar(
+            fraction = model.fraction,
+            color = if (lent) colors.income else colors.expense,
+            trackColor = colors.surfaceAlt,
+            modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp),
+        )
+    }
+    }
+}
+
+/** Dòng chữ nhỏ dưới số tiền: dùng "thu" khi cho vay, "trả" khi đi vay. */
+@Composable
+private fun DebtRowModel.detailText(): String = when (progress) {
+    DebtProgress.UNTOUCHED -> stringResource(if (lent) R.string.debt_none_collected else R.string.debt_none_repaid)
+    DebtProgress.PARTIAL -> stringResource(
+        if (lent) R.string.debt_collected_of else R.string.debt_repaid_of,
+        moneyString(repaid),
+        moneyString(total),
+    )
+    DebtProgress.SETTLED -> stringResource(if (lent) R.string.debt_settled_lent else R.string.debt_settled_borrowed)
 }
 
 @Composable

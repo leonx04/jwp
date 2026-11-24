@@ -11,3 +11,10 @@
 -keep class * extends androidx.work.ListenableWorker {
     public <init>(android.content.Context, androidx.work.WorkerParameters);
 }
+
+# ML Kit tìm bộ nhận dạng chữ qua các lớp đăng ký (registrar) bằng phản chiếu: R8 xoá / đổi tên làm quét biên lai
+# báo NullPointerException ở MultiFlavorDetectorCreator trên bản release.
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_** { *; }
+-keep class com.google.android.odml.** { *; }
+-dontwarn com.google.mlkit.**

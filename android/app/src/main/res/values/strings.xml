@@ -697,4 +697,11 @@
     <string name="widget_open_app">Mở app</string>
     <string name="add_menu_paste_receipt">Dán ảnh biên lai</string>
     <string name="add_menu_manual">Thêm giao dịch</string>
+    <string name="debt_collected">Đã thu %1$s</string>
+    <string name="debt_none_collected">Chưa thu</string>
+    <string name="debt_none_repaid">Chưa trả</string>
+    <string name="debt_collected_of">Đã thu %1$s / %2$s</string>
+    <string name="debt_repaid_of">Đã trả %1$s / %2$s</string>
+    <string name="debt_settled_lent">Đã thu đủ</string>
+    <string name="debt_settled_borrowed">Đã trả đủ</string>
 </resources>
