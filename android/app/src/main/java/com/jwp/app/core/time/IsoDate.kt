@@ -20,3 +20,13 @@ fun parseIso(text: String): LocalDate? = runCatching { LocalDate.parse(text) }.g
 /** Số ngày từ hôm nay đến `date` (âm nếu đã qua). */
 fun daysFromToday(date: LocalDate, today: LocalDate = todayVn()): Long =
     java.time.temporal.ChronoUnit.DAYS.between(today, date)
+
+/**
+ * Thời điểm (UTC ms) của ngày `iso` (`YYYY-MM-DD`, giờ Việt Nam) với giờ trong ngày lấy từ `timeOfDayFromMs`.
+ * Dùng khi người dùng nhập "hôm qua": giữ nguyên giờ hiện tại nhưng đổi sang ngày đó. Sai định dạng thì `null`.
+ */
+fun isoDateAtTimeOf(iso: String, timeOfDayFromMs: Long): Long? {
+    val date = parseIso(iso) ?: return null
+    val time = Instant.ofEpochMilli(timeOfDayFromMs).atZone(VN_ZONE).toLocalTime()
+    return date.atTime(time).atZone(VN_ZONE).toInstant().toEpochMilli()
+}

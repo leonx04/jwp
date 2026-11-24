@@ -190,7 +190,12 @@ private fun TransactionFields(state: EntryFormState, viewModel: EntryFormViewMod
         }
     }
 
-    TagPicker(tags = state.tags, selected = state.tagIds, onToggle = viewModel::toggleTag)
+    TagPicker(
+        tags = state.tags,
+        selected = state.tagIds,
+        onToggle = viewModel::toggleTag,
+        suggested = state.suggestedTagIds,
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

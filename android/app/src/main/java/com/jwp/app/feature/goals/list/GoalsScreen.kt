@@ -20,6 +20,7 @@ import com.jwp.app.R
 import com.jwp.app.core.di.appViewModel
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
+import com.jwp.app.ui.components.celebration.ConfettiBurst
 import com.jwp.app.ui.components.chart.progress.ProgressBar
 import com.jwp.app.ui.components.layout.OVERLAY_BOTTOM_INSET
 import com.jwp.app.ui.components.layout.rememberContentPadding
@@ -41,6 +42,8 @@ fun GoalsScreen(onBack: () -> Unit, onOpenGoal: (Long) -> Unit, onAddGoal: () ->
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     OverlayScaffold(title = stringResource(R.string.goals_title), onBack = onBack) {
+        val celebrate = (state as? GoalsUiState.Ready)?.justCompleted
+        ConfettiBurst(trigger = celebrate)
         LazyColumn(
             contentPadding = rememberContentPadding(OVERLAY_BOTTOM_INSET),
             verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
@@ -51,6 +54,16 @@ fun GoalsScreen(onBack: () -> Unit, onOpenGoal: (Long) -> Unit, onAddGoal: () ->
                     ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
                 }
                 is GoalsUiState.Ready -> {
+                    current.justCompleted?.let { name ->
+                        item(key = "congrats") {
+                            JwpText(
+                                text = stringResource(R.string.goals_congrats, name),
+                                style = JwpTheme.type.heading,
+                                color = JwpTheme.colors.income,
+                                modifier = Modifier.padding(horizontal = 4.dp),
+                            )
+                        }
+                    }
                     if (current.goals.isEmpty()) {
                         item(key = "empty") { EmptyState(title = stringResource(R.string.goals_empty)) }
                     }

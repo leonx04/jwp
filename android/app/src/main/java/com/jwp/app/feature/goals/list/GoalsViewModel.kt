@@ -26,8 +26,17 @@ class GoalsViewModel(
 
     fun retry() = changes.notifyChanged()
 
+    /** Các mục tiêu đã đạt ở lần tải trước; `null` = chưa tải lần nào (lần đầu mở màn thì không ăn mừng). */
+    private var knownDone: Set<Long>? = null
+
     private suspend fun load(): GoalsUiState = try {
-        gateway.query { GoalsUiState.Ready(it.listGoals()) }
+        gateway.query { core ->
+            val goals = core.listGoals()
+            val done = goals.filter { it.progress.done }.map { it.goal.id }.toSet()
+            val fresh = knownDone?.let { done - it }.orEmpty()
+            knownDone = done
+            GoalsUiState.Ready(goals, justCompleted = goals.firstOrNull { it.goal.id in fresh }?.goal?.name)
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

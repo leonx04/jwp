@@ -68,6 +68,7 @@ fun SettingsScreen(
     onOpenGoals: () -> Unit,
     onOpenSalary: () -> Unit,
     onOpenTet: () -> Unit,
+    onOpenFuelStats: () -> Unit,
 ) {
     val preferences by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -122,6 +123,11 @@ fun SettingsScreen(
                     title = stringResource(R.string.tet_title),
                     hint = stringResource(R.string.tet_hint),
                     onClick = onOpenTet,
+                )
+                NavigationRow(
+                    title = stringResource(R.string.fuel_stats_title),
+                    hint = stringResource(R.string.fuel_stats_hint),
+                    onClick = onOpenFuelStats,
                 )
                 NavigationRow(
                     title = stringResource(R.string.backup_title),

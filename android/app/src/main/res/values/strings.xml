@@ -181,7 +181,7 @@
     <string name="tags_duplicate">Nhãn này đã tồn tại</string>
     <string name="tags_delete_hint">Xoá nhãn chỉ gỡ nhãn khỏi giao dịch, giao dịch vẫn giữ nguyên.</string>
     <string name="quick_title">Nhập nhanh</string>
-    <string name="quick_hint">vd: phở 50k, +lương 15tr</string>
+    <string name="quick_hint">vd: phở 50k hôm qua momo, +lương 15tr</string>
     <string name="suggest_title">Gợi ý</string>
     <string name="filter_amount_min">Từ số tiền</string>
     <string name="filter_amount_max">Đến số tiền</string>
@@ -576,4 +576,18 @@
     <string name="wrapped_summary_line">%1$d giao dịch, chi trong %2$d ngày</string>
     <string name="budget_alert_over">Ngân sách “%1$s” đã vượt %2$s</string>
     <string name="budget_alert_warning">Ngân sách “%1$s” sắp hết, còn %2$s</string>
+    <string name="tags_suggested">Gợi ý nhãn</string>
+    <string name="plan_recent">Đã xử lý gần đây</string>
+    <string name="fuel_stats_title">Thống kê đổ xăng</string>
+    <string name="fuel_stats_hint">Giá trung bình, quãng đường, tiền xăng mỗi 100 km</string>
+    <string name="fuel_stats_empty">Chưa có lần đổ xăng nào trong kỳ này.</string>
+    <string name="fuel_stats_fills">Số lần đổ</string>
+    <string name="fuel_stats_total">Tổng tiền xăng</string>
+    <string name="fuel_stats_liters">Tổng số lít</string>
+    <string name="fuel_stats_avg_price">Giá trung bình mỗi lít</string>
+    <string name="fuel_stats_distance">Quãng đường</string>
+    <string name="fuel_stats_km">%1$d km</string>
+    <string name="fuel_stats_cost_100">Tiền xăng mỗi 100 km</string>
+    <string name="fuel_stats_liters_100">Số lít mỗi 100 km</string>
+    <string name="goals_congrats">Chúc mừng! Bạn đã đạt mục tiêu “%1$s”.</string>
 </resources>

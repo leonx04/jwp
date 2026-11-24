@@ -46,6 +46,7 @@ import com.jwp.app.ui.components.text.JwpText
 import com.jwp.app.ui.theme.JwpTheme
 import com.jwp.app.ui.theme.dimension.Dimens
 import uniffi.jwp_core.Flow
+import uniffi.jwp_core.ItemState
 import uniffi.jwp_core.RecurringSuggestion
 import uniffi.jwp_core.Schedule
 import uniffi.jwp_core.ScheduledItem
@@ -100,6 +101,13 @@ private fun LazyListScope.ready(
     }
     items(state.upcoming, key = { "u-${it.scheduleId}-${it.dueDate}" }, contentType = { "item" }) { item ->
         ItemRow(item, state.lookups) { onOpenItem(item.scheduleId, item.dueDate) }
+    }
+
+    if (state.recent.isNotEmpty()) {
+        item(key = "recent-head", contentType = "head") { Heading(R.string.plan_recent) }
+        items(state.recent, key = { "r-${it.scheduleId}-${it.dueDate}" }, contentType = { "recent" }) { item ->
+            DoneRow(item, state.lookups) { onOpenItem(item.scheduleId, item.dueDate) }
+        }
     }
 
     if (state.suggestions.isNotEmpty()) {
@@ -218,6 +226,28 @@ private fun ItemRow(item: ScheduledItem, lookups: Lookups, onClick: () -> Unit) 
             sign = if (isIncome) MoneySign.PLUS else MoneySign.MINUS,
             style = JwpTheme.type.bodyStrong,
             color = if (isIncome) colors.income else colors.expense,
+        )
+    }
+}
+
+/** Một kỳ đã trả / bỏ qua: tên, ngày, trạng thái; chạm để mở và hoàn tác. */
+@Composable
+private fun DoneRow(item: ScheduledItem, lookups: Lookups, onClick: () -> Unit) {
+    val colors = JwpTheme.colors
+    val category = item.categoryId?.let(lookups.categories::get)
+    val title = item.title.ifBlank { category?.displayName().orEmpty() }.ifBlank { stringResource(R.string.tx_uncategorized) }
+    val dateText = parseIso(item.date)?.let { LocalDateFormatter.current.day(it) }.orEmpty()
+    val status = stringResource(if (item.state == ItemState.PAID) R.string.item_state_paid else R.string.item_state_skipped)
+    Card(onClick = onClick) {
+        Column(Modifier.weight(1f)) {
+            JwpText(text = title, style = JwpTheme.type.bodyMedium, maxLines = 1)
+            JwpText(text = "$status · $dateText", style = JwpTheme.type.caption, color = colors.textMuted, maxLines = 1)
+        }
+        MoneyText(
+            amount = item.amount,
+            sign = if (item.flow == Flow.INCOME) MoneySign.PLUS else MoneySign.MINUS,
+            style = JwpTheme.type.bodyStrong,
+            color = colors.textMuted,
         )
     }
 }

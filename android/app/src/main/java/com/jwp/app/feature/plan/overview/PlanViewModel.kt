@@ -9,6 +9,7 @@ import com.jwp.app.core.time.toIso
 import com.jwp.app.core.time.todayVn
 import com.jwp.app.feature.lookup.data.loadLookups
 import kotlinx.coroutines.CancellationException
+import uniffi.jwp_core.ItemState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +45,11 @@ class PlanViewModel(
             PlanUiState.Ready(
                 overdue = pending.filter { it.date < todayIso },
                 upcoming = pending.filter { it.date >= todayIso },
+                recent = core.scheduledItems(
+                    today.minusDays(RECENT_LOOKBACK_DAYS).toIso(),
+                    todayIso,
+                    includeDone = true,
+                ).filter { it.state != ItemState.PENDING }.sortedByDescending { it.date }.take(RECENT_MAX),
                 schedules = core.listSchedules(includeInactive = true),
                 forecast = core.cashflowForecast(FORECAST_DAYS),
                 suggestions = core.detectRecurring(),

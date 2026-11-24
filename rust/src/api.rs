@@ -731,6 +731,24 @@ impl JwpCore {
         quickadd_logic::parse(&text)
     }
 
+    /// Gợi ý nhãn theo tiêu đề đang gõ, dựa trên các nhãn từng gắn với cùng tiêu đề.
+    pub fn suggest_tags(&self, title: String) -> AppResult<Vec<Tag>> {
+        tags::suggest_for_title(&*self.state.db()?, &title, tags::MAX_SUGGESTIONS)
+    }
+
+    /// Như `parse_quick_entry` nhưng hiểu thêm ngày ("hôm qua", "5/11", "thứ hai") và tên ví đang dùng.
+    pub fn parse_quick_entry_smart(&self, text: String) -> AppResult<QuickEntry> {
+        let accounts: Vec<(i64, String)> = accounts::list(&*self.state.db()?, false)?
+            .into_iter()
+            .map(|a| (a.id, a.name))
+            .collect();
+        let ctx = quickadd_logic::QuickContext {
+            today: self.today(),
+            accounts: &accounts,
+        };
+        Ok(quickadd_logic::parse_with_context(&text, &ctx))
+    }
+
     /// Gợi ý tiêu đề từ lịch sử, theo tiền tố.
     pub fn suggest_titles(
         &self,

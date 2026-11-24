@@ -31,4 +31,6 @@ sealed interface Route {
     data object SalaryFlow : Route
 
     data object Wrapped : Route
+
+    data object FuelStats : Route
 }

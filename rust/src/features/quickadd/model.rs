@@ -9,4 +9,8 @@ pub struct QuickEntry {
     pub title: String,
     /// Thu hay chi (mặc định chi, trừ khi có dấu `+` hoặc từ khoá thu).
     pub kind: Flow,
+    /// Ngày được nhắc trong câu (`YYYY-MM-DD`, giờ Việt Nam): "hôm qua", "ngày 5", "5/11", "thứ hai".
+    pub date: Option<String>,
+    /// Ví được nhắc trong câu (khớp nguyên tên ví).
+    pub account_id: Option<i64>,
 }

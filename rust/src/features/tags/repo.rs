@@ -27,6 +27,33 @@ pub fn list(conn: &Connection) -> AppResult<Vec<Tag>> {
     Ok(rows.collect::<Result<Vec<_>, _>>()?)
 }
 
+/// Số nhãn gợi ý tối đa.
+pub const MAX_SUGGESTIONS: u32 = 5;
+
+/// Gợi ý nhãn cho một tiêu đề: các nhãn từng gắn vào giao dịch có cùng tiêu đề (không phân biệt dấu,
+/// hoa thường), dùng nhiều lần nhất trước. Tiêu đề rỗng thì không gợi ý gì.
+pub fn suggest_for_title(conn: &Connection, title: &str, limit: u32) -> AppResult<Vec<Tag>> {
+    let key = crate::core::text::normalize_for_search(title);
+    if key.is_empty() {
+        return Ok(Vec::new());
+    }
+    let sql = format!(
+        "{SELECT}
+         JOIN (
+             SELECT tt.tag_id AS tag_id, COUNT(*) AS uses
+             FROM transaction_tags tt
+             JOIN transactions t ON t.id = tt.transaction_id
+             WHERE t.title_key = ?1
+             GROUP BY tt.tag_id
+         ) h ON h.tag_id = g.id
+         ORDER BY h.uses DESC, usage_count DESC, g.name_key
+         LIMIT ?2"
+    );
+    let mut stmt = conn.prepare(&sql)?;
+    let rows = stmt.query_map(params![key, limit.min(MAX_SUGGESTIONS)], map_row)?;
+    Ok(rows.collect::<Result<Vec<_>, _>>()?)
+}
+
 pub fn get(conn: &Connection, id: i64) -> AppResult<Tag> {
     let sql = format!("{SELECT} WHERE g.id = ?1");
     conn.query_row(&sql, params![id], map_row)
@@ -146,6 +173,42 @@ mod tests {
         )
         .unwrap();
         conn.last_insert_rowid()
+    }
+
+    fn add_tx(conn: &Connection, title: &str) -> i64 {
+        conn.execute(
+            "INSERT INTO transactions (account_id, kind, amount, occurred_at, title, title_key, created_at, updated_at)
+             VALUES (1, 'expense', 10, 1, ?1, ?2, 1, 1)",
+            params![title, crate::core::text::normalize_for_search(title)],
+        )
+        .unwrap();
+        conn.last_insert_rowid()
+    }
+
+    fn attach(conn: &Connection, tx: i64, tag: i64) {
+        conn.execute(
+            "INSERT INTO transaction_tags (transaction_id, tag_id) VALUES (?1, ?2)",
+            params![tx, tag],
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn suggests_tags_used_with_the_same_title_most_often_first() {
+        let conn = open_in_memory().unwrap();
+        make_tx(&conn);
+        let (food, work, trip) = (tag(&conn, "Ăn sáng"), tag(&conn, "Công việc"), tag(&conn, "Du lịch"));
+        let (a, b, c) = (add_tx(&conn, "Phở bò"), add_tx(&conn, "phở bo"), add_tx(&conn, "Cà phê"));
+        attach(&conn, a, food.id);
+        attach(&conn, a, work.id);
+        attach(&conn, b, food.id);
+        attach(&conn, c, trip.id);
+        let got = suggest_for_title(&conn, "PHỞ BÒ", 5).unwrap();
+        let names: Vec<_> = got.iter().map(|t| t.name.as_str()).collect();
+        assert_eq!(names, ["Ăn sáng", "Công việc"]); // "Ăn sáng" dùng 2 lần, "Công việc" 1 lần
+        assert!(suggest_for_title(&conn, "chưa từng có", 5).unwrap().is_empty());
+        assert!(suggest_for_title(&conn, "   ", 5).unwrap().is_empty());
+        assert_eq!(suggest_for_title(&conn, "phở bò", 1).unwrap().len(), 1);
     }
 
     #[test]

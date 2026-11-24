@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.core.notice.Notice
+import com.jwp.app.core.time.isoDateAtTimeOf
 import com.jwp.app.core.notice.NoticeCenter
 import com.jwp.app.feature.budgets.list.DEFAULT_CYCLE_START_DAY
 import com.jwp.app.core.error.errorMessageRes
@@ -166,21 +167,23 @@ class EntryFormViewModel(
         suggestJob?.cancel()
         val current = _state.value
         if (current.editing || current.isTransfer) {
-            _state.update { it.copy(suggestions = emptyList()) }
+            _state.update { it.copy(suggestions = emptyList(), suggestedTagIds = emptyList()) }
             return
         }
         val flow = current.flow
         suggestJob = viewModelScope.launch {
             delay(SUGGEST_DEBOUNCE_MS)
-            val found = try {
-                gateway.query { it.suggestTitles(prefix.trim(), flow, TITLE_SUGGESTIONS) }
+            val (found, tagIds) = try {
+                gateway.query { core ->
+                    core.suggestTitles(prefix.trim(), flow, TITLE_SUGGESTIONS) to core.suggestTags(prefix.trim()).map { it.id }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                emptyList()
+                emptyList<TitleSuggestion>() to emptyList()
             }
             // Bỏ gợi ý trùng đúng chữ đã gõ (không còn gì để gợi ý thêm)
-            _state.update { s -> s.copy(suggestions = found.filter { it.title != s.title.trim() }) }
+            _state.update { s -> s.copy(suggestions = found.filter { it.title != s.title.trim() }, suggestedTagIds = tagIds) }
         }
     }
 
@@ -206,13 +209,13 @@ class EntryFormViewModel(
 
     fun setQuickText(value: String) = _state.update { it.copy(quickText = value) }
 
-    /** Hiểu câu nhập nhanh và điền sẵn vào form (số tiền, tiêu đề, thu/chi). */
+    /** Hiểu câu nhập nhanh và điền sẵn vào form (số tiền, tiêu đề, thu/chi, ngày, ví). */
     fun applyQuickText() {
         val text = _state.value.quickText.trim()
         if (text.isEmpty()) return
         viewModelScope.launch {
             val parsed = try {
-                gateway.query { it.parseQuickEntry(text) }
+                gateway.query { it.parseQuickEntrySmart(text) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -224,6 +227,8 @@ class EntryFormViewModel(
                     amountText = parsed.amount?.toString() ?: it.amountText,
                     title = parsed.title.ifEmpty { it.title },
                     kind = if (it.isTransfer) it.kind else parsed.kind.toEntryKind(),
+                    whenMs = parsed.date?.let { date -> isoDateAtTimeOf(date, it.whenMs) } ?: it.whenMs,
+                    accountId = parsed.accountId?.takeIf { id -> !it.isTransfer && it.accounts.any { a -> a.id == id } } ?: it.accountId,
                     errorRes = null,
                 )
             }
