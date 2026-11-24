@@ -33,4 +33,6 @@ sealed interface Route {
     data object Wrapped : Route
 
     data object FuelStats : Route
+
+    data object Ask : Route
 }

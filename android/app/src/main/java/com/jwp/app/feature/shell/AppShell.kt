@@ -70,6 +70,7 @@ import com.jwp.app.feature.today.TodayScreen
 import com.jwp.app.feature.today.TodayViewModel
 import com.jwp.app.core.di.LocalAppContainer
 import com.jwp.app.core.notice.Notice
+import com.jwp.app.feature.ask.AskScreen
 import com.jwp.app.feature.fuel.stats.FuelStatsScreen
 import com.jwp.app.feature.notice.NoticeBanner
 import com.jwp.app.feature.reports.flow.SalaryFlowScreen
@@ -218,6 +219,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onOpenReport = { actions.openRoute(Route.MonthReport) },
             onOpenFlow = { actions.openRoute(Route.SalaryFlow) },
             onOpenWrapped = { actions.openRoute(Route.Wrapped) },
+            onOpenAsk = { actions.openRoute(Route.Ask) },
         )
         AppTab.SETTINGS -> SettingsScreen(
             viewModel = preferencesViewModel,
@@ -232,6 +234,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onOpenSalary = { actions.openRoute(Route.Salary) },
             onOpenTet = { actions.openRoute(Route.Tet) },
             onOpenFuelStats = { actions.openRoute(Route.FuelStats) },
+            onOpenAsk = { actions.openRoute(Route.Ask) },
         )
     }
 }
@@ -268,6 +271,7 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
         Route.SalaryFlow -> SalaryFlowScreen(onBack = onBack)
         Route.Wrapped -> WrappedScreen(onBack = onBack)
         Route.FuelStats -> FuelStatsScreen(onBack = onBack)
+        Route.Ask -> AskScreen(onBack = onBack)
         Route.DataCheck -> DataCheckScreen(
             onBack = onBack,
             onOpenTransaction = { actions.openSheet(SheetRequest.Entry(EntryRequest.EditTransaction(it))) },

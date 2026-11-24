@@ -51,7 +51,7 @@ import uniffi.jwp_core.Transaction
 
 /** Màn Phân tích: tổng thu chi của tháng, chi theo danh mục, xu hướng, khoản lớn, ngân sách. */
 /** Lối vào các màn báo cáo từ tab Phân tích. */
-private class ReportLinks(val onReport: () -> Unit, val onFlow: () -> Unit, val onWrapped: () -> Unit)
+private class ReportLinks(val onReport: () -> Unit, val onFlow: () -> Unit, val onWrapped: () -> Unit, val onAsk: () -> Unit)
 
 @Composable
 fun StatsScreen(
@@ -61,6 +61,7 @@ fun StatsScreen(
     onOpenReport: () -> Unit,
     onOpenFlow: () -> Unit,
     onOpenWrapped: () -> Unit,
+    onOpenAsk: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -73,7 +74,7 @@ fun StatsScreen(
             is StatsUiState.Failure -> item(key = "error") {
                 ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
             }
-            is StatsUiState.Ready -> ready(current, viewModel, onOpenBudgets, onOpenBudget, ReportLinks(onOpenReport, onOpenFlow, onOpenWrapped))
+            is StatsUiState.Ready -> ready(current, viewModel, onOpenBudgets, onOpenBudget, ReportLinks(onOpenReport, onOpenFlow, onOpenWrapped, onOpenAsk))
         }
     }
 }
@@ -90,6 +91,7 @@ private fun LazyListScope.ready(
             JwpChip(text = stringResource(R.string.report_title), selected = false, onClick = links.onReport)
             JwpChip(text = stringResource(R.string.flow_chart_title), selected = false, onClick = links.onFlow)
             JwpChip(text = stringResource(R.string.wrapped_title), selected = false, onClick = links.onWrapped)
+            JwpChip(text = stringResource(R.string.ask_title), selected = false, onClick = links.onAsk)
         }
     }
     item(key = "month", contentType = "month") {
