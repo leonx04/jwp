@@ -105,5 +105,8 @@ class ReceiptScanViewModel(private val gateway: CoreGateway) : ViewModel() {
         onResult(pending)
     }
 
+    /** Bấm "Dán ảnh" nhưng bộ nhớ tạm không có ảnh. */
+    fun clipboardEmpty() = _state.update { ReceiptScanState(errorRes = R.string.receipt_clipboard_empty) }
+
     fun clear() = _state.update { ReceiptScanState() }
 }

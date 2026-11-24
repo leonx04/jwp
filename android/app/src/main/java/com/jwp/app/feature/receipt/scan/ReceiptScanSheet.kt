@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.R
 import com.jwp.app.core.di.appViewModel
 import com.jwp.app.feature.entry.model.EntryPrefill
+import com.jwp.app.feature.receipt.clipboard.readClipboardImage
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.sheet.JwpSheet
@@ -70,6 +71,16 @@ fun ReceiptScanSheet(onClose: () -> Unit, onResult: (EntryPrefill) -> Unit) {
                 modifier = Modifier.weight(1f),
             )
         }
+        JwpButton(
+            text = stringResource(R.string.receipt_paste_image),
+            onClick = {
+                val pasted = readClipboardImage(context)
+                if (pasted != null) viewModel.scan(context, pasted, onResult) else viewModel.clipboardEmpty()
+            },
+            kind = ButtonKind.TONAL,
+            enabled = !state.working,
+            modifier = Modifier.fillMaxWidth(),
+        )
         if (state.working) {
             JwpText(text = stringResource(R.string.receipt_reading), color = colors.textMuted)
         }

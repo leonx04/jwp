@@ -69,6 +69,9 @@ dependencies {
     implementation(libs.kyant.backdrop)
     implementation(libs.kyant.shapes)
 
+    // Nhận dạng chữ trên biên lai: mô hình Latin đóng gói sẵn, chạy hoàn toàn trên máy
+    implementation(libs.mlkit.text.recognition)
+
     // UniFFI (mã Kotlin tự sinh) gọi lõi Rust qua JNA
     implementation("${libs.jna.get()}@aar")
 
