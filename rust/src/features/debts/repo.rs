@@ -36,7 +36,7 @@ pub fn list_people(conn: &Connection) -> AppResult<Vec<Person>> {
 }
 
 /// Tìm người theo tên (không phân biệt dấu / hoa thường), chưa có thì tạo.
-fn find_or_create_person(conn: &Connection, clean: &CleanDebt, now_ms: i64) -> AppResult<i64> {
+pub(crate) fn find_or_create_person(conn: &Connection, clean: &CleanDebt, now_ms: i64) -> AppResult<i64> {
     let found: Option<i64> = conn
         .query_row(
             "SELECT id FROM people WHERE name_key = ?1",
@@ -130,14 +130,14 @@ fn map_debt(row: &Row<'_>) -> rusqlite::Result<Debt> {
     })
 }
 
-fn get_debt(conn: &Connection, id: i64) -> AppResult<Debt> {
+pub(crate) fn get_debt(conn: &Connection, id: i64) -> AppResult<Debt> {
     let sql = format!("{SELECT} WHERE d.id = ?1");
     conn.query_row(&sql, params![id], map_debt)
         .optional()?
         .ok_or_else(|| AppError::NotFound(format!("debt {id}")))
 }
 
-fn totals_of(conn: &Connection, debt_id: i64) -> AppResult<Totals> {
+pub(crate) fn totals_of(conn: &Connection, debt_id: i64) -> AppResult<Totals> {
     let mut stmt = conn.prepare(
         "SELECT type, COALESCE(SUM(amount), 0) FROM debt_records WHERE debt_id = ?1 GROUP BY type",
     )?;

@@ -2,4 +2,6 @@
 
 pub(crate) mod logic;
 pub mod model;
+pub(crate) mod plan;
 pub(crate) mod repo;
+pub(crate) mod suggest;

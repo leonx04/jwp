@@ -36,10 +36,12 @@ use crate::{
         debts::{
             logic as debt_logic,
             model::{
-                DebtDetail, DebtInput, DebtRecordInput, DebtStatusFilter, DebtSummary, DebtView,
-                Person,
+                DebtDetail, DebtInput, DebtPlan, DebtPlanInput, DebtRecordInput, DebtStatusFilter,
+                DebtSuggestion, DebtSummary, DebtView, DueInstallment, Person,
             },
+            plan as debt_plan,
             repo as debts,
+            suggest as debt_suggest,
         },
         detection::{model::RecurringSuggestion, repo as detection},
         export::repo as export,
@@ -151,6 +153,42 @@ impl JwpCore {
 
     pub fn set_setting(&self, key: String, value: String) -> AppResult<()> {
         settings::set(&*self.state.db()?, &key, &value, self.state.now_ms())
+    }
+
+    // ---- Trả góp & gợi ý nợ ----
+
+    /// Đặt (hoặc thay) kế hoạch trả góp cho một khoản nợ còn mở.
+    pub fn set_debt_plan(&self, input: DebtPlanInput) -> AppResult<DebtPlan> {
+        debt_plan::set(&*self.state.db()?, &input, self.state.now_ms(), self.today())
+    }
+
+    pub fn clear_debt_plan(&self, debt_id: i64) -> AppResult<()> {
+        debt_plan::clear(&*self.state.db()?, debt_id)
+    }
+
+    /// Kế hoạch trả góp của khoản nợ, `None` nếu chưa có.
+    pub fn get_debt_plan(&self, debt_id: i64) -> AppResult<Option<DebtPlan>> {
+        debt_plan::get(&*self.state.db()?, debt_id, self.today())
+    }
+
+    /// Các kỳ trả góp chưa trả có hạn đến hết `until` (`YYYY-MM-DD`), kể cả kỳ đã quá hạn.
+    pub fn due_installments(&self, until: String) -> AppResult<Vec<DueInstallment>> {
+        debt_plan::due_until(&*self.state.db()?, parse_date(&until)?, self.today())
+    }
+
+    /// Các giao dịch trông như cho vay / đi vay nhưng chưa nằm trong sổ nợ.
+    pub fn suggest_debts(&self) -> AppResult<Vec<DebtSuggestion>> {
+        debt_suggest::suggestions(&*self.state.db()?, self.state.now_ms())
+    }
+
+    /// Biến giao dịch được gợi ý thành khoản nợ (số dư ví giữ nguyên).
+    pub fn adopt_debt_suggestion(&self, transaction_id: i64, person_name: String) -> AppResult<DebtView> {
+        debt_suggest::adopt(&*self.state.db()?, transaction_id, &person_name, self.state.now_ms(), self.today())
+    }
+
+    /// Không gợi ý lại giao dịch này.
+    pub fn dismiss_debt_suggestion(&self, transaction_id: i64) -> AppResult<()> {
+        debt_suggest::dismiss(&*self.state.db()?, transaction_id, self.state.now_ms())
     }
 
     // ---- Hồ sơ cài đặt ----

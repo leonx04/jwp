@@ -136,3 +136,76 @@ pub enum DebtStatusFilter {
     Closed,
     All,
 }
+
+/// Trạng thái một kỳ trả góp.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum InstallmentState {
+    /// Đã trả đủ (theo tổng đã trả của khoản nợ).
+    Paid,
+    /// Chưa trả, chưa đến hạn.
+    Pending,
+    /// Chưa trả và đã quá hạn.
+    Overdue,
+}
+
+/// Một kỳ trả góp.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct Installment {
+    /// Kỳ thứ mấy (từ 1).
+    pub number: u32,
+    /// `YYYY-MM-DD`.
+    pub due_date: String,
+    pub amount: i64,
+    pub state: InstallmentState,
+}
+
+/// Dữ liệu tạo hoặc đổi kế hoạch trả góp.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct DebtPlanInput {
+    pub debt_id: i64,
+    /// Số kỳ (1–360).
+    pub installments: u32,
+    /// Hạn của kỳ đầu `YYYY-MM-DD`; các kỳ sau cách nhau một tháng.
+    pub first_due: String,
+    /// Số tiền mỗi kỳ; kỳ cuối gom phần còn lại.
+    pub amount_each: i64,
+}
+
+/// Kế hoạch trả góp kèm các kỳ đã tính.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct DebtPlan {
+    pub debt_id: i64,
+    pub installments: u32,
+    pub first_due: String,
+    pub amount_each: i64,
+    pub rows: Vec<Installment>,
+    pub paid_count: u32,
+    pub overdue_count: u32,
+    /// Hạn và số tiền của kỳ chưa trả đầu tiên.
+    pub next_due: Option<String>,
+    pub next_amount: Option<i64>,
+}
+
+/// Một kỳ trả góp chưa trả của một khoản nợ còn mở, dùng cho nhắc nhở và "cần chi đến kỳ lương".
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct DueInstallment {
+    pub debt_id: i64,
+    pub person_name: String,
+    pub direction: DebtDirection,
+    pub number: u32,
+    pub due_date: String,
+    pub amount: i64,
+    pub overdue: bool,
+}
+
+/// Gợi ý biến một giao dịch có sẵn thành khoản nợ.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct DebtSuggestion {
+    pub transaction_id: i64,
+    pub person_name: String,
+    pub direction: DebtDirection,
+    pub amount: i64,
+    pub title: String,
+    pub occurred_at: i64,
+    pub account_id: i64,
+}
