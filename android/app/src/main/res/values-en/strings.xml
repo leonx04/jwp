@@ -670,8 +670,19 @@
     <string name="ask_a_balance_total">Your total balance is %1$s.</string>
     <string name="ask_a_balance_wallet">The balance of %1$s is %2$s.</string>
     <string name="ask_a_safe">You can still spend %1$s today.</string>
-    <string name="ask_a_safe_over">You are over today's limit by %1$s.</string>
+    <string name="ask_a_safe_over">You are over the daily limit by %1$s.</string>
     <string name="ask_a_owed">Others owe you %1$s.</string>
     <string name="ask_a_iowe">You owe others %1$s.</string>
     <string name="ask_a_unknown">I did not understand that question. Try the examples below (questions are understood in Vietnamese).</string>
+    <string name="receipt_title">Scan receipt</string>
+    <string name="receipt_hint">Take a photo of a receipt or pick a screenshot of a bank / e-wallet transaction. The app reads the amount, recipient and date and pre-fills the form for you to review.</string>
+    <string name="receipt_take_photo">Take photo</string>
+    <string name="receipt_pick_image">Pick image</string>
+    <string name="receipt_reading">Reading the image…</string>
+    <string name="receipt_no_text">No text found in the image. Try a clearer, straighter photo.</string>
+    <string name="receipt_nothing_found">Text was read but no amount or recipient was found.</string>
+    <string name="receipt_failed">Could not read this image. Try another one.</string>
+    <string name="receipt_duplicate">Transaction ID %1$s is already in your records. You may have entered it already.</string>
+    <string name="receipt_duplicate_continue">Enter anyway</string>
+    <string name="receipt_privacy">The image is read on this device only, never sent anywhere and not saved.</string>
 </resources>

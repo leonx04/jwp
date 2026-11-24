@@ -36,9 +36,9 @@ data class EntryFormState(
     /** Mọi nhãn có sẵn và các nhãn đang gắn vào giao dịch này. */
     val tags: List<Tag> = emptyList(),
     val tagIds: Set<Long> = emptySet(),
-    /** Gợi ý tiêu đề từ lịch sử, theo chữ đang gõ. */
     /** Nhãn gợi ý theo tiêu đề đang gõ (từng gắn với cùng tiêu đề). */
     val suggestedTagIds: List<Long> = emptyList(),
+    /** Gợi ý tiêu đề từ lịch sử, theo chữ đang gõ. */
     val suggestions: List<TitleSuggestion> = emptyList(),
     /** Câu nhập nhanh người dùng đang gõ (vd "phở 50k"). */
     val quickText: String = "",

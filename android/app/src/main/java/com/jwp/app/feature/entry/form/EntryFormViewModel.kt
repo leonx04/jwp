@@ -69,7 +69,16 @@ class EntryFormViewModel(
     }
 
     private fun initialState(): EntryFormState = when (request) {
-        is EntryRequest.New -> EntryFormState(kind = request.kind, accountId = request.accountId)
+        is EntryRequest.New -> request.prefill?.let { prefill ->
+            EntryFormState(
+                kind = prefill.kind,
+                accountId = prefill.accountId ?: request.accountId,
+                amountText = prefill.amount?.toString().orEmpty(),
+                title = prefill.title,
+                note = prefill.note,
+                whenMs = prefill.occurredAt ?: System.currentTimeMillis(),
+            )
+        } ?: EntryFormState(kind = request.kind, accountId = request.accountId)
         is EntryRequest.EditTransaction -> EntryFormState(kind = EntryKind.EXPENSE, editing = true)
         is EntryRequest.EditTransfer -> EntryFormState(kind = EntryKind.TRANSFER, editing = true)
     }

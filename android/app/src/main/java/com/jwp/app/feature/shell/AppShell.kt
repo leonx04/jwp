@@ -73,6 +73,7 @@ import com.jwp.app.core.notice.Notice
 import com.jwp.app.feature.ask.AskScreen
 import com.jwp.app.feature.fuel.stats.FuelStatsScreen
 import com.jwp.app.feature.notice.NoticeBanner
+import com.jwp.app.feature.receipt.scan.ReceiptScanSheet
 import com.jwp.app.feature.reports.flow.SalaryFlowScreen
 import com.jwp.app.feature.reports.month.MonthReportScreen
 import com.jwp.app.feature.reports.wrapped.WrappedScreen
@@ -186,7 +187,7 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
             )
 
             // Bảng trượt luôn nằm trên cùng
-            SheetHost(sheet, onClose = closeSheet)
+            SheetHost(sheet, onClose = closeSheet, onOpen = { sheet = it })
         }
     }
 }
@@ -202,6 +203,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
             onOpenPlan = { actions.openRoute(Route.Plan) },
             onOpenBackup = { actions.openRoute(Route.Backup) },
+            onScanReceipt = { actions.openSheet(SheetRequest.ReceiptScan) },
         )
         AppTab.TRANSACTIONS -> TransactionsScreen(
             viewModel = appViewModel { TransactionsViewModel(it.gateway, it.changes) },
@@ -301,16 +303,20 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
 }
 
 @Composable
-private fun SheetHost(sheet: SheetRequest?, onClose: () -> Unit) {
+private fun SheetHost(sheet: SheetRequest?, onClose: () -> Unit, onOpen: (SheetRequest) -> Unit) {
     if (sheet == null) return
     // Mỗi lần mở có kho ViewModel riêng, đóng là xoá: form luôn bắt đầu mới, không dùng lại trạng thái "đã xong".
-    key(sheet) { ProvideDisposableViewModelStore { SheetContent(sheet, onClose) } }
+    key(sheet) { ProvideDisposableViewModelStore { SheetContent(sheet, onClose, onOpen) } }
 }
 
 @Composable
-private fun SheetContent(sheet: SheetRequest, onClose: () -> Unit) {
+private fun SheetContent(sheet: SheetRequest, onClose: () -> Unit, onOpen: (SheetRequest) -> Unit) {
     when (sheet) {
         is SheetRequest.Entry -> EntrySheet(request = sheet.request, onClose = onClose)
+        SheetRequest.ReceiptScan -> ReceiptScanSheet(
+            onClose = onClose,
+            onResult = { prefill -> onOpen(SheetRequest.Entry(EntryRequest.New(prefill.kind, prefill.accountId, prefill))) },
+        )
         is SheetRequest.AccountForm -> AccountFormSheet(accountId = sheet.accountId, onClose = onClose)
         is SheetRequest.AdjustBalance -> AdjustBalanceSheet(accountId = sheet.accountId, onClose = onClose)
         is SheetRequest.CategoryForm -> CategoryFormSheet(

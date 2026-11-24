@@ -38,6 +38,9 @@ sealed interface SheetRequest {
     /** Đối chiếu số dư thật của một ví. */
     data class Reconcile(val accountId: Long) : SheetRequest
 
+    /** Quét biên lai: chụp / chọn ảnh, đọc chữ, rồi mở form nhập điền sẵn. */
+    data object ReceiptScan : SheetRequest
+
     /** Tạo mục tiêu tiết kiệm (goalId rỗng) hoặc sửa / góp / xoá mục tiêu. */
     data class GoalForm(val goalId: Long?) : SheetRequest
 }

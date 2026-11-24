@@ -10,6 +10,7 @@ coroutines = "1.11.0"
 backdrop = "2.0.1"
 kyantShapes = "1.2.1"
 jna = "5.19.1"
+mlkitText = "16.0.1"
 junit = "4.13.2"
 
 [libraries]
@@ -30,6 +31,7 @@ kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 kyant-backdrop = { group = "io.github.kyant0", name = "backdrop", version.ref = "backdrop" }
 kyant-shapes = { group = "io.github.kyant0", name = "shapes", version.ref = "kyantShapes" }
 jna = { group = "net.java.dev.jna", name = "jna", version.ref = "jna" }
+mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkitText" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]

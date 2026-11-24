@@ -42,6 +42,7 @@ fun TodayScreen(
     onOpenItem: (TimelineItem) -> Unit,
     onOpenPlan: () -> Unit,
     onOpenBackup: () -> Unit,
+    onScanReceipt: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LazyColumn(
@@ -53,7 +54,7 @@ fun TodayScreen(
             is TodayUiState.Failure -> item(key = "error") {
                 ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
             }
-            is TodayUiState.Ready -> ready(current, viewModel, onSeeAll, onAddEntry, onAddAccount, onOpenItem, onOpenPlan, onOpenBackup)
+            is TodayUiState.Ready -> ready(current, viewModel, onSeeAll, onAddEntry, onAddAccount, onOpenItem, onOpenPlan, onOpenBackup, onScanReceipt)
         }
     }
 }
@@ -67,6 +68,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
     onOpenItem: (TimelineItem) -> Unit,
     onOpenPlan: () -> Unit,
     onOpenBackup: () -> Unit,
+    onScanReceipt: () -> Unit,
 ) {
     if (!state.hasAccounts) {
         item(key = "no-accounts") {
@@ -107,6 +109,14 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
                 modifier = Modifier.weight(1f),
             )
         }
+    }
+    item(key = "scan", contentType = "scan") {
+        JwpButton(
+            text = stringResourceCompat(R.string.receipt_title),
+            onClick = onScanReceipt,
+            kind = ButtonKind.TONAL,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
     item(key = "recent-head", contentType = "head") {
         Row(
