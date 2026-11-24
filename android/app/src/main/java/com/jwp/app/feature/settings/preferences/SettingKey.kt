@@ -10,6 +10,11 @@ enum class SettingKey(val key: String) {
     NOTIFY_PAYMENTS("notify_payments"),
     NOTIFY_INCOME("notify_income"),
     NOTIFY_OVERDUE("notify_overdue"),
+    NOTIFY_MORNING("notify_morning"),
+    NOTIFY_MORNING_TIME("notify_morning_time"),
+    NOTIFY_QUIET("notify_quiet"),
+    NOTIFY_QUIET_START("notify_quiet_start"),
+    NOTIFY_QUIET_END("notify_quiet_end"),
 }
 
 /** Giá trị lưu cho cài đặt dạng bật/tắt. */

@@ -614,4 +614,16 @@
     <string name="nudge_backup_enable">Bật</string>
     <string name="nudge_backup_later">Để sau</string>
     <string name="backup_csv_share">Chia sẻ CSV</string>
+    <string name="settings_notify_morning">Báo cáo buổi sáng</string>
+    <string name="settings_notify_morning_hint">Mỗi sáng báo số còn được chi hôm nay và các khoản cần chi đến kỳ lương.</string>
+    <string name="settings_notify_morning_time">Giờ báo</string>
+    <string name="settings_notify_quiet">Giờ yên lặng</string>
+    <string name="settings_notify_quiet_hint">Không báo trong khoảng này; thông báo sẽ đến ngay khi hết giờ yên lặng.</string>
+    <string name="settings_notify_quiet_start">Từ</string>
+    <string name="settings_notify_quiet_end">Đến</string>
+    <string name="notif_action_paid">Đã trả</string>
+    <string name="notif_action_received">Đã nhận</string>
+    <string name="notif_action_snooze">Hoãn 1 ngày</string>
+    <string name="notif_morning_title">Chào buổi sáng</string>
+    <string name="notif_morning_text">Hôm nay còn được chi %1$s. Cần chi đến kỳ lương: %2$s (%3$d khoản).</string>
 </resources>

@@ -24,6 +24,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Nút hành động trên thông báo nhắc hạn (đã trả / hoãn 1 ngày): chỉ nhận từ chính app -->
+        <receiver
+            android:name=".feature.reminders.action.ReminderActionReceiver"
+            android:exported="false" />
+
         <!-- Chia sẻ file CSV xuất ra qua bảng chia sẻ của hệ thống -->
         <provider
             android:name="androidx.core.content.FileProvider"

@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
 private const val WORK_NAME = "reminders"
 
 /** Chu kỳ kiểm tra nhắc hạn (giờ). Đủ dày để bắt đúng giờ nhắc mà vẫn tiết kiệm pin. */
-private const val CHECK_EVERY_HOURS = 3L
+private const val CHECK_EVERY_HOURS = 1L
 
 /** Đăng ký việc nền kiểm tra nhắc hạn. Gọi mỗi lần mở app; đã đăng ký rồi thì giữ nguyên. */
 fun scheduleReminderChecks(context: Context) {

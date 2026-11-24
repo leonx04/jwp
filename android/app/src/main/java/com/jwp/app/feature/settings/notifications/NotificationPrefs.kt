@@ -11,6 +11,13 @@ data class NotificationPrefs(
     val payments: Boolean = true,
     val income: Boolean = true,
     val overdue: Boolean = true,
+    /** Báo cáo buổi sáng (mặc định tắt). */
+    val morning: Boolean = false,
+    val morningTime: String = DEFAULT_MORNING_TIME,
+    /** Giờ yên lặng (mặc định tắt): không báo trong khoảng này. */
+    val quiet: Boolean = false,
+    val quietStart: String = DEFAULT_QUIET_START,
+    val quietEnd: String = DEFAULT_QUIET_END,
 ) {
     /** Nhắc nhở này có được phép báo không. */
     fun allows(reminder: Reminder): Boolean {
@@ -23,6 +30,13 @@ data class NotificationPrefs(
     }
 
     companion object {
+        const val DEFAULT_MORNING_TIME = "08:00"
+        const val DEFAULT_QUIET_START = "22:00"
+        const val DEFAULT_QUIET_END = "07:00"
+
+        /** Tuỳ chọn mặc định tắt: chỉ bật khi đã lưu rõ là bật. */
+        fun optIn(stored: String?): Boolean = stored == FLAG_ON
+
         /** Giá trị lưu: thiếu hoặc lạ thì coi là bật. */
         fun flag(stored: String?): Boolean = stored != FLAG_OFF
 

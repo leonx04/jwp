@@ -25,6 +25,8 @@ enum Rule {
     OneOf(&'static [&'static str]),
     /// Màu `#rrggbb`, hoặc rỗng = màu mặc định.
     ColorOrEmpty,
+    /// Giờ `HH:MM`.
+    Time,
 }
 
 /// Mọi khoá được phép có trong hồ sơ. Khoá nằm ngoài danh sách này bị bỏ qua khi nhập.
@@ -37,11 +39,27 @@ const ALLOWED: &[(&str, Rule)] = &[
     ("notify_payments", Rule::OneOf(FLAG_VALUES)),
     ("notify_income", Rule::OneOf(FLAG_VALUES)),
     ("notify_overdue", Rule::OneOf(FLAG_VALUES)),
+    ("notify_morning", Rule::OneOf(FLAG_VALUES)),
+    ("notify_morning_time", Rule::Time),
+    ("notify_quiet", Rule::OneOf(FLAG_VALUES)),
+    ("notify_quiet_start", Rule::Time),
+    ("notify_quiet_end", Rule::Time),
 ];
 
 /// Danh sách khoá được phép (để đọc từ DB khi xuất).
 pub fn allowed_keys() -> impl Iterator<Item = &'static str> {
     ALLOWED.iter().map(|(k, _)| *k)
+}
+
+fn is_time(value: &str) -> bool {
+    let Some((h, m)) = value.split_once(':') else {
+        return false;
+    };
+    value.len() == 5
+        && h.len() == 2
+        && m.len() == 2
+        && h.parse::<u32>().is_ok_and(|h| h < 24)
+        && m.parse::<u32>().is_ok_and(|m| m < 60)
 }
 
 /// Giá trị có hợp lệ với khoá không. Khoá lạ → `false`.
@@ -52,6 +70,7 @@ pub fn is_valid(key: &str, value: &str) -> bool {
     match rule {
         Rule::OneOf(options) => options.contains(&value),
         Rule::ColorOrEmpty => value.is_empty() || check_color(Some(value)).is_ok(),
+        Rule::Time => is_time(value),
     }
 }
 
@@ -114,6 +133,12 @@ mod tests {
         assert!(is_valid("accent", ""));
         assert!(is_valid("accent", "#4f46e5"));
         assert!(!is_valid("accent", "xanh"));
+        assert!(is_valid("notify_morning_time", "08:00"));
+        assert!(!is_valid("notify_morning_time", "8:00"));
+        assert!(!is_valid("notify_quiet_start", "24:00"));
+        assert!(!is_valid("notify_quiet_end", "07:60"));
+        assert!(!is_valid("notify_quiet_end", "07-00"));
+        assert!(is_valid("notify_quiet", "1"));
         assert!(is_valid("notify_overdue", "0"));
         assert!(!is_valid("notify_overdue", "2"));
         assert!(is_valid("currency", "usd"));

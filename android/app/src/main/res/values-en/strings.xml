@@ -614,4 +614,16 @@
     <string name="nudge_backup_enable">Turn on</string>
     <string name="nudge_backup_later">Later</string>
     <string name="backup_csv_share">Share CSV</string>
+    <string name="settings_notify_morning">Morning report</string>
+    <string name="settings_notify_morning_hint">Every morning: what you can spend today and what is due before payday.</string>
+    <string name="settings_notify_morning_time">Time</string>
+    <string name="settings_notify_quiet">Quiet hours</string>
+    <string name="settings_notify_quiet_hint">No notifications in this window; they arrive as soon as it ends.</string>
+    <string name="settings_notify_quiet_start">From</string>
+    <string name="settings_notify_quiet_end">To</string>
+    <string name="notif_action_paid">Paid</string>
+    <string name="notif_action_received">Received</string>
+    <string name="notif_action_snooze">Snooze 1 day</string>
+    <string name="notif_morning_title">Good morning</string>
+    <string name="notif_morning_text">You can spend %1$s today. Due before payday: %2$s (%3$d items).</string>
 </resources>

@@ -34,6 +34,11 @@ class PreferencesRepository(private val gateway: CoreGateway) {
             it.setSetting(SettingKey.NOTIFY_PAYMENTS.key, NotificationPrefs.store(prefs.payments))
             it.setSetting(SettingKey.NOTIFY_INCOME.key, NotificationPrefs.store(prefs.income))
             it.setSetting(SettingKey.NOTIFY_OVERDUE.key, NotificationPrefs.store(prefs.overdue))
+            it.setSetting(SettingKey.NOTIFY_MORNING.key, NotificationPrefs.store(prefs.morning))
+            it.setSetting(SettingKey.NOTIFY_MORNING_TIME.key, prefs.morningTime)
+            it.setSetting(SettingKey.NOTIFY_QUIET.key, NotificationPrefs.store(prefs.quiet))
+            it.setSetting(SettingKey.NOTIFY_QUIET_START.key, prefs.quietStart)
+            it.setSetting(SettingKey.NOTIFY_QUIET_END.key, prefs.quietEnd)
         }
     }
 

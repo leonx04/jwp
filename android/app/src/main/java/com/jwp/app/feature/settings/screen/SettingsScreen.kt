@@ -38,6 +38,7 @@ import com.jwp.app.ui.components.colorpicker.ColorSwatches
 import com.jwp.app.feature.settings.preferences.PreferencesViewModel
 import com.jwp.app.R
 import com.jwp.app.ui.components.button.JwpChip
+import com.jwp.app.ui.components.timefield.TimeField
 import com.jwp.app.ui.components.card.JwpCard
 import com.jwp.app.ui.components.icon.JwpIcon
 import com.jwp.app.ui.components.icon.JwpIconView
@@ -244,6 +245,45 @@ fun SettingsScreen(
                         checked = n.overdue,
                         onCheckedChange = { viewModel.setNotifications(n.copy(overdue = it)) },
                     )
+                    SwitchRow(
+                        title = stringResource(R.string.settings_notify_morning),
+                        hint = stringResource(R.string.settings_notify_morning_hint),
+                        checked = n.morning,
+                        onCheckedChange = { viewModel.setNotifications(n.copy(morning = it)) },
+                    )
+                    if (n.morning) {
+                        TimeField(
+                            label = stringResource(R.string.settings_notify_morning_time),
+                            value = n.morningTime,
+                            onChange = { viewModel.setNotifications(n.copy(morningTime = it)) },
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        )
+                    }
+                    SwitchRow(
+                        title = stringResource(R.string.settings_notify_quiet),
+                        hint = stringResource(R.string.settings_notify_quiet_hint),
+                        checked = n.quiet,
+                        onCheckedChange = { viewModel.setNotifications(n.copy(quiet = it)) },
+                    )
+                    if (n.quiet) {
+                        Row(
+                            Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            TimeField(
+                                label = stringResource(R.string.settings_notify_quiet_start),
+                                value = n.quietStart,
+                                onChange = { viewModel.setNotifications(n.copy(quietStart = it)) },
+                                modifier = Modifier.weight(1f),
+                            )
+                            TimeField(
+                                label = stringResource(R.string.settings_notify_quiet_end),
+                                value = n.quietEnd,
+                                onChange = { viewModel.setNotifications(n.copy(quietEnd = it)) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
                 }
             }
         }
