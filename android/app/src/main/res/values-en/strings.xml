@@ -626,4 +626,16 @@
     <string name="notif_action_snooze">Snooze 1 day</string>
     <string name="notif_morning_title">Good morning</string>
     <string name="notif_morning_text">You can spend %1$s today. Due before payday: %2$s (%3$d items).</string>
+    <string name="onboarding_title">Welcome to JWP</string>
+    <string name="onboarding_intro">Track income and spending, budgets and debts, and see how much you can spend today. It takes a minute to start.</string>
+    <string name="onboarding_privacy">Your data stays entirely on this device and is never sent anywhere.</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="onboarding_skip">Skip, set up later</string>
+    <string name="onboarding_wallets_title">Where do you keep your money?</string>
+    <string name="onboarding_wallets_hint">Pick the wallets to track and enter their current balance. Add or edit them later in the Wallets tab.</string>
+    <string name="onboarding_wallet_cash">Cash</string>
+    <string name="onboarding_wallet_bank">Bank account</string>
+    <string name="onboarding_wallet_ewallet">E-wallet</string>
+    <string name="onboarding_balance_of">%1$s balance</string>
+    <string name="onboarding_finish">Finish</string>
 </resources>

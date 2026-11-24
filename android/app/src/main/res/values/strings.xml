@@ -626,4 +626,16 @@
     <string name="notif_action_snooze">Hoãn 1 ngày</string>
     <string name="notif_morning_title">Chào buổi sáng</string>
     <string name="notif_morning_text">Hôm nay còn được chi %1$s. Cần chi đến kỳ lương: %2$s (%3$d khoản).</string>
+    <string name="onboarding_title">Chào mừng đến JWP</string>
+    <string name="onboarding_intro">Theo dõi thu chi, ngân sách, nợ và biết hôm nay còn được tiêu bao nhiêu. Chỉ mất một phút để bắt đầu.</string>
+    <string name="onboarding_privacy">Dữ liệu nằm hoàn toàn trên máy này, không gửi đi đâu.</string>
+    <string name="onboarding_start">Bắt đầu</string>
+    <string name="onboarding_skip">Bỏ qua, tự thiết lập sau</string>
+    <string name="onboarding_wallets_title">Bạn đang giữ tiền ở đâu?</string>
+    <string name="onboarding_wallets_hint">Chọn các ví muốn theo dõi và nhập số dư hiện có. Thêm hoặc sửa sau trong tab Ví.</string>
+    <string name="onboarding_wallet_cash">Tiền mặt</string>
+    <string name="onboarding_wallet_bank">Tài khoản ngân hàng</string>
+    <string name="onboarding_wallet_ewallet">Ví điện tử</string>
+    <string name="onboarding_balance_of">Số dư %1$s</string>
+    <string name="onboarding_finish">Hoàn tất</string>
 </resources>

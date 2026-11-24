@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.core.di.appViewModel
 import com.jwp.app.core.di.LocalAppContainer
+import com.jwp.app.feature.onboarding.OnboardingGateViewModel
+import com.jwp.app.feature.onboarding.OnboardingScreen
 import com.jwp.app.feature.security.lock.LockRepository
 import com.jwp.app.feature.security.lock.LockScreen
 import com.jwp.app.feature.security.lock.LockViewModel
@@ -44,6 +46,8 @@ class MainActivity : ComponentActivity() {
 
                 val lockViewModel = appViewModel { LockViewModel(LockRepository(it.gateway)) }
                 val lock by lockViewModel.state.collectAsStateWithLifecycle()
+                val onboardingGate = appViewModel { OnboardingGateViewModel(it.gateway) }
+                val gate by onboardingGate.state.collectAsStateWithLifecycle()
                 LifecycleEventEffect(Lifecycle.Event.ON_STOP) { lockViewModel.onBackground() }
                 LifecycleEventEffect(Lifecycle.Event.ON_START) { lockViewModel.onForeground() }
                 // Bật khoá thì ẩn ảnh chụp ở màn hình đa nhiệm
@@ -52,13 +56,17 @@ class MainActivity : ComponentActivity() {
                 JwpTheme(mode = preferences.theme, accent = parseHexColor(preferences.accent)) {
                     Box(Modifier.fillMaxSize()) {
                         var splashDone by remember { mutableStateOf(SplashGate.played) }
-                        if (preferences.loaded && lock.loaded) {
+                        if (preferences.loaded && lock.loaded && gate.loaded) {
                             ProvideFormatters(
                                 hideBalance = preferences.hideBalance,
                                 currencySymbol = preferences.currency.symbol,
                             ) {
                                 // Đang khoá thì không dựng nội dung: không lộ dữ liệu cả với trình đọc màn hình
-                                if (lock.locked) LockScreen(lock, lockViewModel) else AppShell(preferencesViewModel)
+                                when {
+                                lock.locked -> LockScreen(lock, lockViewModel)
+                                gate.needed -> OnboardingScreen(onFinish = onboardingGate::finish)
+                                else -> AppShell(preferencesViewModel)
+                            }
                             }
                         } else {
                             // Chờ đọc chủ đề (vài mili-giây) để không nháy sai màu lúc mở app
