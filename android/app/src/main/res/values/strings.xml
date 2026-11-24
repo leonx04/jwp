@@ -609,4 +609,9 @@
     <string name="debts_suggestion_borrowed">Bạn đã vay %1$s %2$s?</string>
     <string name="debts_suggestion_add">Thêm vào sổ nợ</string>
     <string name="debts_suggestion_dismiss">Bỏ qua</string>
+    <string name="nudge_backup_title">Bật tự sao lưu?</string>
+    <string name="nudge_backup_hint">Dữ liệu chỉ nằm trên máy này. Chọn một thư mục để app tự sao lưu mỗi ngày, mất máy vẫn khôi phục được.</string>
+    <string name="nudge_backup_enable">Bật</string>
+    <string name="nudge_backup_later">Để sau</string>
+    <string name="backup_csv_share">Chia sẻ CSV</string>
 </resources>

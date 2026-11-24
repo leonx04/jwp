@@ -200,6 +200,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onAddAccount = { actions.openSheet(SheetRequest.AccountForm(null)) },
             onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
             onOpenPlan = { actions.openRoute(Route.Plan) },
+            onOpenBackup = { actions.openRoute(Route.Backup) },
         )
         AppTab.TRANSACTIONS -> TransactionsScreen(
             viewModel = appViewModel { TransactionsViewModel(it.gateway, it.changes) },

@@ -25,6 +25,8 @@ sealed interface TodayUiState {
         val lookups: Lookups,
         val safeToSpend: SafeToSpend,
         val upcoming: UpcomingExpenses,
+        /** Nhắc bật tự sao lưu (chưa chọn thư mục, đã có dữ liệu, chưa bấm "để sau"). */
+        val showBackupNudge: Boolean,
     ) : TodayUiState
 
     data class Failure(@StringRes val messageRes: Int) : TodayUiState

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Chỉ thư mục con "share" của cache: file xuất tạm để chia sẻ, hệ thống tự dọn -->
+    <cache-path name="share" path="share/" />
+</paths>

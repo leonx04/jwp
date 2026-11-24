@@ -22,6 +22,7 @@ import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.button.JwpTextButton
 import com.jwp.app.ui.components.layout.rememberContentPadding
+import com.jwp.app.feature.today.nudge.BackupNudgeCard
 import com.jwp.app.feature.today.safe.SafeToSpendCard
 import com.jwp.app.feature.today.upcoming.UpcomingExpensesCard
 import com.jwp.app.ui.components.money.MoneyText
@@ -40,6 +41,7 @@ fun TodayScreen(
     onAddAccount: () -> Unit,
     onOpenItem: (TimelineItem) -> Unit,
     onOpenPlan: () -> Unit,
+    onOpenBackup: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LazyColumn(
@@ -51,18 +53,20 @@ fun TodayScreen(
             is TodayUiState.Failure -> item(key = "error") {
                 ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
             }
-            is TodayUiState.Ready -> ready(current, onSeeAll, onAddEntry, onAddAccount, onOpenItem, onOpenPlan)
+            is TodayUiState.Ready -> ready(current, viewModel, onSeeAll, onAddEntry, onAddAccount, onOpenItem, onOpenPlan, onOpenBackup)
         }
     }
 }
 
 private fun androidx.compose.foundation.lazy.LazyListScope.ready(
     state: TodayUiState.Ready,
+    viewModel: TodayViewModel,
     onSeeAll: () -> Unit,
     onAddEntry: (EntryKind) -> Unit,
     onAddAccount: () -> Unit,
     onOpenItem: (TimelineItem) -> Unit,
     onOpenPlan: () -> Unit,
+    onOpenBackup: () -> Unit,
 ) {
     if (!state.hasAccounts) {
         item(key = "no-accounts") {
@@ -81,6 +85,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
         return
     }
 
+    if (state.showBackupNudge) {
+        item(key = "nudge", contentType = "nudge") { BackupNudgeCard(onEnable = onOpenBackup, onLater = viewModel::snoozeBackupNudge) }
+    }
     item(key = "hero", contentType = "hero") { BalanceCard(state.totalBalance) }
     item(key = "safe", contentType = "safe") { SafeToSpendCard(state.safeToSpend, onOpenPlan) }
     item(key = "upcoming", contentType = "upcoming") { UpcomingExpensesCard(state.upcoming, onOpenPlan) }

@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.R
+import com.jwp.app.feature.backup.files.shareTextFile
 import com.jwp.app.feature.settings.preferences.PreferencesRepository
 import com.jwp.app.feature.settings.preferences.PreferencesViewModel
 import com.jwp.app.core.di.appViewModel
@@ -219,6 +220,23 @@ fun BackupScreen(onBack: () -> Unit) {
                     JwpButton(
                         text = stringResource(R.string.backup_csv),
                         onClick = { csvLauncher.launch("jwp-transactions-${todayVn()}.csv") },
+                        kind = ButtonKind.TONAL,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    JwpButton(
+                        text = stringResource(R.string.backup_csv_share),
+                        onClick = {
+                            scope.launch {
+                                runCatching {
+                                    context.shareTextFile(
+                                        fileName = "jwp-transactions-${todayVn()}.csv",
+                                        mimeType = "text/csv",
+                                        text = viewModel.buildCsv(csvRange, context.defaultCategoryLabels()),
+                                        chooserTitle = context.getString(R.string.backup_csv_share),
+                                    )
+                                }.onFailure(viewModel::failed)
+                            }
+                        },
                         kind = ButtonKind.TONAL,
                         modifier = Modifier.fillMaxWidth(),
                     )

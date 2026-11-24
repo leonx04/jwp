@@ -9,6 +9,11 @@ import com.jwp.app.core.time.monthRange
 import com.jwp.app.core.timeline.groupByDay
 import com.jwp.app.core.timeline.mergeTimeline
 import com.jwp.app.feature.lookup.data.loadLookups
+import com.jwp.app.feature.backup.auto.AutoBackupKeys
+import com.jwp.app.feature.today.nudge.NUDGE_MIN_TRANSACTIONS
+import com.jwp.app.feature.today.nudge.NUDGE_SNOOZE_MS
+import com.jwp.app.feature.today.nudge.NUDGE_UNTIL_KEY
+import com.jwp.app.feature.today.nudge.shouldNudgeBackup
 import com.jwp.app.feature.today.upcoming.loadUpcomingExpenses
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -16,6 +21,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import uniffi.jwp_core.TransactionFilter
 import uniffi.jwp_core.TransferFilter
 
@@ -37,6 +43,15 @@ class TodayViewModel(
 
     fun retry() = changes.notifyChanged()
 
+    /** "Để sau": ẩn lời nhắc bật tự sao lưu trong [NUDGE_SNOOZE_MS]. */
+    fun snoozeBackupNudge() {
+        viewModelScope.launch {
+            runCatching {
+                gateway.mutate { it.setSetting(NUDGE_UNTIL_KEY, (System.currentTimeMillis() + NUDGE_SNOOZE_MS).toString()) }
+            }
+        }
+    }
+
     private suspend fun load(): TodayUiState = try {
         gateway.query { core ->
             val month = monthRange(System.currentTimeMillis())
@@ -54,6 +69,12 @@ class TodayViewModel(
                 lookups = core.loadLookups(),
                 safeToSpend = safe,
                 upcoming = core.loadUpcomingExpenses(safe),
+                showBackupNudge = shouldNudgeBackup(
+                    autoBackupFolder = core.getSetting(AutoBackupKeys.FOLDER),
+                    transactionCount = core.listTransactions(TransactionFilter(limit = (NUDGE_MIN_TRANSACTIONS).toUInt())).size,
+                    snoozedUntilMs = core.getSetting(NUDGE_UNTIL_KEY)?.toLongOrNull(),
+                    nowMs = System.currentTimeMillis(),
+                ),
             )
         }
     } catch (e: CancellationException) {

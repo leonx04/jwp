@@ -609,4 +609,9 @@
     <string name="debts_suggestion_borrowed">Did you borrow %2$s from %1$s?</string>
     <string name="debts_suggestion_add">Add to debts</string>
     <string name="debts_suggestion_dismiss">Dismiss</string>
+    <string name="nudge_backup_title">Turn on automatic backup?</string>
+    <string name="nudge_backup_hint">Your data lives only on this device. Pick a folder and the app backs up daily, so losing the phone does not lose your data.</string>
+    <string name="nudge_backup_enable">Turn on</string>
+    <string name="nudge_backup_later">Later</string>
+    <string name="backup_csv_share">Share CSV</string>
 </resources>
