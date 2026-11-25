@@ -27,3 +27,8 @@ IvyWalletBackup_*
 JWP_*.json
 .env
 .shots/
+
+# Ảnh chụp màn hình giao dịch thật dùng để thử quét biên lai: có thông tin cá nhân, không đưa lên git
+docs/testing/*.jpg
+docs/testing/*.jpeg
+docs/testing/*.png
