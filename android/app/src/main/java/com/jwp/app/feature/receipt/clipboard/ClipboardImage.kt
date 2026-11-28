@@ -4,20 +4,25 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
 
-private const val IMAGE_MIME = "image/*"
+private const val IMAGE_PREFIX = "image/"
 
 /**
- * Lấy ảnh đang nằm trong bộ nhớ tạm (clipboard), ví dụ ảnh chụp màn hình vừa được bàn phím hoặc Gallery sao chép.
- * Trả về `null` nếu clipboard trống hoặc không phải ảnh. Hệ thống cấp quyền đọc tạm cho đường dẫn này nên có thể
- * đưa thẳng cho bộ nhận dạng chữ.
+ * Lấy ảnh đang nằm trong bộ nhớ tạm (clipboard) của hệ thống, ví dụ ảnh vừa được "Sao chép" trong Thư viện hoặc
+ * trình duyệt. Trả về `null` nếu clipboard trống hoặc không phải ảnh. Chỉ đọc được khi cửa sổ app đang được chọn.
+ *
+ * Ảnh chụp màn hình mà bàn phím gợi ý thường không nằm ở đây: dùng ô dán của bàn phím (`ImagePasteField`).
  */
 fun readClipboardImage(context: Context): Uri? {
     val manager = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
-    if (!manager.hasPrimaryClip()) return null
-    if (manager.primaryClipDescription?.hasMimeType(IMAGE_MIME) != true) return null
     val clip = manager.primaryClip ?: return null
+    val declaredImage = clip.description.hasMimeType("$IMAGE_PREFIX*")
     for (index in 0 until clip.itemCount) {
-        clip.getItemAt(index).uri?.let { return it }
+        val uri = clip.getItemAt(index).uri ?: continue
+        // Có app sao chép ảnh nhưng chỉ khai kiểu "danh sách đường dẫn": hỏi lại nguồn xem đó có phải ảnh không
+        if (declaredImage || isImage(context, uri)) return uri
     }
     return null
 }
+
+private fun isImage(context: Context, uri: Uri): Boolean =
+    runCatching { context.contentResolver.getType(uri)?.startsWith(IMAGE_PREFIX) == true }.getOrDefault(false)

@@ -12,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -21,15 +22,20 @@ import com.jwp.app.R
 import com.jwp.app.core.di.appViewModel
 import com.jwp.app.feature.entry.model.EntryPrefill
 import com.jwp.app.feature.receipt.clipboard.readClipboardImage
+import com.jwp.app.feature.receipt.paste.ImagePasteField
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.sheet.JwpSheet
 import com.jwp.app.ui.components.text.JwpText
 import com.jwp.app.ui.theme.JwpTheme
 import java.io.File
+import kotlinx.coroutines.delay
 
 private const val SHARE_DIR = "share"
 private const val CAPTURE_FILE = "receipt-capture.jpg"
+
+/** Thời gian chờ bảng trượt hiện xong trước khi dán tự động. */
+private const val SHEET_SETTLE_MS = 350L
 
 /**
  * Quét biên lai: chụp ảnh hoặc chọn ảnh có sẵn (ảnh chụp màn hình app ngân hàng / ví điện tử, hoá đơn giấy),
@@ -55,11 +61,24 @@ fun ReceiptScanSheet(onClose: () -> Unit, onResult: (EntryPrefill) -> Unit, past
         if (uri != null) viewModel.scan(context, uri, onResult)
     }
 
-    // Mở từ menu "Dán ảnh biên lai": đọc luôn ảnh trong bộ nhớ tạm, khỏi bấm thêm
+    val pasteFocus = remember { FocusRequester() }
+
+    // Có ảnh trong bộ nhớ tạm thì đọc ngay; không thì đưa con trỏ vào ô dán để bàn phím hiện lên cùng ảnh nó đang giữ
+    fun pasteFromClipboard() {
+        val pasted = readClipboardImage(context)
+        if (pasted != null) {
+            viewModel.scan(context, pasted, onResult)
+        } else {
+            viewModel.clear()
+            runCatching { pasteFocus.requestFocus() }
+        }
+    }
+
+    // Mở từ menu "Dán ảnh biên lai": dán luôn, khỏi bấm thêm. Chờ bảng trượt dựng xong thì mới đặt con trỏ được
     LaunchedEffect(pasteNow) {
         if (pasteNow) {
-            val pasted = readClipboardImage(context)
-            if (pasted != null) viewModel.scan(context, pasted, onResult) else viewModel.clipboardEmpty()
+            delay(SHEET_SETTLE_MS)
+            pasteFromClipboard()
         }
     }
 
@@ -82,14 +101,12 @@ fun ReceiptScanSheet(onClose: () -> Unit, onResult: (EntryPrefill) -> Unit, past
         }
         JwpButton(
             text = stringResource(R.string.receipt_paste_image),
-            onClick = {
-                val pasted = readClipboardImage(context)
-                if (pasted != null) viewModel.scan(context, pasted, onResult) else viewModel.clipboardEmpty()
-            },
+            onClick = { pasteFromClipboard() },
             kind = ButtonKind.TONAL,
             enabled = !state.working,
             modifier = Modifier.fillMaxWidth(),
         )
+        ImagePasteField(focusRequester = pasteFocus, onImage = { viewModel.scan(context, it, onResult) })
         if (state.working) {
             JwpText(text = stringResource(R.string.receipt_reading), color = colors.textMuted)
         }

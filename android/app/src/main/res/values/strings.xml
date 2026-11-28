@@ -679,7 +679,6 @@
     <string name="receipt_take_photo">Chụp ảnh</string>
     <string name="receipt_pick_image">Chọn ảnh</string>
     <string name="receipt_paste_image">Dán ảnh từ bộ nhớ tạm</string>
-    <string name="receipt_clipboard_empty">Bộ nhớ tạm chưa có ảnh. Hãy chạm giữ ảnh chụp màn hình rồi chọn Sao chép (hoặc lưu ảnh vào bàn phím), sau đó dán lại.</string>
     <string name="receipt_reading">Đang đọc ảnh…</string>
     <string name="receipt_no_text">Không thấy chữ nào trong ảnh. Thử chụp rõ và thẳng hơn.</string>
     <string name="receipt_nothing_found">Đọc được chữ nhưng không tìm thấy số tiền hay người nhận.</string>
@@ -705,4 +704,5 @@
     <string name="debt_settled_lent">Đã thu đủ</string>
     <string name="debt_settled_borrowed">Đã trả đủ</string>
     <string name="icon_bank_logos">Ngân hàng và ví điện tử</string>
+    <string name="receipt_keyboard_paste_hint">Chạm vào đây, rồi bấm ảnh chụp mà bàn phím đang giữ (hoặc chạm giữ, chọn Dán)</string>
 </resources>
