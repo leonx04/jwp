@@ -10,6 +10,10 @@ import com.jwp.app.feature.budgets.list.DEFAULT_CYCLE_START_DAY
 import com.jwp.app.core.error.errorMessageRes
 import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.entry.model.EntryRequest
+import com.jwp.app.feature.items.editor.ItemDraft
+import com.jwp.app.feature.items.editor.hasInvalidLine
+import com.jwp.app.feature.items.editor.toDrafts
+import com.jwp.app.feature.items.editor.toLines
 import com.jwp.app.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -26,6 +30,7 @@ import uniffi.jwp_core.Flow
 import uniffi.jwp_core.FuelInput
 import uniffi.jwp_core.FuelLog
 import uniffi.jwp_core.LastFuel
+import uniffi.jwp_core.LineItem
 import uniffi.jwp_core.Tag
 import uniffi.jwp_core.TitleSuggestion
 import uniffi.jwp_core.parseAmount
@@ -58,6 +63,7 @@ private class EntryData(
     val tagIds: Set<Long>,
     val lastFuel: LastFuel?,
     val fuelLog: FuelLog?,
+    val items: List<LineItem>,
     val transaction: Transaction?,
     val transfer: Transfer?,
 )
@@ -84,6 +90,7 @@ class EntryFormViewModel(
                 title = prefill.title,
                 note = prefill.note,
                 whenMs = prefill.occurredAt ?: System.currentTimeMillis(),
+                items = prefill.items.toDrafts(),
             )
         } ?: EntryFormState(kind = request.kind, accountId = request.accountId)
         is EntryRequest.EditTransaction -> EntryFormState(kind = EntryKind.EXPENSE, editing = true)
@@ -112,6 +119,7 @@ class EntryFormViewModel(
                     tagIds = transaction?.let { core.transactionTagIds(it.id).toSet() }.orEmpty(),
                     lastFuel = core.lastFuelPrice((request as? EntryRequest.EditTransaction)?.id),
                     fuelLog = transaction?.let { core.getFuelLog(it.id) },
+                    items = transaction?.let { core.transactionItems(it.id) }.orEmpty(),
                     transaction = transaction,
                     transfer = transfer,
                 )
@@ -140,6 +148,7 @@ class EntryFormViewModel(
         )
         data.transaction?.let { tx ->
             return base.copy(
+                items = data.items.toDrafts(),
                 kind = if (tx.kind == Flow.INCOME) EntryKind.INCOME else EntryKind.EXPENSE,
                 amountText = tx.amount.toString(),
                 title = tx.title,
@@ -225,6 +234,20 @@ class EntryFormViewModel(
         )
     }
 
+    // ---- Chi tiết mua hàng ----
+
+    fun addItem() = _state.update {
+        // Đã có dòng trống thì dùng luôn, không chất thêm
+        if (it.items.any { item -> item.isBlank }) it
+        else it.copy(items = it.items + ItemDraft(key = (it.items.maxOfOrNull { item -> item.key } ?: -1L) + 1))
+    }
+
+    fun changeItem(item: ItemDraft) = _state.update {
+        it.copy(items = it.items.map { old -> if (old.key == item.key) item else old }, errorRes = null)
+    }
+
+    fun removeItem(key: Long) = _state.update { it.copy(items = it.items.filterNot { item -> item.key == key }, errorRes = null) }
+
     fun setFuelPrice(value: String) = _state.update { it.copy(fuelPriceText = value, errorRes = null) }
 
     fun setFuelOdometer(value: String) = _state.update { it.copy(fuelOdometerText = value, errorRes = null) }
@@ -289,6 +312,10 @@ class EntryFormViewModel(
     fun save() {
         val current = _state.value
         if (current.saving || current.effectiveAccountId == null) return
+        if (current.flow == Flow.EXPENSE && current.items.hasInvalidLine(::parseAmount)) {
+            _state.update { it.copy(errorRes = R.string.items_invalid) }
+            return
+        }
         _state.update { it.copy(saving = true, errorRes = null) }
         viewModelScope.launch {
             try {
@@ -354,6 +381,8 @@ class EntryFormViewModel(
                 else -> core.createTransaction(input)
             }
             core.setTransactionTags(saved.id, s.tagIds.toList())
+            // Chỉ khoản chi mới có chi tiết mua hàng; đổi sang thu thì bỏ các món cũ
+            core.setTransactionItems(saved.id, if (flow == Flow.EXPENSE) s.items.toLines(::parseAmount) else emptyList())
             val price = s.fuelPriceText.trim().takeIf { it.isNotEmpty() }?.let(::parseAmount)
             if (s.isFuel && price != null) {
                 core.setFuelLog(

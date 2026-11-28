@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.jwp.app.feature.entry.fuel.isFuelText
 import com.jwp.app.feature.entry.model.EntryKind
+import com.jwp.app.feature.items.editor.ItemDraft
 import uniffi.jwp_core.Account
 import uniffi.jwp_core.Category
 import uniffi.jwp_core.Flow
@@ -46,6 +47,8 @@ data class EntryFormState(
     val suggestions: List<TitleSuggestion> = emptyList(),
     /** Câu nhập nhanh người dùng đang gõ (vd "phở 50k"). */
     val quickText: String = "",
+    /** Các món của khoản chi (chi tiết hoá đơn). */
+    val items: List<ItemDraft> = emptyList(),
     /** Giá xăng mỗi lít và số km công tơ mét (chỉ khi là khoản đổ xăng). */
     val fuelPriceText: String = "",
     val fuelOdometerText: String = "",

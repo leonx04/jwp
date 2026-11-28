@@ -52,6 +52,9 @@ sealed interface SheetRequest {
         val categoryId: Long? = null,
     ) : SheetRequest
 
+    /** Từng lần mua của một món. */
+    data class ItemHistory(val nameKey: String, val name: String) : SheetRequest
+
     /** Tạo mục tiêu tiết kiệm (goalId rỗng) hoặc sửa / góp / xoá mục tiêu. */
     data class GoalForm(val goalId: Long?) : SheetRequest
 }

@@ -70,6 +70,11 @@ use crate::{
             repo as goals,
         },
         ivy::{logic as ivy_logic, model::IvyReport, repo as ivy},
+        items::{
+            logic as item_logic,
+            model::{ItemPurchase, ItemSort, LineItem, ParsedItems, PurchasedItem},
+            repo as items,
+        },
         loans::{
             logic as loan_logic,
             model::{LoanInput, LoanSchedule},
@@ -863,6 +868,37 @@ impl JwpCore {
     /// Khoản chi hay dùng để ghi bằng một chạm, ưu tiên khoản hay ghi vào khung giờ hiện tại.
     pub fn frequent_entries(&self, limit: u32) -> AppResult<Vec<FrequentEntry>> {
         frequent::list(&*self.state.db()?, self.state.now_ms(), limit)
+    }
+
+    // ---- Món trong hoá đơn ----
+
+    /// Tách từng món từ chữ đọc được của hoá đơn; rỗng nếu không giống hoá đơn mua hàng.
+    pub fn parse_receipt_items(&self, text: String, total: Option<i64>) -> ParsedItems {
+        item_logic::parse_items(&text, total)
+    }
+
+    pub fn transaction_items(&self, transaction_id: i64) -> AppResult<Vec<LineItem>> {
+        items::list(&*self.state.db()?, transaction_id)
+    }
+
+    /// Thay toàn bộ danh sách món của một khoản chi.
+    pub fn set_transaction_items(&self, transaction_id: i64, lines: Vec<LineItem>) -> AppResult<()> {
+        items::set(&*self.state.db()?, transaction_id, &lines)
+    }
+
+    /// Những thứ đã mua trong `[from, to)`, gộp theo tên.
+    pub fn purchased_items(&self, from: i64, to: i64, sort: ItemSort, search: String, limit: u32) -> AppResult<Vec<PurchasedItem>> {
+        items::summary(&*self.state.db()?, from, to, sort, &search, limit)
+    }
+
+    /// Lịch sử mua một món.
+    pub fn item_history(&self, name_key: String) -> AppResult<Vec<ItemPurchase>> {
+        items::history(&*self.state.db()?, &name_key)
+    }
+
+    /// Đổi tên một món ở mọi hoá đơn (trùng tên có sẵn thì gộp).
+    pub fn rename_item(&self, name_key: String, new_name: String) -> AppResult<u32> {
+        items::rename(&*self.state.db()?, &name_key, &new_name)
     }
 
     // ---- Đối chiếu định kỳ ----

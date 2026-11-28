@@ -59,3 +59,26 @@ khoản bắt buộc, lương về giữa tháng nên xem theo tháng lịch b�
 | P14-R02 | Nhập số thật khác app ở một ví | chốt | ghi điều chỉnh đúng ví đó |
 | P14-R03 | Một ví trong danh sách lỗi | chốt | không ví nào bị đổi |
 | P14-R04 | Đã gửi thông báo nhắc trong 7 ngày | việc nền chạy lại | không báo thêm; tắt được trong Cài đặt |
+
+## Bổ sung: chi tiết hoá đơn mua hàng
+
+Một hoá đơn là **một khoản chi** giữ tổng tiền thực trả; các món là chi tiết bên trong (`features/items`, migration `0015`).
+Tổng các món được phép lệch số tiền (thuế, giảm giá); app hiện độ lệch chứ không tự sửa.
+
+Giới hạn: bộ tách món được viết theo các dạng hoá đơn phổ biến và **chưa được kiểm bằng hoá đơn thật**; tên món
+phụ thuộc chất lượng nhận dạng chữ (ML Kit hay làm sai dấu), nên có nút đổi tên để gộp.
+
+| ID | Cho trước | Khi | Thì |
+|---|---|---|---|
+| P14-I01 | Hoá đơn siêu thị bốn cột, có tiền khách đưa, tiền thừa | đọc | đúng từng món, số lượng, thành tiền; không lấy dòng tổng và thanh toán |
+| P14-I02 | Tên món một hàng, "2 x 18.000 36.000" hàng dưới; số lượng lẻ 0,5 | đọc | ghép đúng |
+| P14-I03 | Ảnh chuyển khoản MoMo, SMS ngân hàng | đọc | không có món nào |
+| P14-I04 | Chỉ một dòng giá | đọc | chỉ nhận khi có dòng tổng khớp |
+| P14-I05 | (máy) Quét hoá đơn mua hàng | quét | form có tổng tiền và danh sách món sửa được |
+| P14-I06 | Tổng các món khác số tiền | xem form | hiện độ lệch và nút lấy tổng các món |
+| P14-I07 | Một món thiếu số tiền | lưu | không lưu, báo sửa hoặc xoá món đó |
+| P14-I08 | Mở lại khoản chi có món | mở | thấy danh sách món; sửa rồi lưu giữ đúng |
+| P14-I09 | Cùng món ở nhiều hoá đơn | mở "Món đã mua" | gộp theo tên không dấu; một hoá đơn tính một lần mua |
+| P14-I10 | Chạm một món | xem | từng lần mua: ngày, nơi mua, số lượng, đơn giá; chạm mở hoá đơn |
+| P14-I11 | Tên đọc lệch | đổi tên trùng món đúng | hai nhóm gộp làm một |
+| P14-I12 | Xoá khoản chi | xoá | các món của khoản đó cũng mất |

@@ -49,6 +49,8 @@ import com.jwp.app.feature.backup.screen.BackupScreen
 import com.jwp.app.feature.categorize.list.CategorizeScreen
 import com.jwp.app.feature.checkup.list.CheckupScreen
 import com.jwp.app.feature.datacheck.DataCheckScreen
+import com.jwp.app.feature.items.history.ItemHistorySheet
+import com.jwp.app.feature.items.list.PurchasedItemsScreen
 import com.jwp.app.feature.paycycle.envelopes.EnvelopeFormSheet
 import com.jwp.app.feature.paycycle.overview.PayCycleActions
 import com.jwp.app.feature.paycycle.overview.PayCycleScreen
@@ -303,6 +305,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onOpenFlow = { actions.openRoute(Route.SalaryFlow) },
             onOpenWrapped = { actions.openRoute(Route.Wrapped) },
             onOpenAsk = { actions.openRoute(Route.Ask) },
+            onOpenItems = { actions.openRoute(Route.PurchasedItems) },
         )
         AppTab.SETTINGS -> SettingsScreen(
             viewModel = preferencesViewModel,
@@ -360,6 +363,10 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
         Route.Ask -> AskScreen(onBack = onBack)
         Route.Categorize -> CategorizeScreen(onBack = onBack)
         Route.Checkup -> CheckupScreen(onBack = onBack)
+        Route.PurchasedItems -> PurchasedItemsScreen(
+            onBack = onBack,
+            onOpenItem = { actions.openSheet(SheetRequest.ItemHistory(it.nameKey, it.name)) },
+        )
         Route.PayCycle -> PayCycleScreen(
             onBack = onBack,
             actions = PayCycleActions(
@@ -441,6 +448,12 @@ private fun SheetContent(sheet: SheetRequest, onClose: () -> Unit, onOpen: (Shee
             initialAmount = sheet.amount,
             initialCategoryId = sheet.categoryId,
             onClose = onClose,
+        )
+        is SheetRequest.ItemHistory -> ItemHistorySheet(
+            nameKey = sheet.nameKey,
+            name = sheet.name,
+            onClose = onClose,
+            onOpenTransaction = { onOpen(SheetRequest.Entry(EntryRequest.EditTransaction(it))) },
         )
         is SheetRequest.BudgetForm -> BudgetFormSheet(budgetId = sheet.budgetId, onClose = onClose)
         is SheetRequest.TagForm -> TagFormSheet(tagId = sheet.tagId, onClose = onClose)

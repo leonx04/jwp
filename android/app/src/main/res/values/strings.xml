@@ -819,4 +819,41 @@
     <plurals name="checkup_last">
         <item quantity="other">Lần đối chiếu gần nhất: %1$d ngày trước</item>
     </plurals>
+    <string name="items_title">Món đã mua</string>
+    <string name="items_open">Món đã mua</string>
+    <string name="items_add_first">Thêm từng món đã mua</string>
+    <string name="items_add">Thêm món</string>
+    <string name="items_name">Tên món</string>
+    <string name="items_quantity">SL</string>
+    <string name="items_amount">Thành tiền</string>
+    <string name="items_remove">Xoá món</string>
+    <string name="items_edit_label">Sửa món</string>
+    <string name="items_over">Các món nhiều hơn số tiền %1$s (giảm giá, làm tròn…)</string>
+    <string name="items_under">Các món ít hơn số tiền %1$s (thuế, phí, món chưa ghi…)</string>
+    <string name="items_use_total">Lấy tổng các món làm số tiền</string>
+    <string name="items_show_all">Xem cả %1$d món</string>
+    <string name="items_collapse">Thu gọn</string>
+    <string name="items_invalid">Có món thiếu tên hoặc số tiền chưa đúng. Sửa hoặc xoá món đó rồi lưu.</string>
+    <string name="items_period_month">Tháng này</string>
+    <string name="items_period_quarter">3 tháng</string>
+    <string name="items_period_year">Năm nay</string>
+    <string name="items_period_all">Tất cả</string>
+    <string name="items_sort_times">Mua nhiều lần</string>
+    <string name="items_sort_money">Tốn nhiều tiền</string>
+    <string name="items_search">Tìm món</string>
+    <string name="items_empty">Chưa có món nào trong khoảng này</string>
+    <string name="items_empty_hint">Quét hoá đơn mua hàng, hoặc mở một khoản chi và chạm \"Thêm từng món đã mua\".</string>
+    <string name="items_row_detail">SL %1$s · đơn giá %2$s</string>
+    <string name="items_unknown_store">Khoản chi không tên</string>
+    <string name="items_rename">Đổi tên hoặc gộp</string>
+    <string name="items_rename_save">Lưu tên mới</string>
+    <string name="items_new_name">Tên mới</string>
+    <string name="items_rename_hint">Áp cho mọi hoá đơn. Đặt trùng tên một món khác thì hai món được gộp lại.</string>
+    <string name="items_renamed">Đã đổi tên.</string>
+    <plurals name="items_header">
+        <item quantity="other">%1$d món · tổng %2$s</item>
+    </plurals>
+    <plurals name="items_times">
+        <item quantity="other">%1$d lần mua</item>
+    </plurals>
 </resources>

@@ -41,4 +41,6 @@ sealed interface Route {
     data object PayCycle : Route
 
     data object Checkup : Route
+
+    data object PurchasedItems : Route
 }

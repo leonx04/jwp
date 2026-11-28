@@ -167,6 +167,18 @@ P14-R01,phase-14-habits-paycycle,rust,Quá 7 ngày chưa đối chiếu,mở Hô
 P14-R02,phase-14-habits-paycycle,rust,Nhập số thật khác app ở một ví,chốt,ghi điều chỉnh đúng ví đó,todo
 P14-R03,phase-14-habits-paycycle,rust,Một ví trong danh sách lỗi,chốt,không ví nào bị đổi,todo
 P14-R04,phase-14-habits-paycycle,rust,Đã gửi thông báo nhắc trong 7 ngày,việc nền chạy lại,không báo thêm; tắt được trong Cài đặt,todo
+P14-I01,phase-14-habits-paycycle,rust,"Hoá đơn siêu thị bốn cột, có tiền khách đưa, tiền thừa",đọc,"đúng từng món, số lượng, thành tiền; không lấy dòng tổng và thanh toán",todo
+P14-I02,phase-14-habits-paycycle,rust,"Tên món một hàng, ""2 x 18.000 36.000"" hàng dưới; số lượng lẻ 0,5",đọc,ghép đúng,todo
+P14-I03,phase-14-habits-paycycle,rust,"Ảnh chuyển khoản MoMo, SMS ngân hàng",đọc,không có món nào,todo
+P14-I04,phase-14-habits-paycycle,rust,Chỉ một dòng giá,đọc,chỉ nhận khi có dòng tổng khớp,todo
+P14-I05,phase-14-habits-paycycle,ui,(máy) Quét hoá đơn mua hàng,quét,form có tổng tiền và danh sách món sửa được,todo
+P14-I06,phase-14-habits-paycycle,rust,Tổng các món khác số tiền,xem form,hiện độ lệch và nút lấy tổng các món,todo
+P14-I07,phase-14-habits-paycycle,rust,Một món thiếu số tiền,lưu,"không lưu, báo sửa hoặc xoá món đó",todo
+P14-I08,phase-14-habits-paycycle,rust,Mở lại khoản chi có món,mở,thấy danh sách món; sửa rồi lưu giữ đúng,todo
+P14-I09,phase-14-habits-paycycle,rust,Cùng món ở nhiều hoá đơn,"mở ""Món đã mua""",gộp theo tên không dấu; một hoá đơn tính một lần mua,todo
+P14-I10,phase-14-habits-paycycle,rust,Chạm một món,xem,"từng lần mua: ngày, nơi mua, số lượng, đơn giá; chạm mở hoá đơn",todo
+P14-I11,phase-14-habits-paycycle,rust,Tên đọc lệch,đổi tên trùng món đúng,hai nhóm gộp làm một,todo
+P14-I12,phase-14-habits-paycycle,rust,Xoá khoản chi,xoá,các món của khoản đó cũng mất,todo
 P2-01,phase-2-wallets-transactions,rust,Chưa có ví,"tạo ví ""Tiền mặt"" số dư ban đầu 100.000",số dư ví là 100.000,todo
 P2-02,phase-2-wallets-transactions,rust,Ví số dư 100.000,thêm thu 500.000 và chi 120.000,số dư 480.000,todo
 P2-03,phase-2-wallets-transactions,rust,"Hai ví A, B",thêm thu cho A,số dư B không đổi,todo

@@ -826,4 +826,43 @@
         <item quantity="one">Last check: %1$d day ago</item>
         <item quantity="other">Last check: %1$d days ago</item>
     </plurals>
+    <string name="items_title">Things you bought</string>
+    <string name="items_open">Things you bought</string>
+    <string name="items_add_first">Add the items you bought</string>
+    <string name="items_add">Add item</string>
+    <string name="items_name">Item name</string>
+    <string name="items_quantity">Qty</string>
+    <string name="items_amount">Line total</string>
+    <string name="items_remove">Remove item</string>
+    <string name="items_edit_label">Edit item</string>
+    <string name="items_over">Items are %1$s above the amount (discounts, rounding…)</string>
+    <string name="items_under">Items are %1$s below the amount (tax, fees, unlisted items…)</string>
+    <string name="items_use_total">Use the items total as the amount</string>
+    <string name="items_show_all">Show all %1$d items</string>
+    <string name="items_collapse">Collapse</string>
+    <string name="items_invalid">An item is missing a name or has a bad amount. Fix or remove it, then save.</string>
+    <string name="items_period_month">This month</string>
+    <string name="items_period_quarter">3 months</string>
+    <string name="items_period_year">This year</string>
+    <string name="items_period_all">All time</string>
+    <string name="items_sort_times">Bought most often</string>
+    <string name="items_sort_money">Cost the most</string>
+    <string name="items_search">Search items</string>
+    <string name="items_empty">No items in this period</string>
+    <string name="items_empty_hint">Scan a shopping receipt, or open an expense and tap \"Add the items you bought\".</string>
+    <string name="items_row_detail">Qty %1$s · unit price %2$s</string>
+    <string name="items_unknown_store">Untitled expense</string>
+    <string name="items_rename">Rename or merge</string>
+    <string name="items_rename_save">Save new name</string>
+    <string name="items_new_name">New name</string>
+    <string name="items_rename_hint">Applies to every receipt. Using another item\'s name merges the two.</string>
+    <string name="items_renamed">Renamed.</string>
+    <plurals name="items_header">
+        <item quantity="one">%1$d item · total %2$s</item>
+        <item quantity="other">%1$d items · total %2$s</item>
+    </plurals>
+    <plurals name="items_times">
+        <item quantity="one">Bought %1$d time</item>
+        <item quantity="other">Bought %1$d times</item>
+    </plurals>
 </resources>

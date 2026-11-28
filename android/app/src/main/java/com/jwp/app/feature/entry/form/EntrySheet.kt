@@ -29,6 +29,8 @@ import com.jwp.app.feature.entry.suggest.TitleSuggestions
 import com.jwp.app.feature.entry.tagpicker.TagPicker
 import com.jwp.app.feature.lookup.category.displayName
 import com.jwp.app.R
+import com.jwp.app.feature.items.editor.ItemsSection
+import uniffi.jwp_core.parseAmount
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.button.JwpChip
@@ -102,6 +104,11 @@ fun EntrySheet(request: EntryRequest, onClose: () -> Unit) {
             minHeight = AMOUNT_FIELD_HEIGHT,
         )
 
+        // Hoá đơn có nhiều món (vừa quét hoặc đã lưu) thì hiện ngay dưới số tiền để soát
+        if (state.kind == EntryKind.EXPENSE && state.items.isNotEmpty()) {
+            EntryItems(state, viewModel)
+        }
+
         if (state.isTransfer) {
             TransferFields(state, viewModel)
         } else {
@@ -128,6 +135,9 @@ fun EntrySheet(request: EntryRequest, onClose: () -> Unit) {
             valueMs = state.whenMs,
             onChange = viewModel::setWhen,
         )
+        if (state.kind == EntryKind.EXPENSE && state.items.isEmpty()) {
+            EntryItems(state, viewModel)
+        }
 
         state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
 
@@ -151,6 +161,18 @@ fun EntrySheet(request: EntryRequest, onClose: () -> Unit) {
             )
         }
     }
+}
+
+@Composable
+private fun EntryItems(state: EntryFormState, viewModel: EntryFormViewModel) {
+    ItemsSection(
+        items = state.items,
+        amount = runCatching { parseAmount(state.amountText) }.getOrNull(),
+        onChange = viewModel::changeItem,
+        onAdd = viewModel::addItem,
+        onRemove = viewModel::removeItem,
+        onUseTotal = { viewModel.setAmount(it.toString()) },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
