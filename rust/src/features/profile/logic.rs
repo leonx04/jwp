@@ -44,6 +44,7 @@ const ALLOWED: &[(&str, Rule)] = &[
     ("notify_quiet", Rule::OneOf(FLAG_VALUES)),
     ("notify_quiet_start", Rule::Time),
     ("notify_quiet_end", Rule::Time),
+    ("notify_reconcile", Rule::OneOf(FLAG_VALUES)),
 ];
 
 /// Danh sách khoá được phép (để đọc từ DB khi xuất).

@@ -11,6 +11,8 @@ data class NotificationPrefs(
     val payments: Boolean = true,
     val income: Boolean = true,
     val overdue: Boolean = true,
+    /** Nhắc đối chiếu số dư khi quá một tuần. */
+    val reconcile: Boolean = true,
     /** Báo cáo buổi sáng (mặc định tắt). */
     val morning: Boolean = false,
     val morningTime: String = DEFAULT_MORNING_TIME,

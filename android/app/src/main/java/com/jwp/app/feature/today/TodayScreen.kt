@@ -18,6 +18,7 @@ import com.jwp.app.core.timeline.TimelineItem
 import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.timeline.timelineSection
 import com.jwp.app.R
+import com.jwp.app.feature.checkup.nudge.CheckupNudgeCard
 import com.jwp.app.feature.paycycle.today.PayCycleCard
 import com.jwp.app.feature.categorize.nudge.CATEGORIZE_NUDGE_MIN
 import com.jwp.app.feature.categorize.nudge.CategorizeNudgeCard
@@ -49,6 +50,7 @@ fun TodayScreen(
     onOpenCategorize: () -> Unit,
     frequent: @Composable () -> Unit,
     onOpenPayCycle: () -> Unit,
+    onOpenCheckup: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LazyColumn(
@@ -60,7 +62,7 @@ fun TodayScreen(
             is TodayUiState.Failure -> item(key = "error") {
                 ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
             }
-            is TodayUiState.Ready -> ready(current, viewModel, onSeeAll, onAddEntry, onAddAccount, onOpenItem, onOpenPlan, onOpenBackup, onScanReceipt, onOpenCategorize, frequent, onOpenPayCycle)
+            is TodayUiState.Ready -> ready(current, viewModel, onSeeAll, onAddEntry, onAddAccount, onOpenItem, onOpenPlan, onOpenBackup, onScanReceipt, onOpenCategorize, frequent, onOpenPayCycle, onOpenCheckup)
         }
     }
 }
@@ -78,6 +80,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
     onOpenCategorize: () -> Unit,
     frequent: @Composable () -> Unit,
     onOpenPayCycle: () -> Unit,
+    onOpenCheckup: () -> Unit,
 ) {
     if (!state.hasAccounts) {
         item(key = "no-accounts") {
@@ -98,6 +101,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
 
     if (state.showBackupNudge) {
         item(key = "nudge", contentType = "nudge") { BackupNudgeCard(onEnable = onOpenBackup, onLater = viewModel::snoozeBackupNudge) }
+    }
+    // Mỗi lúc chỉ hiện một lời nhắc ở đầu trang cho đỡ rối: sao lưu quan trọng hơn đối chiếu
+    if (state.checkupDue && !state.showBackupNudge) {
+        item(key = "checkup", contentType = "checkup") { CheckupNudgeCard(onOpen = onOpenCheckup, onLater = viewModel::snoozeCheckup) }
     }
     item(key = "hero", contentType = "hero") { BalanceCard(state.totalBalance) }
     item(key = "safe", contentType = "safe") { SafeToSpendCard(state.safeToSpend, onOpenPlan) }

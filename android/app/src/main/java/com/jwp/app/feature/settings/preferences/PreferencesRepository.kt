@@ -39,6 +39,7 @@ class PreferencesRepository(private val gateway: CoreGateway) {
             it.setSetting(SettingKey.NOTIFY_QUIET.key, NotificationPrefs.store(prefs.quiet))
             it.setSetting(SettingKey.NOTIFY_QUIET_START.key, prefs.quietStart)
             it.setSetting(SettingKey.NOTIFY_QUIET_END.key, prefs.quietEnd)
+            it.setSetting(SettingKey.NOTIFY_RECONCILE.key, NotificationPrefs.store(prefs.reconcile))
         }
     }
 

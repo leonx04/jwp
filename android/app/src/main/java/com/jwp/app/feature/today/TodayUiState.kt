@@ -32,6 +32,8 @@ sealed interface TodayUiState {
         val categorizable: Int,
         /** Kỳ lương đang chạy; `null` khi chưa đoán được thu nhập. */
         val payCycle: CycleOverview?,
+        /** Đã lâu chưa đối chiếu số dư. */
+        val checkupDue: Boolean,
     ) : TodayUiState
 
     data class Failure(@StringRes val messageRes: Int) : TodayUiState

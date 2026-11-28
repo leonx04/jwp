@@ -76,7 +76,11 @@ use crate::{
         },
         quickadd::{logic as quickadd_logic, model::QuickEntry},
         receipt::{logic as receipt_logic, model::ReceiptDraft},
-        reconcile::{model::ReconcileResult, repo as reconcile},
+        reconcile::{
+            checkup,
+            model::{CheckupStatus, ReconcileResult, WalletBalance},
+            repo as reconcile,
+        },
         salary::{
             logic as salary_logic,
             model::{NetBreakdown, Projection, ProjectionInput},
@@ -859,6 +863,22 @@ impl JwpCore {
     /// Khoản chi hay dùng để ghi bằng một chạm, ưu tiên khoản hay ghi vào khung giờ hiện tại.
     pub fn frequent_entries(&self, limit: u32) -> AppResult<Vec<FrequentEntry>> {
         frequent::list(&*self.state.db()?, self.state.now_ms(), limit)
+    }
+
+    // ---- Đối chiếu định kỳ ----
+
+    pub fn checkup_status(&self) -> AppResult<CheckupStatus> {
+        checkup::status(&*self.state.db()?, self.state.now_ms())
+    }
+
+    /// Hoãn nhắc đối chiếu vài ngày.
+    pub fn snooze_checkup(&self) -> AppResult<()> {
+        checkup::snooze(&*self.state.db()?, self.state.now_ms())
+    }
+
+    /// Chốt đối chiếu nhiều ví cùng lúc; trả về số ví đã được điều chỉnh.
+    pub fn confirm_checkup(&self, balances: Vec<WalletBalance>) -> AppResult<u32> {
+        checkup::confirm(&*self.state.db()?, &balances, self.state.now_ms())
     }
 
     // ---- Kỳ lương ----

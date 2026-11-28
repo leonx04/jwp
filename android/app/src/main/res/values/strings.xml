@@ -795,4 +795,28 @@
     <string name="envelope_invalid">Kiểm tra lại tên, số tiền; mỗi danh mục chỉ thuộc một phong bì.</string>
     <string name="report_by_month">Tháng lịch</string>
     <string name="report_by_cycle">Kỳ lương</string>
+    <string name="checkup_title">Đối chiếu nhanh</string>
+    <string name="checkup_settings_hint">So số dư thật của mọi ví với app và chốt một lần</string>
+    <string name="checkup_intro">Mở app ngân hàng, ví điện tử rồi gõ số dư thật của ví bị lệch. Ví để trống coi như khớp.</string>
+    <string name="checkup_real">Số dư thật</string>
+    <string name="checkup_match">Khớp</string>
+    <string name="checkup_more">Thực tế nhiều hơn app %1$s</string>
+    <string name="checkup_less">Thực tế ít hơn app %1$s</string>
+    <string name="checkup_confirm_match">Mọi ví đều khớp</string>
+    <string name="checkup_done_match">Đã đối chiếu: mọi ví đều khớp.</string>
+    <string name="checkup_nudge_title">Đã đến lúc đối chiếu số dư</string>
+    <string name="checkup_nudge_hint">Mất khoảng một phút, giúp phát hiện sớm khoản quên ghi.</string>
+    <string name="checkup_nudge_open">Đối chiếu</string>
+    <string name="checkup_nudge_later">Để sau</string>
+    <string name="settings_notify_reconcile">Nhắc đối chiếu số dư</string>
+    <string name="settings_notify_reconcile_hint">Mỗi tuần một lần khi đã quá 7 ngày chưa đối chiếu.</string>
+    <plurals name="checkup_confirm_adjust">
+        <item quantity="other">Chốt và điều chỉnh %1$d ví</item>
+    </plurals>
+    <plurals name="checkup_done_adjusted">
+        <item quantity="other">Đã đối chiếu và điều chỉnh %1$d ví.</item>
+    </plurals>
+    <plurals name="checkup_last">
+        <item quantity="other">Lần đối chiếu gần nhất: %1$d ngày trước</item>
+    </plurals>
 </resources>

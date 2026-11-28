@@ -799,4 +799,31 @@
     <string name="envelope_invalid">Check the name and amount; a category can belong to only one envelope.</string>
     <string name="report_by_month">Calendar month</string>
     <string name="report_by_cycle">Pay cycle</string>
+    <string name="checkup_title">Quick check-up</string>
+    <string name="checkup_settings_hint">Compare every wallet with its real balance in one go</string>
+    <string name="checkup_intro">Open your bank and e-wallet apps and type the real balance of any wallet that differs. Empty means it matches.</string>
+    <string name="checkup_real">Real balance</string>
+    <string name="checkup_match">Matches</string>
+    <string name="checkup_more">Real balance is %1$s higher</string>
+    <string name="checkup_less">Real balance is %1$s lower</string>
+    <string name="checkup_confirm_match">Everything matches</string>
+    <string name="checkup_done_match">Checked: every wallet matches.</string>
+    <string name="checkup_nudge_title">Time to check your balances</string>
+    <string name="checkup_nudge_hint">Takes about a minute and catches forgotten entries early.</string>
+    <string name="checkup_nudge_open">Check now</string>
+    <string name="checkup_nudge_later">Later</string>
+    <string name="settings_notify_reconcile">Balance check reminder</string>
+    <string name="settings_notify_reconcile_hint">Once a week when you have not checked for 7 days.</string>
+    <plurals name="checkup_confirm_adjust">
+        <item quantity="one">Confirm and adjust %1$d wallet</item>
+        <item quantity="other">Confirm and adjust %1$d wallets</item>
+    </plurals>
+    <plurals name="checkup_done_adjusted">
+        <item quantity="one">Checked and adjusted %1$d wallet.</item>
+        <item quantity="other">Checked and adjusted %1$d wallets.</item>
+    </plurals>
+    <plurals name="checkup_last">
+        <item quantity="one">Last check: %1$d day ago</item>
+        <item quantity="other">Last check: %1$d days ago</item>
+    </plurals>
 </resources>

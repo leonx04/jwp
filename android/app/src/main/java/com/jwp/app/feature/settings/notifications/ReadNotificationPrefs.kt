@@ -9,6 +9,7 @@ fun readNotificationPrefs(core: JwpCore): NotificationPrefs = NotificationPrefs(
     payments = NotificationPrefs.flag(core.getSetting(SettingKey.NOTIFY_PAYMENTS.key)),
     income = NotificationPrefs.flag(core.getSetting(SettingKey.NOTIFY_INCOME.key)),
     overdue = NotificationPrefs.flag(core.getSetting(SettingKey.NOTIFY_OVERDUE.key)),
+    reconcile = NotificationPrefs.flag(core.getSetting(SettingKey.NOTIFY_RECONCILE.key)),
     morning = NotificationPrefs.optIn(core.getSetting(SettingKey.NOTIFY_MORNING.key)),
     morningTime = core.getSetting(SettingKey.NOTIFY_MORNING_TIME.key) ?: NotificationPrefs.DEFAULT_MORNING_TIME,
     quiet = NotificationPrefs.optIn(core.getSetting(SettingKey.NOTIFY_QUIET.key)),

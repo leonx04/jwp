@@ -39,4 +39,6 @@ sealed interface Route {
     data object Categorize : Route
 
     data object PayCycle : Route
+
+    data object Checkup : Route
 }

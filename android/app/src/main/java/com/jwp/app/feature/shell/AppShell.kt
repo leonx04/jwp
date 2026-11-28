@@ -47,6 +47,7 @@ import com.jwp.app.feature.budgets.form.BudgetFormSheet
 import com.jwp.app.feature.budgets.list.BudgetsScreen
 import com.jwp.app.feature.backup.screen.BackupScreen
 import com.jwp.app.feature.categorize.list.CategorizeScreen
+import com.jwp.app.feature.checkup.list.CheckupScreen
 import com.jwp.app.feature.datacheck.DataCheckScreen
 import com.jwp.app.feature.paycycle.envelopes.EnvelopeFormSheet
 import com.jwp.app.feature.paycycle.overview.PayCycleActions
@@ -254,6 +255,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onScanReceipt = { actions.openSheet(SheetRequest.ReceiptScan()) },
             onOpenCategorize = { actions.openRoute(Route.Categorize) },
             onOpenPayCycle = { actions.openRoute(Route.PayCycle) },
+            onOpenCheckup = { actions.openRoute(Route.Checkup) },
             frequent = {
                 val frequentViewModel = appViewModel(key = "frequent") { FrequentViewModel(it.gateway, it.changes, it.notices) }
                 FrequentCard(frequentViewModel) { entry ->
@@ -288,6 +290,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onOpenDebts = { actions.openRoute(Route.Debts) },
             onOpenLoan = { actions.openRoute(Route.LoanCalculator) },
             onOpenDataCheck = { actions.openRoute(Route.DataCheck) },
+            onOpenCheckup = { actions.openRoute(Route.Checkup) },
             onOpenPayCycle = { actions.openRoute(Route.PayCycle) },
             onOpenCategorize = { actions.openRoute(Route.Categorize) },
             onOpenBackup = { actions.openRoute(Route.Backup) },
@@ -334,6 +337,7 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
         Route.FuelStats -> FuelStatsScreen(onBack = onBack)
         Route.Ask -> AskScreen(onBack = onBack)
         Route.Categorize -> CategorizeScreen(onBack = onBack)
+        Route.Checkup -> CheckupScreen(onBack = onBack)
         Route.PayCycle -> PayCycleScreen(
             onBack = onBack,
             actions = PayCycleActions(

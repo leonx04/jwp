@@ -66,6 +66,7 @@ fun SettingsScreen(
     onOpenLoan: () -> Unit,
     onOpenDataCheck: () -> Unit,
     onOpenCategorize: () -> Unit,
+    onOpenCheckup: () -> Unit,
     onOpenPayCycle: () -> Unit,
     onOpenBackup: () -> Unit,
     onOpenGoals: () -> Unit,
@@ -88,6 +89,11 @@ fun SettingsScreen(
                     title = stringResource(R.string.cycle_title),
                     hint = stringResource(R.string.cycle_settings_hint),
                     onClick = onOpenPayCycle,
+                )
+                NavigationRow(
+                    title = stringResource(R.string.checkup_title),
+                    hint = stringResource(R.string.checkup_settings_hint),
+                    onClick = onOpenCheckup,
                 )
                 NavigationRow(
                     title = stringResource(R.string.categorize_title),
@@ -277,6 +283,12 @@ fun SettingsScreen(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         )
                     }
+                    SwitchRow(
+                        title = stringResource(R.string.settings_notify_reconcile),
+                        hint = stringResource(R.string.settings_notify_reconcile_hint),
+                        checked = n.reconcile,
+                        onCheckedChange = { viewModel.setNotifications(n.copy(reconcile = it)) },
+                    )
                     SwitchRow(
                         title = stringResource(R.string.settings_notify_quiet),
                         hint = stringResource(R.string.settings_notify_quiet_hint),

@@ -44,6 +44,11 @@ class TodayViewModel(
 
     fun retry() = changes.notifyChanged()
 
+    /** "Để sau" của lời nhắc đối chiếu số dư. */
+    fun snoozeCheckup() {
+        viewModelScope.launch { runCatching { gateway.mutate { it.snoozeCheckup() } } }
+    }
+
     /** "Để sau": ẩn lời nhắc bật tự sao lưu trong [NUDGE_SNOOZE_MS]. */
     fun snoozeBackupNudge() {
         viewModelScope.launch {
@@ -72,6 +77,7 @@ class TodayViewModel(
                 upcoming = core.loadUpcomingExpenses(safe),
                 categorizable = suggestedCount(core.uncategorizedGroups()),
                 payCycle = core.payCycleOverview(0).takeIf { it.incomeBase > 0 },
+                checkupDue = core.checkupStatus().due,
                 showBackupNudge = shouldNudgeBackup(
                     autoBackupFolder = core.getSetting(AutoBackupKeys.FOLDER),
                     transactionCount = core.listTransactions(TransactionFilter(limit = (NUDGE_MIN_TRANSACTIONS).toUInt())).size,

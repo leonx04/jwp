@@ -34,6 +34,10 @@ private const val PREF_MORNING_SENT = "morning_sent"
 /** Mã thông báo cố định của báo cáo buổi sáng (mỗi ngày một cái, cái mới thay cái cũ). */
 private const val MORNING_NOTIFICATION_ID = 7_001
 
+private const val CHECKUP_NOTIFICATION_ID = 7_002
+private const val PREF_CHECKUP_SENT = "checkup_sent_day"
+private const val CHECKUP_FROM_HOUR = 9
+
 /**
  * Việc nền định kỳ: tự ghi các kỳ "tự ghi" đã đến hạn, rồi báo các khoản sắp đến hạn / quá hạn và (nếu bật)
  * báo cáo buổi sáng. Mỗi nhắc nhở chỉ báo một lần mỗi ngày, sau giờ nhắc đã đặt cho lịch đó, và không báo
@@ -51,6 +55,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 val reminders = container.gateway.query { it.dueReminders() }.filter(prefs::allows)
                 notifyNew(reminders, now)
                 sendMorningReportIfDue(prefs, now)
+                sendCheckupNoticeIfDue(prefs, now)
             }
             Result.success()
         } catch (e: Exception) {
@@ -126,6 +131,28 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             .build()
         applicationContext.getSystemService(NotificationManager::class.java).notify(MORNING_NOTIFICATION_ID, notification)
         shared.edit().putString(PREF_MORNING_SENT, today).apply()
+    }
+
+    /** Nhắc đối chiếu số dư, nhiều nhất mỗi tuần một lần và chỉ vào ban ngày. */
+    private suspend fun sendCheckupNoticeIfDue(prefs: NotificationPrefs, now: ZonedDateTime) {
+        if (now.hour < CHECKUP_FROM_HOUR) return
+        val shared = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val today = now.toLocalDate().toEpochDay()
+        val last = shared.getLong(PREF_CHECKUP_SENT, -1L).takeIf { it >= 0 }
+        val due = (applicationContext as JwpApplication).container.gateway.query { it.checkupStatus() }.due
+        if (!NotificationRules.checkupNoticeDue(prefs, due, today, last)) return
+        ensureReminderChannel(applicationContext)
+        val text = applicationContext.getString(R.string.checkup_nudge_hint)
+        val notification = NotificationCompat.Builder(applicationContext, CHANNEL_REMINDERS)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(applicationContext.getString(R.string.checkup_nudge_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(openApp(CHECKUP_NOTIFICATION_ID))
+            .setAutoCancel(true)
+            .build()
+        applicationContext.getSystemService(NotificationManager::class.java).notify(CHECKUP_NOTIFICATION_ID, notification)
+        shared.edit().putLong(PREF_CHECKUP_SENT, today).apply()
     }
 
     private fun openApp(requestCode: Int): PendingIntent = PendingIntent.getActivity(

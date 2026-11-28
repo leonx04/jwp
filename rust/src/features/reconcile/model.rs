@@ -34,3 +34,19 @@ pub struct ReconcileResult {
     pub diff: i64,
     pub hints: Vec<ReconcileHint>,
 }
+
+/// Số dư thật người dùng nhập cho một ví.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct WalletBalance {
+    pub account_id: i64,
+    pub real_balance: i64,
+}
+
+/// Tình trạng đối chiếu định kỳ.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct CheckupStatus {
+    /// Số ngày từ lần đối chiếu gần nhất; `None` = chưa đối chiếu lần nào.
+    pub days_since: Option<u32>,
+    /// Đến lúc nhắc (đã quá hạn và không đang hoãn).
+    pub due: bool,
+}

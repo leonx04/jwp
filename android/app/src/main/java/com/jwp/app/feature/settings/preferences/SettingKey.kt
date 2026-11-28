@@ -15,6 +15,7 @@ enum class SettingKey(val key: String) {
     NOTIFY_QUIET("notify_quiet"),
     NOTIFY_QUIET_START("notify_quiet_start"),
     NOTIFY_QUIET_END("notify_quiet_end"),
+    NOTIFY_RECONCILE("notify_reconcile"),
 }
 
 /** Giá trị lưu cho cài đặt dạng bật/tắt. */

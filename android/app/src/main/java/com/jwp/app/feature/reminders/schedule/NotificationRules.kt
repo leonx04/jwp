@@ -23,6 +23,16 @@ object NotificationRules {
     }
 
     /**
+     * Có nên thông báo nhắc đối chiếu không: đã bật, lõi báo đến hạn, và lần thông báo trước (ngày epoch) đã
+     * cách ít nhất [CHECKUP_REPEAT_DAYS] ngày, để không nhắc dồn mỗi lần việc nền chạy.
+     */
+    fun checkupNoticeDue(prefs: NotificationPrefs, due: Boolean, todayEpochDay: Long, lastSentEpochDay: Long?): Boolean =
+        prefs.enabled && prefs.reconcile && due &&
+            (lastSentEpochDay == null || todayEpochDay - lastSentEpochDay >= CHECKUP_REPEAT_DAYS)
+
+    private const val CHECKUP_REPEAT_DAYS = 7L
+
+    /**
      * Đến lúc gửi báo cáo buổi sáng chưa: đã bật, đã qua giờ hẹn, và hôm nay chưa gửi.
      * `lastSentIso` là ngày `YYYY-MM-DD` đã gửi gần nhất.
      */
