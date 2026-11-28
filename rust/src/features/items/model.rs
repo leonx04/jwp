@@ -17,6 +17,8 @@ pub struct ParsedItems {
     pub items: Vec<LineItem>,
     /// Tổng thành tiền các món.
     pub items_total: i64,
+    /// Tên nơi bán đọc được trên hoá đơn.
+    pub store: Option<String>,
 }
 
 /// Một thứ đã mua, gộp theo tên.

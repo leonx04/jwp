@@ -745,7 +745,13 @@ pub fn parse(text: &str, now_ms: i64) -> ReceiptDraft {
         .filter(|(_, t)| t.label == Some(Label::Time))
         .chain(tags.iter().enumerate().filter(|(_, t)| t.label != Some(Label::Time)))
         .find_map(|(i, _)| find_date(&aligned[i].fixed, now_ms));
-    let occurred_at = date.map(|(d, minutes)| to_ms(d, minutes));
+    // Phiếu ở quán in giờ trả tiền ở dòng riêng ("Giờ ra"): đó mới là giờ của khoản chi
+    let left_at = aligned_rows.iter().find_map(|row| {
+        let folded = text_of(&row.folded);
+        let at = folded.find("gio ra")?;
+        find_time(&row.fixed, folded[..at].chars().count() + "gio ra".len() + 8)
+    });
+    let occurred_at = date.map(|(d, minutes)| to_ms(d, left_at.or(minutes)));
     // Mốc thời gian quá xa trong tương lai (lệch múi giờ) thì bỏ
     let occurred_at = occurred_at.filter(|ms| *ms <= now_ms + 86_400_000 + VN_OFFSET_MS);
 
@@ -1007,4 +1013,14 @@ Mã đơn hàng 51EKEZKSBXGN7TD204NI",
         assert!(r.counterparty.as_deref().is_some_and(|c| c.to_lowercase().contains("em n")), "{r:?}");
         assert_eq!(r.source_text.as_deref().map(str::to_lowercase).as_deref(), Some("tpbank"), "{r:?}");
     }
+
+    #[test]
+    fn real_restaurant_bill_total_and_time() {
+        let text = "PHIỂU TẠM TÍNH\nMã HÐ: #NZTD2\nBàn: 8T5- KHU TRONG NHA   GIò vào::18:30   TN: Thu ngán   Ngày: 22/11/2026\nGIờ ra: 20:35\nSTT   Tèn món   SL   Don   Thanh\n1 Trà sâm dứa (ca)   2 20,000   40,000\n3   Nam Em Nuong   5 72,500   362,500\nThành tièn:   1,092,500d\nTổng tiên:   1,092,500 d\nNhận chuyến khoản qua mọl ứng dụng\nMã QR chl ton tạl trong 60 phút (dến 21:35).\nEM NUỚNG";
+        let r = parse(text, now() + 7 * 86_400_000);
+        assert_eq!(r.amount, Some(1_092_500), "{r:?}");
+        assert_eq!(r.occurred_at, Some(at(2026, 11, 22, 20, 35)), "{r:?}");
+        assert_eq!(r.kind, None, "{r:?}");
+    }
 }
+

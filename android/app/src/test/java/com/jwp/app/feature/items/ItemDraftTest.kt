@@ -58,11 +58,11 @@ class ItemDraftTest {
     }
 
     @Test
-    fun `hoa don khong co ten noi ban thi lay dong dau va tong cac mon`() {
+    fun `hoa don lay ten noi ban va tong cac mon khi thieu`() {
         val items = listOf(LineItem("A", 1000, 10_000), LineItem("B", 1000, 5_000))
         val empty = EntryPrefill(EntryKind.EXPENSE)
-        val filled = empty.withItems(items, "12\nSIÊU THỊ WINMART\nA 10.000")
-        assertEquals("SIÊU THỊ WINMART", filled.title)
+        val filled = empty.withItems(items, "EM NƯỚNG")
+        assertEquals("EM NƯỚNG", filled.title)
         assertEquals(15_000L, filled.amount)
         val known = EntryPrefill(EntryKind.EXPENSE, amount = 14_000, title = "Co.op").withItems(items, "x")
         assertEquals("Co.op" to 14_000L, known.title to known.amount)

@@ -31,7 +31,8 @@ suspend fun readReceipt(context: Context, uri: Uri, gateway: CoreGateway): Recei
     if (text.isBlank()) return ReceiptRead.NoText
     return gateway.query { core ->
         val draft = core.parseReceiptText(text)
-        val items = core.parseReceiptItems(text, draft.amount).items
+        val parsed = core.parseReceiptItems(text, draft.amount)
+        val items = parsed.items
         if (!draft.hasUsefulData && items.isEmpty()) {
             ReceiptRead.NothingFound
         } else {
@@ -40,7 +41,7 @@ suspend fun readReceipt(context: Context, uri: Uri, gateway: CoreGateway): Recei
             val imported = draft.transactionRef?.let { ref ->
                 core.listTransactions(TransactionFilter(search = ref, limit = 1u)).isNotEmpty()
             } ?: false
-            ReceiptRead.Found(draft.toPrefill(account).withItems(items, text), draft.transactionRef, imported)
+            ReceiptRead.Found(draft.toPrefill(account).withItems(items, parsed.store), draft.transactionRef, imported)
         }
     }
 }

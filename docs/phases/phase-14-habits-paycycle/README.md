@@ -65,7 +65,7 @@ khoản bắt buộc, lương về giữa tháng nên xem theo tháng lịch b�
 Một hoá đơn là **một khoản chi** giữ tổng tiền thực trả; các món là chi tiết bên trong (`features/items`, migration `0015`).
 Tổng các món được phép lệch số tiền (thuế, giảm giá); app hiện độ lệch chứ không tự sửa.
 
-Giới hạn: bộ tách món được viết theo các dạng hoá đơn phổ biến và **chưa được kiểm bằng hoá đơn thật**; tên món
+Giới hạn: mới kiểm bằng **một** hoá đơn thật (phiếu tạm tính iPOS chụp nghiêng); kiểu phiếu khác có thể cần chỉnh. Tên món
 phụ thuộc chất lượng nhận dạng chữ (ML Kit hay làm sai dấu), nên có nút đổi tên để gộp.
 
 | ID | Cho trước | Khi | Thì |
@@ -82,6 +82,9 @@ phụ thuộc chất lượng nhận dạng chữ (ML Kit hay làm sai dấu), n
 | P14-I10 | Chạm một món | xem | từng lần mua: ngày, nơi mua, số lượng, đơn giá; chạm mở hoá đơn |
 | P14-I11 | Tên đọc lệch | đổi tên trùng món đúng | hai nhóm gộp làm một |
 | P14-I12 | Xoá khoản chi | xoá | các món của khoản đó cũng mất |
+| P14-I13 | Phiếu tạm tính iPOS thật chụp nghiêng, có dòng "Thành tiền" và "Tổng tiền" | quét | 9 món cộng đúng tổng; dòng tổng không thành món; món giá 0 bị bỏ |
+| P14-I14 | Giờ vào và "Giờ ra" ở dòng khác dòng ngày | quét | lấy giờ ra làm giờ của khoản chi |
+| P14-I15 | Tên quán in ngay trên dòng địa chỉ (OCR đọc "Đla chỉ") | quét | lấy làm tiêu đề, không lấy tên phiếu |
 
 ## Bổ sung: chia sẻ vào app, lối tắt, quét nhiều ảnh, tìm theo món
 

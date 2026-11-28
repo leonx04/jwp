@@ -58,21 +58,19 @@ fun ReceiptDraft.toPrefill(accountId: Long?): EntryPrefill {
 val ReceiptDraft.hasUsefulData: Boolean get() = amount != null || counterparty != null || content != null
 
 /**
- * Hoá đơn mua hàng: kèm các món. Không đọc được tên nơi bán thì lấy dòng đầu của hoá đơn (thường là tên cửa
- * hàng) làm tiêu đề; không đọc được tổng thì dùng tổng các món.
+ * Hoá đơn mua hàng: kèm các món. Chưa có tiêu đề thì lấy tên nơi bán đọc trên hoá đơn; không đọc được tổng thì
+ * dùng tổng các món.
  */
-fun EntryPrefill.withItems(items: List<LineItem>, text: String): EntryPrefill {
+fun EntryPrefill.withItems(items: List<LineItem>, store: String?): EntryPrefill {
     if (items.isEmpty()) return this
-    val heading = text.lineSequence().map(String::trim).firstOrNull { line -> line.count(Char::isLetter) >= MIN_HEADING_LETTERS }
     return copy(
         items = items,
-        title = title.ifBlank { heading.orEmpty().take(MAX_HEADING) },
+        title = title.ifBlank { store.orEmpty().take(MAX_STORE) },
         amount = amount ?: items.sumOf { it.amount },
     )
 }
 
-private const val MIN_HEADING_LETTERS = 3
-private const val MAX_HEADING = 60
+private const val MAX_STORE = 60
 
 class ReceiptScanViewModel(private val gateway: CoreGateway) : ViewModel() {
 

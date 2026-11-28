@@ -17,6 +17,7 @@ const MAX_QUANTITY: i64 = 999;
 const END_MARKERS: &[&str] = &[
     "tong cong", "tong tien", "tong thanh toan", "tong so tien", "cong tien hang", "tien khach", "khach dua",
     "khach tra", "tien thua", "tien thoi", "phai thanh toan", "can thanh toan", "total", "subtotal", "tam tinh",
+    "thanh tien",
 ];
 
 /// Hàng chứa các cụm này không phải món (thông tin cửa hàng, thanh toán, chuyển khoản).
@@ -129,6 +130,41 @@ fn clean_name(raw: &str) -> Option<String> {
     (letters >= 2).then(|| name.chars().take(MAX_NAME).collect::<String>().trim().to_owned())
 }
 
+/// Tên phiếu chung chung, không phải tên nơi bán.
+const GENERIC_HEADINGS: &[&str] = &["hoa don", "phieu", "bill", "receipt", "invoice"];
+/// Số dòng đầu được xét khi không có dòng địa chỉ.
+const HEADING_ROWS: usize = 3;
+
+fn is_address(folded: &str) -> bool {
+    let mut words = folded.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty());
+    // OCR hay đọc "Địa chỉ" thành "Đla chỉ"
+    matches!((words.next(), words.next()), (Some("dia" | "dla" | "d1a"), Some("chi")))
+}
+
+/// Dòng có thể là tên nơi bán: chủ yếu là chữ, không kèm số tiền, không phải tên phiếu hay thông tin khác.
+fn store_name(line: &str) -> Option<String> {
+    let folded = normalize_for_search(line);
+    let (_, columns) = split_row(line);
+    if !columns.is_empty() || has_marker(&folded, GENERIC_HEADINGS) || has_marker(&folded, SKIP_MARKERS) {
+        return None;
+    }
+    clean_name(line).filter(|name| name.chars().filter(|c| c.is_alphabetic()).count() >= 3)
+}
+
+/// Tên nơi bán: dòng ngay trên dòng địa chỉ (nhiều máy in tính tiền đặt tên quán ở cuối phiếu), không có thì
+/// dòng tên đầu tiên trong vài dòng đầu.
+fn find_store(text: &str) -> Option<String> {
+    let lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    let above_address = lines
+        .iter()
+        .position(|l| is_address(&normalize_for_search(l)))
+        .and_then(|at| at.checked_sub(1))
+        .and_then(|at| store_name(lines[at]));
+    above_address.or_else(|| {
+        lines.iter().take(HEADING_ROWS).take_while(|l| split_row(l).1.is_empty()).find_map(|l| store_name(l))
+    })
+}
+
 /// Đọc các món. `total` là tổng hoá đơn đọc được (nếu có), dùng để kiểm tra độ tin cậy: chỉ một món thì phải
 /// khớp tổng và hoá đơn phải có dòng tổng, nếu không coi như không phải hoá đơn mua hàng.
 pub fn parse_items(text: &str, total: Option<i64>) -> ParsedItems {
@@ -137,21 +173,33 @@ pub fn parse_items(text: &str, total: Option<i64>) -> ParsedItems {
     let mut saw_end = false;
     for line in text.lines().map(str::trim).filter(|l| !l.is_empty()) {
         let folded = normalize_for_search(line);
+        let (name_part, columns) = split_row(line);
         if has_marker(&folded, END_MARKERS) {
-            saw_end = true;
+            // Tiêu đề cột ("... Thành tiền") hay tên phiếu ("Phiếu tạm tính") không kèm số tiền: chưa phải dòng tổng
+            let has_money = columns.iter().any(|c| matches!(c, Column::Money(_)));
+            saw_end |= has_money || !items.is_empty();
             if items.is_empty() {
                 pending_name = None;
                 continue;
             }
             break;
         }
-        let (name_part, columns) = split_row(line);
         let name = clean_name(&name_part);
         if has_marker(&normalize_for_search(&name_part), SKIP_MARKERS) {
             pending_name = None;
             continue;
         }
-        match (name, read_columns(&columns)) {
+        let read = read_columns(&columns);
+        // Nhãn tổng bị OCR đọc sai: dòng có số đúng bằng tổng hoá đơn và bằng tổng các món phía trên là dòng tổng
+        if let Some((_, amount)) = read
+            && items.len() >= 2
+            && total == Some(amount)
+            && items.iter().map(|i| i.amount).sum::<i64>() == amount
+        {
+            saw_end = true;
+            break;
+        }
+        match (name, read) {
             (Some(name), Some((quantity_milli, amount))) => {
                 items.push(LineItem { name, quantity_milli, amount });
                 pending_name = None;
@@ -176,7 +224,7 @@ pub fn parse_items(text: &str, total: Option<i64>) -> ParsedItems {
         // Nhiều món: tổng các món không được vượt xa tổng hoá đơn (đọc nhầm mã / số tài khoản thành tiền)
         _ => total.is_none_or(|t| items_total <= t.saturating_mul(3) / 2),
     };
-    if plausible { ParsedItems { items, items_total } } else { ParsedItems::default() }
+    if plausible { ParsedItems { items, items_total, store: find_store(text) } } else { ParsedItems::default() }
 }
 
 #[cfg(test)]
@@ -254,4 +302,77 @@ Số thẻ/TK 10000000001\nNgân hàng Ngân hàng TMCP Tiên Phong\nNgười nh
         assert_eq!(column("x3"), Some(Column::Quantity(3000)));
         assert_eq!(column("28/11"), None);
     }
+
+    /// Chữ ML Kit đọc thật từ ảnh chụp nghiêng một phiếu tạm tính iPOS (sau khi ghép hàng).
+    const IPOS_BILL: &str = "PHIỂU TẠM TÍNH
+Mã HÐ: #NZTD2
+Bàn: 8T5- KHU TRONG NHA   GIò vào::18:30   TN: Thu ngán   Ngày: 22/11/2026
+GIờ ra: 20:35
+STT   Tèn món   SL   Don   Thanh
+giá   tiên
+1 Trà sâm dứa (ca)   2 20,000   40,000
+Nước chấm + khăn
+2   1
+uớt
+3   Nam Em Nuong   5 72,500   362,500
+4 Nọng heo   4 65,000   260,000
+5   Sun non heo   (nuởng)   2 75,000   150,000
+6 Bánh mỷ Em Nướng 5 25,000   125,000
+7   Näm dùi gà + Bi ngòi 2   30,000   60,000
+8 Dưa chuột   2 15,000   30,000
+9 Kim chi   3 10,000   30,000
+10 Ngò chièn   1 35,000   35,000
+Thành tièn:   1,092,500d
+Tổng tiên:   1,092,500 d
+Nhận chuyến khoản qua mọl ứng dụng
+Mã QR chl ton tạl trong 60 phút (dến 21:35).
+EM NUỚNG
+Đla chỉ. 136 Câu Giấy, Quận Hoa, Cầu Giay, Ha
+Nộl, Việt Nam
+Powered by iPOS.vn";
+
+    #[test]
+    fn real_tilted_restaurant_bill() {
+        let parsed = parse_items(IPOS_BILL, Some(1_092_500));
+        let got: Vec<(&str, i64, i64)> = parsed.items.iter().map(|i| (i.name.as_str(), i.quantity_milli / 1000, i.amount)).collect();
+        assert_eq!(
+            got,
+            vec![
+                ("Trà sâm dứa (ca)", 2, 40_000),
+                ("Nam Em Nuong", 5, 362_500),
+                ("Nọng heo", 4, 260_000),
+                ("Sun non heo (nuởng)", 2, 150_000),
+                ("Bánh mỷ Em Nướng", 5, 125_000),
+                ("Näm dùi gà + Bi ngòi", 2, 60_000),
+                ("Dưa chuột", 2, 30_000),
+                ("Kim chi", 3, 30_000),
+                ("Ngò chièn", 1, 35_000),
+            ],
+        );
+        assert_eq!(parsed.items_total, 1_092_500);
+        assert_eq!(parsed.store.as_deref(), Some("EM NUỚNG"));
+    }
+
+    #[test]
+    fn summary_rows_are_never_items() {
+        let text = "Cơm tấm   45.000\nTrà đá   5.000\nThành tiền:   50.000đ";
+        assert_eq!(read(text, Some(50_000)).len(), 2);
+        // Nhãn tổng bị đọc sai tới mức không nhận ra: dòng có số đúng bằng tổng các dòng trên vẫn bị loại
+        let garbled = "Cơm tấm   45.000\nTrà đá   5.000\nThnh tin   50.000";
+        assert_eq!(read(garbled, Some(50_000)).len(), 2);
+    }
+
+    #[test]
+    fn column_header_does_not_count_as_a_total_line() {
+        assert!(read("Tên món   SL   Thành tiền\nGói bánh   25.000", Some(25_000)).is_empty());
+    }
+
+    #[test]
+    fn store_is_the_line_above_the_address_or_the_first_real_heading() {
+        let top = "SIÊU THỊ WINMART\nHOÁ ĐƠN BÁN HÀNG\nSữa   30.000\nMì   5.000";
+        assert_eq!(parse_items(top, Some(35_000)).store.as_deref(), Some("SIÊU THỊ WINMART"));
+        let generic = "PHIẾU THANH TOÁN\nSữa   30.000\nMì   5.000";
+        assert_eq!(parse_items(generic, Some(35_000)).store, None);
+    }
 }
+
