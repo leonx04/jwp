@@ -11,9 +11,10 @@ use super::{
     },
     model::{MonthReport, Sankey, TitleTotal, Wrapped},
 };
+use crate::features::paycycle::logic::shift_start;
 use crate::{
     core::{
-        calendar::{Date, VN_OFFSET_MS, days_in_month, local_date, local_start_ms},
+        calendar::{Date, VN_OFFSET_MS, local_date, local_start_ms},
         error::{AppError, AppResult},
         flow::Flow,
     },
@@ -89,24 +90,26 @@ fn invalid(what: &str) -> AppError {
     AppError::InvalidInput(what.to_owned())
 }
 
-/// Báo cáo tháng `year`-`month` (giờ Việt Nam). `now_ms` để biết tháng có đang diễn ra không.
-pub fn month_report(conn: &Connection, year: i32, month: u32, now_ms: i64) -> AppResult<MonthReport> {
-    if !(1..=12).contains(&month) || !(1970..=2200).contains(&year) {
+/// Báo cáo một tháng (giờ Việt Nam). `start_day = 1` là tháng lịch; khác 1 là kỳ lương bắt đầu ngày đó của
+/// `year`-`month`. `now_ms` để biết kỳ có đang diễn ra không.
+pub fn month_report(conn: &Connection, year: i32, month: u32, start_day: u32, now_ms: i64) -> AppResult<MonthReport> {
+    if !(1..=12).contains(&month) || !(1970..=2200).contains(&year) || !(1..=31).contains(&start_day) {
         return Err(invalid("month"));
     }
-    let first = Date { year, month, day: 1 };
+    let first = Date::clamped(year, month, start_day);
+    let next = shift_start(first, start_day, 1);
     let from = local_start_ms(first);
-    let to = local_start_ms(first.add_months(1));
+    let to = local_start_ms(next);
     let (income, expense, count) = totals(conn, from, to)?;
-    let previous_from = local_start_ms(first.add_months(-1));
+    let previous_from = local_start_ms(shift_start(first, start_day, -1));
     let (_, previous_expense, _) = totals(conn, previous_from, from)?;
 
     let daily = daily_expense(conn, from, to)?;
     let today = local_date(now_ms);
     let elapsed = if (from..to).contains(&now_ms) {
-        i64::from(today.day)
+        today.to_epoch_days() - first.to_epoch_days() + 1
     } else {
-        i64::from(days_in_month(year, month))
+        next.to_epoch_days() - first.to_epoch_days()
     };
     let daily_average = (expense + elapsed / 2) / elapsed.max(1);
 
@@ -223,7 +226,7 @@ mod tests {
         add(&conn, 1, Some(3), "expense", 500, ms(2026, 11, 3), "Cà phê");
         add(&conn, 1, Some(2), "expense", 3_000, ms(2026, 11, 10), "Tiền nhà");
         add(&conn, 2, Some(2), "expense", 9_999, ms(2026, 11, 10), "Ví ẩn"); // không tính vào tổng
-        let r = month_report(&conn, 2026, 11, ms(2026, 11, 20)).unwrap();
+        let r = month_report(&conn, 2026, 11, 1, ms(2026, 11, 20)).unwrap();
         assert_eq!((r.income, r.expense, r.balance), (12_000, 5_000, 7_000));
         assert_eq!(r.savings_rate, Some(58));
         assert_eq!((r.previous_expense, r.expense_change_percent), (1_000, Some(400)));
@@ -242,7 +245,7 @@ mod tests {
     fn past_month_divides_by_its_full_length() {
         let conn = setup();
         add(&conn, 1, None, "expense", 3_000, ms(2026, 10, 5), "");
-        let r = month_report(&conn, 2026, 10, ms(2026, 11, 20)).unwrap();
+        let r = month_report(&conn, 2026, 10, 1, ms(2026, 11, 20)).unwrap();
         assert_eq!(r.daily_average, 97); // 3000 / 31 ≈ 96,8
         assert_eq!(r.expense_change_percent, None); // tháng 9 không có chi
         assert_eq!(r.savings_rate, None); // không có thu
@@ -251,9 +254,9 @@ mod tests {
     #[test]
     fn month_report_rejects_bad_month_and_year() {
         let conn = setup();
-        assert!(month_report(&conn, 2026, 0, 0).is_err());
-        assert!(month_report(&conn, 2026, 13, 0).is_err());
-        assert!(month_report(&conn, 1800, 5, 0).is_err());
+        assert!(month_report(&conn, 2026, 0, 1, 0).is_err());
+        assert!(month_report(&conn, 2026, 13, 1, 0).is_err());
+        assert!(month_report(&conn, 1800, 5, 1, 0).is_err());
     }
 
     #[test]
@@ -265,7 +268,7 @@ mod tests {
             params![ms(2026, 11, 3)],
         )
         .unwrap();
-        let r = month_report(&conn, 2026, 11, ms(2026, 11, 20)).unwrap();
+        let r = month_report(&conn, 2026, 11, 1, ms(2026, 11, 20)).unwrap();
         assert_eq!((r.expense, r.transaction_count), (0, 0));
     }
 
@@ -323,5 +326,20 @@ mod tests {
         let s = sankey(&conn, from, to).unwrap();
         assert_eq!(s.total, 1_000);
         assert_eq!(s.nodes.last().unwrap().amount, 600); // phần còn lại
+    }
+
+    #[test]
+    fn pay_cycle_report_covers_pay_day_to_the_day_before_the_next() {
+        let conn = setup();
+        add(&conn, 1, None, "income", 8_000_000, ms(2026, 10, 17), "Lương");
+        add(&conn, 1, None, "expense", 100_000, ms(2026, 10, 16), "kỳ trước");
+        add(&conn, 1, None, "expense", 200_000, ms(2026, 10, 17), "ngày đầu");
+        add(&conn, 1, None, "expense", 300_000, ms(2026, 11, 16), "ngày cuối");
+        add(&conn, 1, None, "expense", 400_000, ms(2026, 11, 17), "kỳ sau");
+        let r = month_report(&conn, 2026, 10, 17, ms(2026, 11, 28)).unwrap();
+        assert_eq!((r.income, r.expense, r.previous_expense), (8_000_000, 500_000, 100_000));
+        // Kỳ đã qua chia theo đủ 31 ngày
+        assert_eq!(r.daily_average, (500_000 + 15) / 31);
+        assert!(month_report(&conn, 2026, 10, 0, 1).is_err());
     }
 }

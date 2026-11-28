@@ -17,6 +17,7 @@ pub mod fuel;
 pub mod goals;
 pub mod ivy;
 pub mod loans;
+pub mod paycycle;
 pub mod profile;
 pub mod quickadd;
 pub mod reconcile;

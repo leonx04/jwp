@@ -86,6 +86,11 @@ use crate::{
             model::{Reminder, Schedule, ScheduleInput, ScheduledItem},
             repo as schedules,
         },
+        paycycle::{
+            envelopes as pay_envelopes,
+            model::{CycleOverview, Envelope, EnvelopeInput, EnvelopeSuggestion},
+            repo as paycycle,
+        },
         profile::{repo as profile, repo::ProfileImportReport},
         settings::repo as settings,
         snapshot::{
@@ -802,8 +807,8 @@ impl JwpCore {
     // ---- Báo cáo ----
 
     /// Báo cáo một tháng dương lịch (giờ Việt Nam).
-    pub fn month_report(&self, year: i32, month: u32) -> AppResult<MonthReport> {
-        reports::month_report(&*self.state.db()?, year, month, self.state.now_ms())
+    pub fn month_report(&self, year: i32, month: u32, start_day: u32) -> AppResult<MonthReport> {
+        reports::month_report(&*self.state.db()?, year, month, start_day, self.state.now_ms())
     }
 
     /// Dòng chảy đồng lương trong `[from, to)`: nguồn thu → tổng → nơi tiêu và phần còn lại.
@@ -854,6 +859,34 @@ impl JwpCore {
     /// Khoản chi hay dùng để ghi bằng một chạm, ưu tiên khoản hay ghi vào khung giờ hiện tại.
     pub fn frequent_entries(&self, limit: u32) -> AppResult<Vec<FrequentEntry>> {
         frequent::list(&*self.state.db()?, self.state.now_ms(), limit)
+    }
+
+    // ---- Kỳ lương ----
+
+    /// Toàn cảnh kỳ lương cách kỳ này `offset` kỳ (0 = kỳ này, 1 = kỳ sau, -1 = kỳ trước).
+    pub fn pay_cycle_overview(&self, offset: i32) -> AppResult<CycleOverview> {
+        paycycle::overview(&*self.state.db()?, self.today(), offset)
+    }
+
+    pub fn list_envelopes(&self) -> AppResult<Vec<Envelope>> {
+        pay_envelopes::list(&*self.state.db()?)
+    }
+
+    pub fn create_envelope(&self, input: EnvelopeInput) -> AppResult<Envelope> {
+        pay_envelopes::create(&*self.state.db()?, &input, self.state.now_ms())
+    }
+
+    pub fn update_envelope(&self, id: i64, input: EnvelopeInput) -> AppResult<Envelope> {
+        pay_envelopes::update(&*self.state.db()?, id, &input, self.state.now_ms())
+    }
+
+    pub fn delete_envelope(&self, id: i64) -> AppResult<()> {
+        pay_envelopes::delete(&*self.state.db()?, id)
+    }
+
+    /// Danh mục chi lớn lặp lại qua các kỳ nên lập phong bì.
+    pub fn envelope_suggestions(&self) -> AppResult<Vec<EnvelopeSuggestion>> {
+        paycycle::envelope_suggestions(&*self.state.db()?, self.today())
     }
 
     // ---- Tự phân loại ----
