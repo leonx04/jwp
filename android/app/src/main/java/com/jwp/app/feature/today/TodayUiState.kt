@@ -27,6 +27,8 @@ sealed interface TodayUiState {
         val upcoming: UpcomingExpenses,
         /** Nhắc bật tự sao lưu (chưa chọn thư mục, đã có dữ liệu, chưa bấm "để sau"). */
         val showBackupNudge: Boolean,
+        /** Số giao dịch chưa phân loại mà app đoán được danh mục. */
+        val categorizable: Int,
     ) : TodayUiState
 
     data class Failure(@StringRes val messageRes: Int) : TodayUiState

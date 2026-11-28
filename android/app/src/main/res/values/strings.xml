@@ -712,4 +712,28 @@
     <string name="screenshot_enable_hint">Muốn app tự gợi ý ảnh biên lai bạn vừa chụp (như Zalo, Messenger)? Cho phép truy cập ảnh và chọn Cho phép tất cả. Ảnh chỉ được đọc trên máy.</string>
     <string name="screenshot_enable_declined">Chưa đủ quyền: nếu chỉ chọn vài ảnh thì app không thấy ảnh mới chụp. Mở cài đặt, vào Quyền, Ảnh và video, chọn Cho phép tất cả.</string>
     <string name="screenshot_open_settings">Mở cài đặt ứng dụng</string>
+    <string name="categorize_title">Phân loại giao dịch</string>
+    <string name="categorize_settings_hint">Xếp danh mục hàng loạt cho khoản chưa phân loại hoặc đang xếp lẫn</string>
+    <string name="categorize_section_none">Chưa có danh mục</string>
+    <string name="categorize_section_mixed">Cùng tiêu đề, nhiều danh mục</string>
+    <string name="categorize_put_into">Xếp vào %1$s</string>
+    <string name="categorize_merge_into">Gộp vào %1$s</string>
+    <string name="categorize_choose">Chọn danh mục</string>
+    <string name="categorize_other">Danh mục khác</string>
+    <string name="categorize_empty">Mọi giao dịch đã được phân loại gọn gàng.</string>
+    <string name="categorize_untitled">Không có tiêu đề: %1$s. Mở màn Giao dịch để sửa từng khoản.</string>
+    <string name="categorize_auto_hint">Đã tự chọn %1$s theo lịch sử. Chạm danh mục khác để đổi.</string>
+    <string name="categorize_nudge_action">Chạm để duyệt và xếp trong vài giây</string>
+    <plurals name="categorize_count">
+        <item quantity="other">%1$d giao dịch</item>
+    </plurals>
+    <plurals name="categorize_apply_all">
+        <item quantity="other">Áp dụng tất cả gợi ý (%1$d giao dịch)</item>
+    </plurals>
+    <plurals name="categorize_undo">
+        <item quantity="other">Hoàn tác (%1$d giao dịch vừa đổi)</item>
+    </plurals>
+    <plurals name="categorize_nudge_title">
+        <item quantity="other">%1$d khoản chưa phân loại, app đoán được</item>
+    </plurals>
 </resources>

@@ -18,6 +18,8 @@ import com.jwp.app.core.timeline.TimelineItem
 import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.timeline.timelineSection
 import com.jwp.app.R
+import com.jwp.app.feature.categorize.nudge.CATEGORIZE_NUDGE_MIN
+import com.jwp.app.feature.categorize.nudge.CategorizeNudgeCard
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.button.JwpTextButton
@@ -43,6 +45,7 @@ fun TodayScreen(
     onOpenPlan: () -> Unit,
     onOpenBackup: () -> Unit,
     onScanReceipt: () -> Unit,
+    onOpenCategorize: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LazyColumn(
@@ -54,7 +57,7 @@ fun TodayScreen(
             is TodayUiState.Failure -> item(key = "error") {
                 ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
             }
-            is TodayUiState.Ready -> ready(current, viewModel, onSeeAll, onAddEntry, onAddAccount, onOpenItem, onOpenPlan, onOpenBackup, onScanReceipt)
+            is TodayUiState.Ready -> ready(current, viewModel, onSeeAll, onAddEntry, onAddAccount, onOpenItem, onOpenPlan, onOpenBackup, onScanReceipt, onOpenCategorize)
         }
     }
 }
@@ -69,6 +72,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
     onOpenPlan: () -> Unit,
     onOpenBackup: () -> Unit,
     onScanReceipt: () -> Unit,
+    onOpenCategorize: () -> Unit,
 ) {
     if (!state.hasAccounts) {
         item(key = "no-accounts") {
@@ -93,6 +97,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
     item(key = "hero", contentType = "hero") { BalanceCard(state.totalBalance) }
     item(key = "safe", contentType = "safe") { SafeToSpendCard(state.safeToSpend, onOpenPlan) }
     item(key = "upcoming", contentType = "upcoming") { UpcomingExpensesCard(state.upcoming, onOpenPlan) }
+    if (state.categorizable >= CATEGORIZE_NUDGE_MIN) {
+        item(key = "categorize", contentType = "categorize") { CategorizeNudgeCard(state.categorizable, onOpenCategorize) }
+    }
     item(key = "stats", contentType = "stats") { MonthStats(state.monthIncome, state.monthExpense) }
     item(key = "quick", contentType = "quick") {
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.Gap)) {

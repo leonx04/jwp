@@ -5,6 +5,7 @@ pub mod ask;
 pub mod backup;
 pub mod budgets;
 pub mod categories;
+pub mod categorize;
 pub mod credit;
 pub mod dataquality;
 pub mod debts;

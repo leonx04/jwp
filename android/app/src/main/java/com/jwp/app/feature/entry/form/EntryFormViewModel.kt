@@ -42,6 +42,13 @@ private const val PAIR_SUGGESTIONS = 4u
 private const val TITLE_SUGGESTIONS = 5u
 private const val SUGGEST_DEBOUNCE_MS = 200L
 
+/** Những gì app đoán được từ tiêu đề đang gõ. */
+private class TitleHints(
+    val titles: List<TitleSuggestion> = emptyList(),
+    val tagIds: List<Long> = emptyList(),
+    val categoryId: Long? = null,
+)
+
 /** Dữ liệu cần tải để dựng form: danh sách chọn và (khi sửa) bản ghi đang sửa. */
 private class EntryData(
     val accounts: List<Account>,
@@ -110,6 +117,8 @@ class EntryFormViewModel(
                 )
             }
             _state.update { it.fillFrom(data) }
+            // Form được điền sẵn (quét biên lai...): đề xuất danh mục ngay từ tiêu đề đó
+            if (request is EntryRequest.New && _state.value.title.isNotBlank()) refreshSuggestions(_state.value.title)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -182,17 +191,24 @@ class EntryFormViewModel(
         val flow = current.flow
         suggestJob = viewModelScope.launch {
             delay(SUGGEST_DEBOUNCE_MS)
-            val (found, tagIds) = try {
+            val hints = try {
                 gateway.query { core ->
-                    core.suggestTitles(prefix.trim(), flow, TITLE_SUGGESTIONS) to core.suggestTags(prefix.trim()).map { it.id }
+                    TitleHints(
+                        titles = core.suggestTitles(prefix.trim(), flow, TITLE_SUGGESTIONS),
+                        tagIds = core.suggestTags(prefix.trim()).map { it.id },
+                        categoryId = flow?.let { core.suggestCategory(prefix.trim(), it)?.categoryId },
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                emptyList<TitleSuggestion>() to emptyList()
+                TitleHints()
             }
             // Bỏ gợi ý trùng đúng chữ đã gõ (không còn gì để gợi ý thêm)
-            _state.update { s -> s.copy(suggestions = found.filter { it.title != s.title.trim() }, suggestedTagIds = tagIds) }
+            _state.update { s ->
+                s.copy(suggestions = hints.titles.filter { it.title != s.title.trim() }, suggestedTagIds = hints.tagIds)
+                    .withAutoCategory(hints.categoryId)
+            }
         }
     }
 
@@ -204,7 +220,8 @@ class EntryFormViewModel(
             suggestions = emptyList(),
             amountText = it.amountText.ifBlank { item.amount.toString() },
             accountId = if (accountOk && it.accountId == null) item.accountId else it.accountId,
-            categoryId = it.categoryId ?: item.categoryId,
+            categoryId = if (it.categoryPicked) it.categoryId else item.categoryId ?: it.categoryId,
+            autoCategory = !it.categoryPicked && item.categoryId != null,
         )
     }
 
@@ -241,6 +258,7 @@ class EntryFormViewModel(
                     errorRes = null,
                 )
             }
+            refreshSuggestions(_state.value.title)
         }
     }
 
@@ -252,7 +270,7 @@ class EntryFormViewModel(
 
     fun setToAccount(id: Long) = _state.update { it.copy(toAccountId = id) }
 
-    fun setCategory(id: Long?) = _state.update { it.copy(categoryId = id) }
+    fun setCategory(id: Long?) = _state.update { it.copy(categoryId = id, categoryPicked = true, autoCategory = false) }
 
     fun setFee(value: String) = _state.update { it.copy(feeText = value, errorRes = null) }
 

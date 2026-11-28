@@ -27,6 +27,10 @@ data class EntryFormState(
     /** Ví của giao dịch; với chuyển tiền là ví nguồn. */
     val accountId: Long? = null,
     val categoryId: Long? = null,
+    /** Người dùng đã tự chạm chọn danh mục (kể cả "không chọn"): app không tự đổi nữa. */
+    val categoryPicked: Boolean = false,
+    /** Danh mục đang chọn là do app tự đề xuất từ lịch sử. */
+    val autoCategory: Boolean = false,
     /** Chỉ dùng khi chuyển tiền: ví nhận. */
     val toAccountId: Long? = null,
     val feeText: String = "",
@@ -82,6 +86,17 @@ data class EntryFormState(
     /** Danh mục đang chọn, chỉ hợp lệ nếu cùng chiều. */
     val effectiveCategoryId: Long?
         get() = categoryId?.takeIf { id -> categoriesForKind.any { it.id == id } }
+
+    /**
+     * Áp danh mục app đề xuất cho tiêu đề đang gõ. Chỉ khi tạo mới và người dùng chưa tự chọn; hết đề xuất thì
+     * gỡ danh mục mà app đã tự chọn trước đó.
+     */
+    fun withAutoCategory(suggested: Long?): EntryFormState = when {
+        editing || isTransfer || categoryPicked -> this
+        suggested != null && categoriesForKind.any { it.id == suggested } -> copy(categoryId = suggested, autoCategory = true)
+        autoCategory -> copy(categoryId = null, autoCategory = false)
+        else -> this
+    }
 
     /** Cặp ví hay chuyển, bỏ cặp tham chiếu ví đã lưu trữ hoặc không còn. */
     val usablePairs: List<TransferPair>

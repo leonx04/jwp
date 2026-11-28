@@ -46,6 +46,7 @@ import com.jwp.app.core.viewmodel.ProvideDisposableViewModelStore
 import com.jwp.app.feature.budgets.form.BudgetFormSheet
 import com.jwp.app.feature.budgets.list.BudgetsScreen
 import com.jwp.app.feature.backup.screen.BackupScreen
+import com.jwp.app.feature.categorize.list.CategorizeScreen
 import com.jwp.app.feature.datacheck.DataCheckScreen
 import com.jwp.app.feature.goals.form.GoalFormSheet
 import com.jwp.app.feature.goals.list.GoalsScreen
@@ -245,6 +246,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onOpenPlan = { actions.openRoute(Route.Plan) },
             onOpenBackup = { actions.openRoute(Route.Backup) },
             onScanReceipt = { actions.openSheet(SheetRequest.ReceiptScan()) },
+            onOpenCategorize = { actions.openRoute(Route.Categorize) },
         )
         AppTab.TRANSACTIONS -> TransactionsScreen(
             viewModel = appViewModel { TransactionsViewModel(it.gateway, it.changes) },
@@ -272,6 +274,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onOpenDebts = { actions.openRoute(Route.Debts) },
             onOpenLoan = { actions.openRoute(Route.LoanCalculator) },
             onOpenDataCheck = { actions.openRoute(Route.DataCheck) },
+            onOpenCategorize = { actions.openRoute(Route.Categorize) },
             onOpenBackup = { actions.openRoute(Route.Backup) },
             onOpenGoals = { actions.openRoute(Route.Goals) },
             onOpenSalary = { actions.openRoute(Route.Salary) },
@@ -315,6 +318,7 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
         Route.Wrapped -> WrappedScreen(onBack = onBack)
         Route.FuelStats -> FuelStatsScreen(onBack = onBack)
         Route.Ask -> AskScreen(onBack = onBack)
+        Route.Categorize -> CategorizeScreen(onBack = onBack)
         Route.DataCheck -> DataCheckScreen(
             onBack = onBack,
             onOpenTransaction = { actions.openSheet(SheetRequest.Entry(EntryRequest.EditTransaction(it))) },

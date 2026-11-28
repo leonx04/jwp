@@ -712,4 +712,32 @@
     <string name="screenshot_enable_hint">Want the app to suggest the receipt screenshot you just took, like chat apps do? Allow photo access and choose Allow all. Images are only read on this device.</string>
     <string name="screenshot_enable_declined">Not enough access: with only selected photos the app cannot see new screenshots. Open settings, then Permissions, Photos and videos, and choose Allow all.</string>
     <string name="screenshot_open_settings">Open app settings</string>
+    <string name="categorize_title">Categorize transactions</string>
+    <string name="categorize_settings_hint">Bulk-assign categories to uncategorized or mixed entries</string>
+    <string name="categorize_section_none">No category yet</string>
+    <string name="categorize_section_mixed">Same title, several categories</string>
+    <string name="categorize_put_into">Move to %1$s</string>
+    <string name="categorize_merge_into">Merge into %1$s</string>
+    <string name="categorize_choose">Choose category</string>
+    <string name="categorize_other">Other category</string>
+    <string name="categorize_empty">Everything is neatly categorized.</string>
+    <string name="categorize_untitled">No title: %1$s. Open Transactions to fix them one by one.</string>
+    <string name="categorize_auto_hint">%1$s was picked from your history. Tap another category to change.</string>
+    <string name="categorize_nudge_action">Tap to review and file them in seconds</string>
+    <plurals name="categorize_count">
+        <item quantity="one">%1$d transaction</item>
+        <item quantity="other">%1$d transactions</item>
+    </plurals>
+    <plurals name="categorize_apply_all">
+        <item quantity="one">Apply all suggestions (%1$d transaction)</item>
+        <item quantity="other">Apply all suggestions (%1$d transactions)</item>
+    </plurals>
+    <plurals name="categorize_undo">
+        <item quantity="one">Undo (%1$d transaction changed)</item>
+        <item quantity="other">Undo (%1$d transactions changed)</item>
+    </plurals>
+    <plurals name="categorize_nudge_title">
+        <item quantity="one">%1$d uncategorized entry can be guessed</item>
+        <item quantity="other">%1$d uncategorized entries can be guessed</item>
+    </plurals>
 </resources>

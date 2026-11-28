@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.core.data.DataChanges
 import com.jwp.app.core.error.errorMessageRes
+import com.jwp.app.feature.categorize.list.suggestedCount
 import com.jwp.app.core.time.monthRange
 import com.jwp.app.core.timeline.groupByDay
 import com.jwp.app.core.timeline.mergeTimeline
@@ -69,6 +70,7 @@ class TodayViewModel(
                 lookups = core.loadLookups(),
                 safeToSpend = safe,
                 upcoming = core.loadUpcomingExpenses(safe),
+                categorizable = suggestedCount(core.uncategorizedGroups()),
                 showBackupNudge = shouldNudgeBackup(
                     autoBackupFolder = core.getSetting(AutoBackupKeys.FOLDER),
                     transactionCount = core.listTransactions(TransactionFilter(limit = (NUDGE_MIN_TRANSACTIONS).toUInt())).size,

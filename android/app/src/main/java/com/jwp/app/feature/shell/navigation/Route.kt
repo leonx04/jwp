@@ -35,4 +35,6 @@ sealed interface Route {
     data object FuelStats : Route
 
     data object Ask : Route
+
+    data object Categorize : Route
 }

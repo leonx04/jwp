@@ -172,6 +172,10 @@ private fun TransactionFields(state: EntryFormState, viewModel: EntryFormViewMod
     }
 
     JwpText(text = stringResource(R.string.field_category), style = JwpTheme.type.caption, color = colors.textMuted)
+    val autoName = state.categoriesForKind.firstOrNull { state.autoCategory && it.id == state.effectiveCategoryId }?.displayName()
+    if (autoName != null) {
+        JwpText(text = stringResource(R.string.categorize_auto_hint, autoName), style = JwpTheme.type.caption, color = colors.accent)
+    }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),

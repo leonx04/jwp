@@ -36,6 +36,10 @@ use crate::{
             model::{Category, CategoryInput},
             repo as categories,
         },
+        categorize::{
+            model::{CategoryAssignment, CategoryChange, CategorySuggestion, MixedGroup, UncategorizedGroup},
+            repo as categorize,
+        },
         credit::{model::CreditStatus, repo as credit},
         dataquality::{model::DataIssue, repo as dataquality},
         debts::{
@@ -844,6 +848,33 @@ impl JwpCore {
     /// Hiểu câu nhập nhanh như "phở 50k" (không đụng DB).
     pub fn parse_quick_entry(&self, text: String) -> QuickEntry {
         quickadd_logic::parse(&text)
+    }
+
+    // ---- Tự phân loại ----
+
+    /// Danh mục đề xuất cho tiêu đề đang nhập, học từ lịch sử; `None` nếu không đủ chắc.
+    pub fn suggest_category(&self, title: String, kind: Flow) -> AppResult<Option<CategorySuggestion>> {
+        categorize::suggest_for_title(&*self.state.db()?, &title, kind)
+    }
+
+    /// Giao dịch chưa có danh mục, gom theo tiêu đề, kèm đề xuất.
+    pub fn uncategorized_groups(&self) -> AppResult<Vec<UncategorizedGroup>> {
+        categorize::uncategorized(&*self.state.db()?)
+    }
+
+    /// Tiêu đề đang bị xếp vào nhiều danh mục.
+    pub fn mixed_category_groups(&self) -> AppResult<Vec<MixedGroup>> {
+        categorize::mixed(&*self.state.db()?)
+    }
+
+    /// Gán danh mục hàng loạt; trả về danh mục cũ của từng giao dịch đã đổi để hoàn tác.
+    pub fn assign_categories(&self, items: Vec<CategoryAssignment>) -> AppResult<Vec<CategoryChange>> {
+        categorize::assign(&mut *self.state.db()?, &items, self.state.now_ms())
+    }
+
+    /// Hoàn tác một lần gán hàng loạt.
+    pub fn restore_categories(&self, changes: Vec<CategoryChange>) -> AppResult<()> {
+        categorize::restore(&mut *self.state.db()?, &changes, self.state.now_ms())
     }
 
     /// Gợi ý nhãn theo tiêu đề đang gõ, dựa trên các nhãn từng gắn với cùng tiêu đề.
