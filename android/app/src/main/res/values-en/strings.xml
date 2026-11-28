@@ -721,7 +721,8 @@
     <string name="categorize_choose">Choose category</string>
     <string name="categorize_other">Other category</string>
     <string name="categorize_empty">Everything is neatly categorized.</string>
-    <string name="categorize_untitled">No title: %1$s. Open Transactions to fix them one by one.</string>
+    <string name="categorize_untitled_expense">Expenses with no title: %1$s. Open Transactions to fix them one by one.</string>
+    <string name="categorize_untitled_income">Income with no title: %1$s. Open Transactions to fix them one by one.</string>
     <string name="categorize_auto_hint">%1$s was picked from your history. Tap another category to change.</string>
     <string name="categorize_nudge_action">Tap to review and file them in seconds</string>
     <plurals name="categorize_count">

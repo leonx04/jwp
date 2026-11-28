@@ -30,6 +30,7 @@ import com.jwp.app.ui.components.text.JwpText
 import com.jwp.app.ui.theme.JwpTheme
 import com.jwp.app.ui.theme.dimension.Dimens
 import uniffi.jwp_core.CategoryAssignment
+import uniffi.jwp_core.Flow
 import uniffi.jwp_core.MixedGroup
 import uniffi.jwp_core.UncategorizedGroup
 
@@ -119,7 +120,10 @@ private fun UncategorizedCard(
     // Khoản không tiêu đề mỗi cái một nội dung: không gán gộp, chỉ nhắc sửa từng khoản
     if (group.titleKey.isEmpty()) {
         JwpText(
-            text = stringResource(R.string.categorize_untitled, detail),
+            text = stringResource(
+                if (group.kind == Flow.INCOME) R.string.categorize_untitled_income else R.string.categorize_untitled_expense,
+                detail,
+            ),
             style = JwpTheme.type.caption,
             color = JwpTheme.colors.textMuted,
             modifier = Modifier.padding(horizontal = 4.dp),

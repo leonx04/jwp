@@ -8,6 +8,8 @@ import com.jwp.app.ui.components.button.JwpChip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -80,6 +82,7 @@ fun StatsScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 private fun LazyListScope.ready(
     state: StatsUiState.Ready,
     viewModel: StatsViewModel,
@@ -88,7 +91,7 @@ private fun LazyListScope.ready(
     links: ReportLinks,
 ) {
     item(key = "reports", contentType = "reports") {
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             JwpChip(text = stringResource(R.string.report_title), selected = false, onClick = links.onReport)
             JwpChip(text = stringResource(R.string.flow_chart_title), selected = false, onClick = links.onFlow)
             JwpChip(text = stringResource(R.string.wrapped_title), selected = false, onClick = links.onWrapped)

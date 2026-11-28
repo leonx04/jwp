@@ -415,6 +415,23 @@ mod tests {
     }
 
     #[test]
+    fn no_envelope_suggestion_for_what_a_scheduled_bill_already_covers() {
+        let (conn, _) = setup();
+        salaries(&conn);
+        let later = categories::insert(&conn, "Spaylater", Flow::Expense, None, None, 1).unwrap().id;
+        for month in 9..=11 {
+            add(&conn, Flow::Expense, 1_700_000, Some(later), d(month, 18));
+        }
+        assert_eq!(envelope_suggestions(&conn, TODAY).unwrap().len(), 1);
+        let id = bill(&conn, 2_000_000, "2026-12-02", Frequency::Once);
+        conn.execute("UPDATE schedules SET title_key = 'spaylater thang 11' WHERE id = ?1", [id]).unwrap();
+        assert!(envelope_suggestions(&conn, TODAY).unwrap().is_empty());
+        // chỉ khớp nguyên cụm từ
+        conn.execute("UPDATE schedules SET title_key = 'spaylaters' WHERE id = ?1", [id]).unwrap();
+        assert_eq!(envelope_suggestions(&conn, TODAY).unwrap().len(), 1);
+    }
+
+    #[test]
     fn suggests_envelopes_for_big_categories_seen_in_several_cycles() {
         let (conn, mom) = setup();
         salaries(&conn);

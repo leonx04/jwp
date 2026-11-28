@@ -36,10 +36,18 @@ sealed interface StatsUiState {
 
         /** Chi tháng này tăng/giảm bao nhiêu phần trăm so với tháng trước; `null` nếu không có gốc để so. */
         val expenseChangePercent: Int?
-            get() = if (previousExpense > 0) (((expense - previousExpense) * 100) / previousExpense).toInt() else null
+            get() = percentChange(previousExpense, expense)
     }
 
     data class Failure(@StringRes val messageRes: Int) : StatsUiState
+}
+
+/** Phần trăm thay đổi, làm tròn như lõi Rust (nửa thì ra xa 0); `null` nếu gốc không dương. */
+fun percentChange(previous: Long, current: Long): Int? {
+    if (previous <= 0) return null
+    val delta = (current - previous) * 100
+    val half = previous / 2
+    return (if (delta >= 0) (delta + half) / previous else (delta - half) / previous).toInt()
 }
 
 /** Số tháng hiện trong biểu đồ cột. */

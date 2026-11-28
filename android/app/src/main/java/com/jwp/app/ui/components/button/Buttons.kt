@@ -3,6 +3,7 @@ package com.jwp.app.ui.components.button
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -58,6 +59,11 @@ fun JwpButton(
             }
             .alpha(if (enabled) 1f else 0.55f)
             .background(background, RoundedCornerShape(Dimens.RadiusMedium))
+            // Nút phụ cùng màu thẻ: có viền thì nằm trên thẻ vẫn thấy là nút
+            .then(
+                if (kind == ButtonKind.TONAL) Modifier.border(1.dp, colors.border, RoundedCornerShape(Dimens.RadiusMedium))
+                else Modifier,
+            )
             .clickable(
                 interactionSource = interaction,
                 indication = null,

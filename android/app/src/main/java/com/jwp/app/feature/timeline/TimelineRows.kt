@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -62,16 +63,21 @@ fun LazyListScope.timelineSection(
         item(key = "day-${group.day}", contentType = "day") {
             DayHeader(group)
         }
-        val last = group.items.lastIndex
-        group.items.forEachIndexed { index, entry ->
-            item(key = entry.key, contentType = "row") {
-                TimelineRow(
-                    item = entry,
-                    lookups = lookups,
-                    isFirst = index == 0,
-                    isLast = index == last,
-                    onClick = { onClick(entry) },
-                )
+        // Cả ngày là một phần tử: danh sách cha chèn khoảng cách giữa các phần tử, để từng dòng riêng thì thẻ bị xé rời
+        item(key = "rows-${group.day}", contentType = "rows") {
+            Column {
+                val last = group.items.lastIndex
+                group.items.forEachIndexed { index, entry ->
+                    key(entry.key) {
+                        TimelineRow(
+                            item = entry,
+                            lookups = lookups,
+                            isFirst = index == 0,
+                            isLast = index == last,
+                            onClick = { onClick(entry) },
+                        )
+                    }
+                }
             }
         }
     }

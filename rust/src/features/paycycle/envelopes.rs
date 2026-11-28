@@ -9,6 +9,7 @@ use crate::core::{
     calendar::Date,
     error::{AppError, AppResult},
     money::MAX_AMOUNT,
+    text::normalize_for_search,
     validate::clean_name,
 };
 
@@ -84,6 +85,12 @@ pub fn delete(conn: &Connection, id: i64) -> AppResult<()> {
     Ok(())
 }
 
+/// Tên danh mục (đã bỏ dấu) xuất hiện nguyên cụm trong tên một lịch chi.
+fn covered_by_schedule(category_key: &str, schedule_titles: &[String]) -> bool {
+    let needle = format!(" {category_key} ");
+    !category_key.is_empty() && schedule_titles.iter().any(|title| format!(" {title} ").contains(&needle))
+}
+
 /// Danh mục chi lớn lặp lại qua các kỳ (`boundaries`: mốc đầu của từng kỳ đã qua, tăng dần, kèm mốc kết thúc),
 /// chưa có phong bì và không phải khoản đã nằm trong lịch chi.
 pub fn suggest(conn: &Connection, boundaries: &[Date]) -> AppResult<Vec<EnvelopeSuggestion>> {
@@ -104,6 +111,10 @@ pub fn suggest(conn: &Connection, boundaries: &[Date]) -> AppResult<Vec<Envelope
             per_category.entry(category).or_default().insert(index, sum);
         }
     }
+
+    // Tên các lịch chi đang chạy: "SPayLater tháng 11" đã lo phần tiền của danh mục "Spaylater" dù lịch xếp danh mục khác
+    let mut titles = conn.prepare("SELECT title_key FROM schedules WHERE active = 1 AND kind = 'expense' AND title_key <> ''")?;
+    let scheduled: Vec<String> = titles.query_map([], |r| r.get(0))?.collect::<Result<Vec<_>, _>>()?;
 
     let mut out = Vec::new();
     for (category_id, cycles) in per_category {
@@ -126,7 +137,7 @@ pub fn suggest(conn: &Connection, boundaries: &[Date]) -> AppResult<Vec<Envelope
                 |r| r.get(0),
             )
             .optional()?;
-        if let Some(name) = name {
+        if let Some(name) = name.filter(|n| !covered_by_schedule(&normalize_for_search(n), &scheduled)) {
             out.push(EnvelopeSuggestion {
                 category_id,
                 name,
