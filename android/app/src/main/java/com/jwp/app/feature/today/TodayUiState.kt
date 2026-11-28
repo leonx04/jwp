@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import com.jwp.app.core.timeline.DayGroup
 import com.jwp.app.feature.lookup.data.Lookups
 import com.jwp.app.feature.today.upcoming.UpcomingExpenses
+import uniffi.jwp_core.CycleOverview
 import uniffi.jwp_core.SafeToSpend
 
 /** Số dòng "Gần đây" trên màn Hôm nay. */
@@ -29,6 +30,8 @@ sealed interface TodayUiState {
         val showBackupNudge: Boolean,
         /** Số giao dịch chưa phân loại mà app đoán được danh mục. */
         val categorizable: Int,
+        /** Kỳ lương đang chạy; `null` khi chưa đoán được thu nhập. */
+        val payCycle: CycleOverview?,
     ) : TodayUiState
 
     data class Failure(@StringRes val messageRes: Int) : TodayUiState

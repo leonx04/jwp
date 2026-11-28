@@ -12,6 +12,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.R
+import com.jwp.app.feature.paycycle.format.cycleRangeLabel
+import com.jwp.app.ui.components.segmented.SegmentOption
+import com.jwp.app.ui.components.segmented.SegmentedControl
+import java.time.YearMonth
 import com.jwp.app.core.di.appViewModel
 import com.jwp.app.core.time.parseIso
 import com.jwp.app.feature.lookup.category.displayName
@@ -59,9 +63,23 @@ fun MonthReportScreen(onBack: () -> Unit) {
 
 private fun LazyListScope.ready(state: MonthReportUiState.Ready, viewModel: MonthReportViewModel) {
     val report = state.report
+    item(key = "mode") {
+        SegmentedControl(
+            options = listOf(
+                SegmentOption(false, stringResource(R.string.report_by_month)),
+                SegmentOption(true, stringResource(R.string.report_by_cycle)),
+            ),
+            selected = state.byPayCycle,
+            onSelect = viewModel::setByPayCycle,
+        )
+    }
     item(key = "month") {
         MonthSwitcher(
-            label = stringResource(R.string.stats_month, report.month.toInt(), report.year),
+            label = if (state.byPayCycle) {
+                cycleRangeLabel(YearMonth.of(report.year, report.month.toInt()), state.payDay)
+            } else {
+                stringResource(R.string.stats_month, report.month.toInt(), report.year)
+            },
             canGoNext = state.canGoNext,
             onPrevious = viewModel::previousMonth,
             onNext = viewModel::nextMonth,

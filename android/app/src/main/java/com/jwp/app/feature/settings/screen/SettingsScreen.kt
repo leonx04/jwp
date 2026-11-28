@@ -66,6 +66,7 @@ fun SettingsScreen(
     onOpenLoan: () -> Unit,
     onOpenDataCheck: () -> Unit,
     onOpenCategorize: () -> Unit,
+    onOpenPayCycle: () -> Unit,
     onOpenBackup: () -> Unit,
     onOpenGoals: () -> Unit,
     onOpenSalary: () -> Unit,
@@ -83,6 +84,11 @@ fun SettingsScreen(
     ) {
         item(key = "data") {
             SettingsGroup(title = stringResource(R.string.settings_data)) {
+                NavigationRow(
+                    title = stringResource(R.string.cycle_title),
+                    hint = stringResource(R.string.cycle_settings_hint),
+                    onClick = onOpenPayCycle,
+                )
                 NavigationRow(
                     title = stringResource(R.string.categorize_title),
                     hint = stringResource(R.string.categorize_settings_hint),

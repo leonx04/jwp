@@ -44,6 +44,14 @@ sealed interface SheetRequest {
      */
     data class ReceiptScan(val pasteNow: Boolean = false, val imageUri: String? = null) : SheetRequest
 
+    /** Tạo (`envelopeId` rỗng, có thể điền sẵn từ gợi ý) hoặc sửa / xoá phong bì của kỳ lương. */
+    data class EnvelopeForm(
+        val envelopeId: Long?,
+        val name: String = "",
+        val amount: Long? = null,
+        val categoryId: Long? = null,
+    ) : SheetRequest
+
     /** Tạo mục tiêu tiết kiệm (goalId rỗng) hoặc sửa / góp / xoá mục tiêu. */
     data class GoalForm(val goalId: Long?) : SheetRequest
 }

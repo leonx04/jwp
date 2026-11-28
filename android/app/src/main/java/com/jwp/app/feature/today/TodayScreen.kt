@@ -18,6 +18,7 @@ import com.jwp.app.core.timeline.TimelineItem
 import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.timeline.timelineSection
 import com.jwp.app.R
+import com.jwp.app.feature.paycycle.today.PayCycleCard
 import com.jwp.app.feature.categorize.nudge.CATEGORIZE_NUDGE_MIN
 import com.jwp.app.feature.categorize.nudge.CategorizeNudgeCard
 import com.jwp.app.ui.components.button.ButtonKind
@@ -47,6 +48,7 @@ fun TodayScreen(
     onScanReceipt: () -> Unit,
     onOpenCategorize: () -> Unit,
     frequent: @Composable () -> Unit,
+    onOpenPayCycle: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LazyColumn(
@@ -58,7 +60,7 @@ fun TodayScreen(
             is TodayUiState.Failure -> item(key = "error") {
                 ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
             }
-            is TodayUiState.Ready -> ready(current, viewModel, onSeeAll, onAddEntry, onAddAccount, onOpenItem, onOpenPlan, onOpenBackup, onScanReceipt, onOpenCategorize, frequent)
+            is TodayUiState.Ready -> ready(current, viewModel, onSeeAll, onAddEntry, onAddAccount, onOpenItem, onOpenPlan, onOpenBackup, onScanReceipt, onOpenCategorize, frequent, onOpenPayCycle)
         }
     }
 }
@@ -75,6 +77,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
     onScanReceipt: () -> Unit,
     onOpenCategorize: () -> Unit,
     frequent: @Composable () -> Unit,
+    onOpenPayCycle: () -> Unit,
 ) {
     if (!state.hasAccounts) {
         item(key = "no-accounts") {
@@ -100,6 +103,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
     item(key = "safe", contentType = "safe") { SafeToSpendCard(state.safeToSpend, onOpenPlan) }
     // Thao tác hằng ngày nên đặt ngay dưới số được chi
     item(key = "frequent", contentType = "frequent") { frequent() }
+    state.payCycle?.let { cycle ->
+        item(key = "pay-cycle", contentType = "pay-cycle") { PayCycleCard(cycle, onOpenPayCycle) }
+    }
     item(key = "upcoming", contentType = "upcoming") { UpcomingExpensesCard(state.upcoming, onOpenPlan) }
     if (state.categorizable >= CATEGORIZE_NUDGE_MIN) {
         item(key = "categorize", contentType = "categorize") { CategorizeNudgeCard(state.categorizable, onOpenCategorize) }

@@ -71,6 +71,7 @@ class TodayViewModel(
                 safeToSpend = safe,
                 upcoming = core.loadUpcomingExpenses(safe),
                 categorizable = suggestedCount(core.uncategorizedGroups()),
+                payCycle = core.payCycleOverview(0).takeIf { it.incomeBase > 0 },
                 showBackupNudge = shouldNudgeBackup(
                     autoBackupFolder = core.getSetting(AutoBackupKeys.FOLDER),
                     transactionCount = core.listTransactions(TransactionFilter(limit = (NUDGE_MIN_TRANSACTIONS).toUInt())).size,

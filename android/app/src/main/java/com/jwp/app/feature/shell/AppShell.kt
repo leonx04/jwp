@@ -48,6 +48,9 @@ import com.jwp.app.feature.budgets.list.BudgetsScreen
 import com.jwp.app.feature.backup.screen.BackupScreen
 import com.jwp.app.feature.categorize.list.CategorizeScreen
 import com.jwp.app.feature.datacheck.DataCheckScreen
+import com.jwp.app.feature.paycycle.envelopes.EnvelopeFormSheet
+import com.jwp.app.feature.paycycle.overview.PayCycleActions
+import com.jwp.app.feature.paycycle.overview.PayCycleScreen
 import com.jwp.app.feature.goals.form.GoalFormSheet
 import com.jwp.app.feature.goals.list.GoalsScreen
 import com.jwp.app.feature.salary.SalaryScreen
@@ -250,6 +253,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onOpenBackup = { actions.openRoute(Route.Backup) },
             onScanReceipt = { actions.openSheet(SheetRequest.ReceiptScan()) },
             onOpenCategorize = { actions.openRoute(Route.Categorize) },
+            onOpenPayCycle = { actions.openRoute(Route.PayCycle) },
             frequent = {
                 val frequentViewModel = appViewModel(key = "frequent") { FrequentViewModel(it.gateway, it.changes, it.notices) }
                 FrequentCard(frequentViewModel) { entry ->
@@ -284,6 +288,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onOpenDebts = { actions.openRoute(Route.Debts) },
             onOpenLoan = { actions.openRoute(Route.LoanCalculator) },
             onOpenDataCheck = { actions.openRoute(Route.DataCheck) },
+            onOpenPayCycle = { actions.openRoute(Route.PayCycle) },
             onOpenCategorize = { actions.openRoute(Route.Categorize) },
             onOpenBackup = { actions.openRoute(Route.Backup) },
             onOpenGoals = { actions.openRoute(Route.Goals) },
@@ -329,6 +334,15 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
         Route.FuelStats -> FuelStatsScreen(onBack = onBack)
         Route.Ask -> AskScreen(onBack = onBack)
         Route.Categorize -> CategorizeScreen(onBack = onBack)
+        Route.PayCycle -> PayCycleScreen(
+            onBack = onBack,
+            actions = PayCycleActions(
+                onAddEnvelope = { s -> actions.openSheet(SheetRequest.EnvelopeForm(null, s?.name.orEmpty(), s?.amount, s?.categoryId)) },
+                onEditEnvelope = { actions.openSheet(SheetRequest.EnvelopeForm(it)) },
+                onOpenDebt = { actions.openSheet(SheetRequest.DebtDetail(it)) },
+                onOpenPlan = { actions.openRoute(Route.Plan) },
+            ),
+        )
         Route.DataCheck -> DataCheckScreen(
             onBack = onBack,
             onOpenTransaction = { actions.openSheet(SheetRequest.Entry(EntryRequest.EditTransaction(it))) },
@@ -393,6 +407,13 @@ private fun SheetContent(sheet: SheetRequest, onClose: () -> Unit, onOpen: (Shee
         is SheetRequest.ScheduledItemAction -> ScheduledItemSheet(
             scheduleId = sheet.scheduleId,
             dueDate = sheet.dueDate,
+            onClose = onClose,
+        )
+        is SheetRequest.EnvelopeForm -> EnvelopeFormSheet(
+            envelopeId = sheet.envelopeId,
+            initialName = sheet.name,
+            initialAmount = sheet.amount,
+            initialCategoryId = sheet.categoryId,
             onClose = onClose,
         )
         is SheetRequest.BudgetForm -> BudgetFormSheet(budgetId = sheet.budgetId, onClose = onClose)
