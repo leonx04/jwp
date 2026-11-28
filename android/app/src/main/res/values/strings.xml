@@ -705,4 +705,11 @@
     <string name="debt_settled_borrowed">Đã trả đủ</string>
     <string name="icon_bank_logos">Ngân hàng và ví điện tử</string>
     <string name="receipt_keyboard_paste_hint">Chạm vào đây, rồi bấm ảnh chụp mà bàn phím đang giữ (hoặc chạm giữ, chọn Dán)</string>
+    <string name="screenshot_suggest_title">Bạn vừa chụp màn hình</string>
+    <string name="screenshot_suggest_action">Chạm để quét biên lai này</string>
+    <string name="screenshot_suggest_dismiss">Bỏ qua ảnh này</string>
+    <string name="screenshot_enable">Bật gợi ý ảnh vừa chụp</string>
+    <string name="screenshot_enable_hint">Muốn app tự gợi ý ảnh biên lai bạn vừa chụp (như Zalo, Messenger)? Cho phép truy cập ảnh và chọn Cho phép tất cả. Ảnh chỉ được đọc trên máy.</string>
+    <string name="screenshot_enable_declined">Chưa đủ quyền: nếu chỉ chọn vài ảnh thì app không thấy ảnh mới chụp. Mở cài đặt, vào Quyền, Ảnh và video, chọn Cho phép tất cả.</string>
+    <string name="screenshot_open_settings">Mở cài đặt ứng dụng</string>
 </resources>

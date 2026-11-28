@@ -705,4 +705,11 @@
     <string name="debt_settled_borrowed">Fully repaid</string>
     <string name="icon_bank_logos">Banks and e-wallets</string>
     <string name="receipt_keyboard_paste_hint">Tap here, then tap the screenshot your keyboard is holding (or long-press and choose Paste)</string>
+    <string name="screenshot_suggest_title">You just took a screenshot</string>
+    <string name="screenshot_suggest_action">Tap to scan this receipt</string>
+    <string name="screenshot_suggest_dismiss">Dismiss this image</string>
+    <string name="screenshot_enable">Suggest new screenshots</string>
+    <string name="screenshot_enable_hint">Want the app to suggest the receipt screenshot you just took, like chat apps do? Allow photo access and choose Allow all. Images are only read on this device.</string>
+    <string name="screenshot_enable_declined">Not enough access: with only selected photos the app cannot see new screenshots. Open settings, then Permissions, Photos and videos, and choose Allow all.</string>
+    <string name="screenshot_open_settings">Open app settings</string>
 </resources>

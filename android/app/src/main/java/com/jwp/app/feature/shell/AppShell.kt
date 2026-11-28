@@ -73,6 +73,9 @@ import com.jwp.app.core.notice.Notice
 import com.jwp.app.feature.ask.AskScreen
 import com.jwp.app.feature.fuel.stats.FuelStatsScreen
 import com.jwp.app.feature.notice.NoticeBanner
+import com.jwp.app.feature.receipt.recent.data.RecentScreenshots
+import com.jwp.app.feature.receipt.recent.ui.ScreenshotSuggestionCard
+import com.jwp.app.feature.receipt.recent.ui.rememberScreenshotSuggestion
 import com.jwp.app.feature.receipt.scan.ReceiptScanSheet
 import com.jwp.app.feature.shell.addmenu.AddMenu
 import com.jwp.app.feature.reports.flow.SalaryFlowScreen
@@ -101,6 +104,9 @@ private const val TAB_FADE_MS = 140
  * nên đổi tab không dựng lại hay tải lại dữ liệu. Màn phủ (chi tiết ví, danh mục) và bảng trượt
  * (form nhập) nằm trên cùng.
  */
+/** Thẻ gợi ý ảnh vừa chụp nằm ngay trên nút +. */
+private val SUGGESTION_BOTTOM = 166.dp
+
 /** Dải thông báo nằm dưới thanh tiêu đề kính. */
 private val NOTICE_TOP_OFFSET = 76.dp
 
@@ -121,6 +127,8 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
     }
     var notice by remember { mutableStateOf<Notice?>(null) }
     var addMenuOpen by remember { mutableStateOf(false) }
+    // Xét lại khi bảng trượt mở / đóng: ảnh vừa dùng trong bảng quét thì không gợi ý nữa
+    val screenshot = rememberScreenshotSuggestion(refreshKey = sheet == null)
     val container = LocalAppContainer.current
     LaunchedEffect(container) { container.notices.events.collect { notice = it } }
     val closeSheet = { sheet = null }
@@ -162,6 +170,23 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
                         .graphicsLayer { alpha = chromeAlpha }
                         .navigationBarsPadding()
                         .padding(end = 22.dp, bottom = 98.dp),
+                )
+            }
+
+            // Như ứng dụng nhắn tin: vừa chụp biên lai ở app ngân hàng rồi chuyển sang thì gợi ý quét luôn
+            val suggested = screenshot.suggestion
+            if (suggested != null && sheet == null && !addMenuOpen && (tab == AppTab.TODAY || tab == AppTab.TRANSACTIONS)) {
+                ScreenshotSuggestionCard(
+                    screenshot = suggested,
+                    onUse = {
+                        screenshot.consume()
+                        sheet = SheetRequest.ReceiptScan(imageUri = RecentScreenshots.uriOf(suggested.id).toString())
+                    },
+                    onDismiss = screenshot.consume,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(start = 16.dp, end = 16.dp, bottom = SUGGESTION_BOTTOM),
                 )
             }
 
@@ -331,6 +356,7 @@ private fun SheetContent(sheet: SheetRequest, onClose: () -> Unit, onOpen: (Shee
         is SheetRequest.Entry -> EntrySheet(request = sheet.request, onClose = onClose)
         is SheetRequest.ReceiptScan -> ReceiptScanSheet(
             pasteNow = sheet.pasteNow,
+            imageUri = sheet.imageUri,
             onClose = onClose,
             onResult = { prefill -> onOpen(SheetRequest.Entry(EntryRequest.New(prefill.kind, prefill.accountId, prefill))) },
         )
