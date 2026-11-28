@@ -45,3 +45,22 @@ Biên lai chỉ đọc một giao dịch mỗi ảnh; chưa tự gán danh mục
 | P13-A08 | "Xin chào", chuỗi rỗng | hỏi | không hiểu |
 | P13-A09 | Ví không tính vào tổng, khoản điều chỉnh | hỏi tổng chi | không tính; hỏi đúng ví đó thì tính |
 | P13-A10 | (máy) Phân tích → Hỏi đáp → gõ câu hỏi | hỏi | hiện câu trả lời bằng chữ, giữ lịch sử 6 câu gần nhất |
+
+## Bổ sung: dán ảnh và gợi ý ảnh vừa chụp
+
+Ba cách đưa ảnh biên lai vào mà không phải chọn lại trong thư viện:
+
+1. **Thẻ gợi ý** (như ứng dụng nhắn tin): vừa chụp màn hình rồi mở app thì thẻ hiện trên nút + và trong màn Quét biên lai, chạm một lần là quét. Cần quyền đọc **tất cả** ảnh, bật bằng nút trong màn Quét biên lai. Mã nguồn ở `feature/receipt/recent/`.
+2. **Dán từ bàn phím**: bàn phím (đã thử với Gboard) giữ ảnh chụp riêng và chỉ chèn được vào ô nhận ảnh (`feature/receipt/paste/`).
+3. **Dán từ bộ nhớ tạm** của hệ thống (`feature/receipt/clipboard/`).
+
+| ID | Cho trước | Khi | Thì |
+|---|---|---|---|
+| P13-S01 | Có hai ảnh chụp màn hình trong 10 phút | mở app | gợi ý ảnh mới nhất |
+| P13-S02 | Ảnh camera thường, hoặc ảnh chụp cũ hơn 10 phút | mở app | không gợi ý |
+| P13-S03 | Đã dùng hoặc bỏ qua ảnh đang gợi ý | mở lại app | không gợi ý lại, không lùi về ảnh cũ hơn |
+| P13-S04 | Ảnh chụp chính app này | mở app | không gợi ý |
+| P13-S05 | (máy) Chụp màn hình biên lai rồi mở app, chạm thẻ | quét | form điền số tiền, người nhận, ngày giờ |
+| P13-S06 | Chưa cấp quyền đọc ảnh | mở màn Quét biên lai | có nút bật gợi ý kèm giải thích; không có thẻ gợi ý |
+| P13-S07 | Chỉ cho chọn vài ảnh hoặc từ chối | sau hộp thoại quyền | giải thích và có nút mở cài đặt ứng dụng |
+| P13-S08 | (máy) Chụp màn hình, + → Dán ảnh biên lai, chạm gợi ý trên Gboard | dán | form được điền từ ảnh đó |

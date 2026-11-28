@@ -134,6 +134,14 @@ P13-A07,phase-13-receipt-ask,rust,"""Tháng này đổ xăng hết bao nhiêu"""
 P13-A08,phase-13-receipt-ask,rust,"""Xin chào"", chuỗi rỗng",hỏi,không hiểu,todo
 P13-A09,phase-13-receipt-ask,rust,"Ví không tính vào tổng, khoản điều chỉnh",hỏi tổng chi,không tính; hỏi đúng ví đó thì tính,todo
 P13-A10,phase-13-receipt-ask,ui,(máy) Phân tích → Hỏi đáp → gõ câu hỏi,hỏi,"hiện câu trả lời bằng chữ, giữ lịch sử 6 câu gần nhất",todo
+P13-S01,phase-13-receipt-ask,rust,Có hai ảnh chụp màn hình trong 10 phút,mở app,gợi ý ảnh mới nhất,todo
+P13-S02,phase-13-receipt-ask,rust,"Ảnh camera thường, hoặc ảnh chụp cũ hơn 10 phút",mở app,không gợi ý,todo
+P13-S03,phase-13-receipt-ask,rust,Đã dùng hoặc bỏ qua ảnh đang gợi ý,mở lại app,"không gợi ý lại, không lùi về ảnh cũ hơn",todo
+P13-S04,phase-13-receipt-ask,rust,Ảnh chụp chính app này,mở app,không gợi ý,todo
+P13-S05,phase-13-receipt-ask,ui,"(máy) Chụp màn hình biên lai rồi mở app, chạm thẻ",quét,"form điền số tiền, người nhận, ngày giờ",todo
+P13-S06,phase-13-receipt-ask,ui,Chưa cấp quyền đọc ảnh,mở màn Quét biên lai,có nút bật gợi ý kèm giải thích; không có thẻ gợi ý,todo
+P13-S07,phase-13-receipt-ask,rust,Chỉ cho chọn vài ảnh hoặc từ chối,sau hộp thoại quyền,giải thích và có nút mở cài đặt ứng dụng,todo
+P13-S08,phase-13-receipt-ask,ui,"(máy) Chụp màn hình, + → Dán ảnh biên lai, chạm gợi ý trên Gboard",dán,form được điền từ ảnh đó,todo
 P2-01,phase-2-wallets-transactions,rust,Chưa có ví,"tạo ví ""Tiền mặt"" số dư ban đầu 100.000",số dư ví là 100.000,todo
 P2-02,phase-2-wallets-transactions,rust,Ví số dư 100.000,thêm thu 500.000 và chi 120.000,số dư 480.000,todo
 P2-03,phase-2-wallets-transactions,rust,"Hai ví A, B",thêm thu cho A,số dư B không đổi,todo
