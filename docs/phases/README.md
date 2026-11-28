@@ -22,6 +22,7 @@ Mỗi phase có một thư mục `phase-N-tên/` gồm `README.md` ghi rõ:
 | 5b | [phase-5b-icons-category-order](phase-5b-icons-category-order/README.md) | xong (build + test; ví đã kiểm trên máy thật) |
 | 6 | [phase-6-tags-search-suggest](phase-6-tags-search-suggest/README.md) | xong (build + test; chưa kiểm trên máy thật) |
 | 13 | [phase-13-receipt-ask](phase-13-receipt-ask/README.md) | lõi Rust có test; giao diện build được, chưa kiểm trên máy |
+| 14 | [phase-14-habits-paycycle](phase-14-habits-paycycle/README.md) | lõi Rust có test; giao diện build được, chưa kiểm trên máy |
 | 12 | [phase-12-personalization](phase-12-personalization/README.md) | màu chủ đạo, thông báo, hồ sơ, khoá app, lọc giao dịch, ảnh ví, onboarding, widget: build được; lọc giao dịch và màu đã kiểm trên máy, còn lại chưa |
 | 11 | [phase-11-goals-salary-tet-fuel](phase-11-goals-salary-tet-fuel/README.md) | xong; thêm thống kê đổ xăng và hiệu ứng ăn mừng (Phase 12 bổ sung); build được, chưa kiểm trên máy |
 | 10 | [phase-10-backup-export-import](phase-10-backup-export-import/README.md) | xong (nhập từ app cũ đã kiểm trên máy với dữ liệu thật); chưa có khôi phục kiểu gộp, chưa nhập ngân sách / lịch từ Ivy |

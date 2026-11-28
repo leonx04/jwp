@@ -4,5 +4,6 @@
     <color name="widget_background">#F20E1220</color>
     <color name="widget_text">#FFF3F4FB</color>
     <color name="widget_muted">#FF9AA0BC</color>
+    <color name="widget_chip">#1FFFFFFF</color>
     <color name="widget_negative">#FFFF6B6B</color>
 </resources>

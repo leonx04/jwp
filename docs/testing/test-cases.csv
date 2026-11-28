@@ -142,6 +142,31 @@ P13-S05,phase-13-receipt-ask,ui,"(máy) Chụp màn hình biên lai rồi mở a
 P13-S06,phase-13-receipt-ask,ui,Chưa cấp quyền đọc ảnh,mở màn Quét biên lai,có nút bật gợi ý kèm giải thích; không có thẻ gợi ý,todo
 P13-S07,phase-13-receipt-ask,rust,Chỉ cho chọn vài ảnh hoặc từ chối,sau hộp thoại quyền,giải thích và có nút mở cài đặt ứng dụng,todo
 P13-S08,phase-13-receipt-ask,ui,"(máy) Chụp màn hình, + → Dán ảnh biên lai, chạm gợi ý trên Gboard",dán,form được điền từ ảnh đó,todo
+P14-C01,phase-14-habits-paycycle,rust,"""Ăn sáng"" đã xếp Ăn uống 9 lần, Hoá đơn 3 lần","gõ ""an sang""",đề xuất Ăn uống,todo
+P14-C02,phase-14-habits-paycycle,rust,Tiêu đề chia đều ba danh mục,gõ,không đề xuất,todo
+P14-C03,phase-14-habits-paycycle,rust,"Có danh mục ""Đổ Xăng"", chưa có lịch sử","gõ ""đổ xăng xe thuê""",đề xuất Đổ Xăng,todo
+P14-C04,phase-14-habits-paycycle,rust,"""ăn sáng"", ""ăn trưa"" thuộc Ăn uống","gõ ""ăn tối""",đề xuất Ăn uống,todo
+P14-C05,phase-14-habits-paycycle,rust,"Người dùng đã tự chọn danh mục hoặc ""không chọn""",gõ tiếp tiêu đề,giữ nguyên lựa chọn,todo
+P14-C06,phase-14-habits-paycycle,ui,Nhiều khoản chưa phân loại,"bấm ""Áp dụng tất cả gợi ý""",chỉ gán khoản chưa có danh mục,todo
+P14-C07,phase-14-habits-paycycle,ui,Vừa gộp một tiêu đề xếp lẫn,bấm Hoàn tác,mọi giao dịch về đúng danh mục cũ,todo
+P14-F01,phase-14-habits-paycycle,rust,Khoản chi lặp từ 3 lần trong 120 ngày,mở Hôm nay,"hiện ở ""Ghi nhanh"" với số tiền, ví, danh mục hay dùng",todo
+P14-F02,phase-14-habits-paycycle,rust,Buổi sáng; có khoản hay ghi buổi sáng và buổi tối,mở Hôm nay,khoản buổi sáng đứng trước,todo
+P14-F03,phase-14-habits-paycycle,rust,Khoản đã ghi hôm nay; khoản có lịch định kỳ; khoản trên 500.000,mở Hôm nay,khoản đã ghi có ✓ và xuống cuối; hai loại kia không hiện,todo
+P14-F04,phase-14-habits-paycycle,ui,"(máy) Chạm một khoản ở ""Ghi nhanh""",chạm,"ghi ngay, hiện Hoàn tác; Hoàn tác thì xoá đúng khoản đó",todo
+P14-F05,phase-14-habits-paycycle,ui,(máy) Chạm giữ; chạm ở menu + hoặc widget,chạm,"mở form điền sẵn, chưa lưu",todo
+P14-K01,phase-14-habits-paycycle,rust,"Lương các tháng về ngày 17, 18, 17, 20",mở Kỳ lương,"ngày lương 17, kỳ 17 đến 16 tháng sau",todo
+P14-K02,phase-14-habits-paycycle,rust,"Ngày lương 31, tháng 2",tính kỳ,lấy ngày cuối tháng,todo
+P14-K03,phase-14-habits-paycycle,rust,"Có lịch chi, phong bì gắn danh mục, khoản tiêu khác",xem kỳ này,"còn tự do = thu nhập − bắt buộc − tiêu tự do, không đếm trùng",todo
+P14-K04,phase-14-habits-paycycle,rust,Trả một khoản lịch ít hơn số dự tính,xem kỳ,tính theo số đã trả,todo
+P14-K05,phase-14-habits-paycycle,rust,Khoản bắt buộc vượt ngưỡng,"xem kỳ, thẻ Hôm nay",cảnh báo màu đỏ kèm phần trăm,todo
+P14-K06,phase-14-habits-paycycle,rust,Danh mục chi từ 500.000 mỗi kỳ ở ít nhất 2 kỳ,xem kỳ,gợi ý thêm phong bì; đã có phong bì thì thôi gợi ý,todo
+P14-K07,phase-14-habits-paycycle,rust,Một danh mục đã thuộc phong bì,gắn vào phong bì khác,từ chối,todo
+P14-K08,phase-14-habits-paycycle,rust,"Lương đã về, chưa có phong bì",mở Hôm nay,thẻ kỳ lương mời chia phong bì,todo
+P14-K09,phase-14-habits-paycycle,rust,"Báo cáo tháng, chọn ""Kỳ lương""",xem,số tính từ ngày nhận lương đến hôm trước kỳ sau; lựa chọn được nhớ,todo
+P14-R01,phase-14-habits-paycycle,rust,Quá 7 ngày chưa đối chiếu,mở Hôm nay,"thẻ nhắc; ""Để sau"" ẩn 3 ngày",todo
+P14-R02,phase-14-habits-paycycle,rust,Nhập số thật khác app ở một ví,chốt,ghi điều chỉnh đúng ví đó,todo
+P14-R03,phase-14-habits-paycycle,rust,Một ví trong danh sách lỗi,chốt,không ví nào bị đổi,todo
+P14-R04,phase-14-habits-paycycle,rust,Đã gửi thông báo nhắc trong 7 ngày,việc nền chạy lại,không báo thêm; tắt được trong Cài đặt,todo
 P2-01,phase-2-wallets-transactions,rust,Chưa có ví,"tạo ví ""Tiền mặt"" số dư ban đầu 100.000",số dư ví là 100.000,todo
 P2-02,phase-2-wallets-transactions,rust,Ví số dư 100.000,thêm thu 500.000 và chi 120.000,số dư 480.000,todo
 P2-03,phase-2-wallets-transactions,rust,"Hai ví A, B",thêm thu cho A,số dư B không đổi,todo

@@ -18,15 +18,26 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.jwp.app.R
+import com.jwp.app.ui.components.money.moneyString
+import uniffi.jwp_core.FrequentEntry
 import com.jwp.app.ui.components.text.JwpText
 import com.jwp.app.ui.theme.JwpTheme
+
+/** Số khoản hay dùng hiện trong menu. */
+private const val MENU_FREQUENT = 3
 
 /**
  * Menu hai lựa chọn mở ra từ nút "+": dán ảnh biên lai từ bộ nhớ tạm (đọc ngay, khỏi chọn lại ảnh) hoặc thêm
  * giao dịch bình thường. Chạm ra ngoài để đóng.
  */
 @Composable
-fun AddMenu(onPasteReceipt: () -> Unit, onAddManually: () -> Unit, onDismiss: () -> Unit) {
+fun AddMenu(
+    onPasteReceipt: () -> Unit,
+    onAddManually: () -> Unit,
+    onDismiss: () -> Unit,
+    frequent: List<FrequentEntry> = emptyList(),
+    onFrequent: (FrequentEntry) -> Unit = {},
+) {
     Box(
         Modifier
             .fillMaxSize()
@@ -40,6 +51,10 @@ fun AddMenu(onPasteReceipt: () -> Unit, onAddManually: () -> Unit, onDismiss: ()
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            // Khoản hay dùng: mở form điền sẵn để soát rồi lưu (ghi một chạm nằm ở thẻ "Ghi nhanh")
+            frequent.take(MENU_FREQUENT).forEach { entry ->
+                MenuItem(text = entry.title + " · " + moneyString(entry.amount), onClick = { onFrequent(entry) })
+            }
             MenuItem(text = stringResource(R.string.add_menu_paste_receipt), onClick = onPasteReceipt)
             MenuItem(text = stringResource(R.string.add_menu_manual), onClick = onAddManually)
         }

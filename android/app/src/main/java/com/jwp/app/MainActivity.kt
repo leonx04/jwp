@@ -1,5 +1,6 @@
 package com.jwp.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -34,10 +35,16 @@ import com.jwp.app.ui.theme.JwpTheme
 import com.jwp.app.ui.theme.palette.parseHexColor
 
 class MainActivity : ComponentActivity() {
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        (application as JwpApplication).container.launchRequests.accept(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val container = (application as JwpApplication).container
+        container.launchRequests.accept(intent)
 
         setContent {
             CompositionLocalProvider(LocalAppContainer provides container) {

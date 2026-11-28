@@ -14,7 +14,14 @@ data class TodayWidgetModel(
     val days: Int,
     /** Ngân sách đáng chú ý nhất: tên và phần trăm đã dùng; `null` nếu chưa có ngân sách. */
     val budget: WidgetBudget?,
+    /** Khoản hay dùng cho nút bấm trên widget (tối đa [WIDGET_QUICK]). */
+    val quick: List<WidgetQuick> = emptyList(),
 )
+
+data class WidgetQuick(val title: String, val amount: Long, val accountId: Long)
+
+/** Số nút khoản hay dùng trên widget. */
+const val WIDGET_QUICK = 2
 
 data class WidgetBudget(val name: String, val percent: Int, val over: Boolean)
 

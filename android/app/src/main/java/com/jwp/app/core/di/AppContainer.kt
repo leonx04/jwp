@@ -3,6 +3,7 @@ package com.jwp.app.core.di
 import android.content.Context
 import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.core.data.DataChanges
+import com.jwp.app.core.launch.LaunchRequests
 import com.jwp.app.core.notice.NoticeCenter
 import java.io.File
 import com.jwp.app.feature.widget.TodayWidgetProvider
@@ -29,6 +30,7 @@ class AppContainer(context: Context) {
     val changes = DataChanges()
 
     /** Thông báo ngắn trên màn hình (vd cảnh báo ngân sách sau khi lưu khoản chi). */
+    val launchRequests = LaunchRequests()
     val notices = NoticeCenter()
 
     val gateway = CoreGateway(

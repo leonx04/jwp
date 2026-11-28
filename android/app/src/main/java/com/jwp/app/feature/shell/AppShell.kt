@@ -73,6 +73,7 @@ import com.jwp.app.feature.tags.list.TagsScreen
 import com.jwp.app.feature.shell.navigation.ShellActions
 import com.jwp.app.feature.entry.model.EntryPrefill
 import com.jwp.app.feature.today.TodayScreen
+import uniffi.jwp_core.FrequentEntry
 import com.jwp.app.feature.today.frequent.FrequentCard
 import com.jwp.app.feature.today.frequent.FrequentViewModel
 import com.jwp.app.feature.today.TodayViewModel
@@ -139,6 +140,17 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
     val screenshot = rememberScreenshotSuggestion(refreshKey = sheet == null)
     val container = LocalAppContainer.current
     LaunchedEffect(container) { container.notices.events.collect { notice = it } }
+    // Mở từ nút trên widget: vào thẳng form đã điền sẵn
+    val launch by container.launchRequests.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(launch) {
+        launch?.let { prefill ->
+            addMenuOpen = false
+            sheet = SheetRequest.Entry(EntryRequest.New(prefill.kind, prefill.accountId, prefill))
+            container.launchRequests.consume()
+        }
+    }
+    val frequentViewModel = appViewModel(key = "frequent") { FrequentViewModel(it.gateway, it.changes, it.notices) }
+    val frequentEntries by frequentViewModel.entries.collectAsStateWithLifecycle()
     val closeSheet = { sheet = null }
     val popRoute = { routes = routes.dropLast(1) }
 
@@ -200,6 +212,11 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
 
             if (addMenuOpen && (tab == AppTab.TODAY || tab == AppTab.TRANSACTIONS)) {
                 AddMenu(
+                    frequent = frequentEntries,
+                    onFrequent = { entry ->
+                        addMenuOpen = false
+                        sheet = SheetRequest.Entry(entry.toPrefillRequest())
+                    },
                     onPasteReceipt = {
                         addMenuOpen = false
                         sheet = SheetRequest.ReceiptScan(pasteNow = true)
@@ -241,6 +258,12 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
     }
 }
 
+/** Form chi mới điền sẵn theo một khoản hay dùng. */
+private fun FrequentEntry.toPrefillRequest(): EntryRequest.New {
+    val prefill = EntryPrefill(EntryKind.EXPENSE, amount, title, accountId = accountId)
+    return EntryRequest.New(EntryKind.EXPENSE, accountId, prefill)
+}
+
 @Composable
 private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, actions: ShellActions) {
     when (tab) {
@@ -259,8 +282,7 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             frequent = {
                 val frequentViewModel = appViewModel(key = "frequent") { FrequentViewModel(it.gateway, it.changes, it.notices) }
                 FrequentCard(frequentViewModel) { entry ->
-                    val prefill = EntryPrefill(EntryKind.EXPENSE, entry.amount, entry.title, accountId = entry.accountId)
-                    actions.openSheet(SheetRequest.Entry(EntryRequest.New(EntryKind.EXPENSE, entry.accountId, prefill)))
+                    actions.openSheet(SheetRequest.Entry(entry.toPrefillRequest()))
                 }
             },
         )
