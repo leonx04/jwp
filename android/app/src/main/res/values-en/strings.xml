@@ -512,7 +512,7 @@
     <string name="upcoming_empty">Nothing to pay in this period.</string>
     <string name="upcoming_more">and %1$d more</string>
     <string name="tx_period_all">All time</string>
-    <string name="tx_search_hint">Search by title or note</string>
+    <string name="tx_search_hint">Search by title, note or item name</string>
     <string name="tx_filter_button">Filters</string>
     <string name="tx_filter_button_count">Filters · %1$d</string>
     <string name="tx_load_more">Load more</string>
@@ -675,7 +675,7 @@
     <string name="ask_a_iowe">You owe others %1$s.</string>
     <string name="ask_a_unknown">I did not understand that question. Try the examples below (questions are understood in Vietnamese).</string>
     <string name="receipt_title">Scan receipt</string>
-    <string name="receipt_hint">Take a photo of a receipt or pick a screenshot of a bank / e-wallet transaction. The app reads the amount, recipient and date and pre-fills the form for you to review.</string>
+    <string name="receipt_hint">Take a photo of a receipt or shopping bill, or pick one or several transaction screenshots. The app reads the amount, recipient, date and line items and pre-fills them for you to review. You can also tap Share in MoMo or your bank app and choose JWP.</string>
     <string name="receipt_take_photo">Take photo</string>
     <string name="receipt_pick_image">Pick image</string>
     <string name="receipt_paste_image">Paste image from clipboard</string>
@@ -864,5 +864,37 @@
     <plurals name="items_times">
         <item quantity="one">Bought %1$d time</item>
         <item quantity="other">Bought %1$d times</item>
+    </plurals>
+    <string name="shortcut_add_short">Add expense</string>
+    <string name="shortcut_add_long">Add expense</string>
+    <string name="shortcut_scan_short">Scan latest</string>
+    <string name="shortcut_scan_long">Scan the latest screenshot</string>
+    <string name="batch_title">Scan several receipts</string>
+    <string name="batch_progress">Reading %1$d of %2$d images…</string>
+    <string name="batch_review_hint">Check each entry, fix what is needed, then save the selected ones. Categories are guessed from history.</string>
+    <string name="batch_default_label">Wallet for images with no recognised source</string>
+    <string name="batch_default_wallet">%1$s (default)</string>
+    <string name="batch_image_number">Image %1$d</string>
+    <string name="batch_reading_one">reading…</string>
+    <string name="batch_failed_one">could not be read, enter it manually</string>
+    <string name="batch_no_title">No title yet</string>
+    <string name="batch_missing_amount">Missing amount</string>
+    <string name="batch_saved_one">✓ Saved</string>
+    <string name="batch_duplicate_book">This transaction code is already recorded, so it is not selected.</string>
+    <string name="batch_duplicate_batch">Looks like a repeat of an image above, so it is not selected.</string>
+    <string name="batch_will_save">✓ Will save</string>
+    <string name="batch_skipped">Skipped</string>
+    <string name="batch_edit">Edit</string>
+    <plurals name="batch_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="batch_save">
+        <item quantity="one">Save %1$d selected entry</item>
+        <item quantity="other">Save %1$d selected entries</item>
+    </plurals>
+    <plurals name="batch_saved_total">
+        <item quantity="one">%1$d entry saved</item>
+        <item quantity="other">%1$d entries saved</item>
     </plurals>
 </resources>

@@ -43,4 +43,7 @@ sealed interface Route {
     data object Checkup : Route
 
     data object PurchasedItems : Route
+
+    /** Quét một lô nhiều biên lai. `batchId` phân biệt các lô. */
+    data class BatchScan(val batchId: Long, val uris: List<String>) : Route
 }

@@ -11,8 +11,8 @@ import com.jwp.app.R
 import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.entry.model.EntryPrefill
-import com.jwp.app.feature.receipt.ocr.ReceiptRecognizer
-import com.jwp.app.feature.receipt.ocr.mergeRows
+import com.jwp.app.feature.receipt.read.ReceiptRead
+import com.jwp.app.feature.receipt.read.readReceipt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +22,6 @@ import kotlinx.coroutines.launch
 import uniffi.jwp_core.Flow
 import uniffi.jwp_core.LineItem
 import uniffi.jwp_core.ReceiptDraft
-import uniffi.jwp_core.TransactionFilter
 
 private const val TAG = "ReceiptScan"
 
@@ -58,9 +57,6 @@ fun ReceiptDraft.toPrefill(accountId: Long?): EntryPrefill {
 /** Có đọc được điều gì dùng được không (số tiền, hoặc ít nhất tên / nội dung). */
 val ReceiptDraft.hasUsefulData: Boolean get() = amount != null || counterparty != null || content != null
 
-/** Kết quả đọc một ảnh. */
-private data class ScanResult(val draft: ReceiptDraft, val accountId: Long?, val duplicate: Boolean, val items: List<LineItem>)
-
 /**
  * Hoá đơn mua hàng: kèm các món. Không đọc được tên nơi bán thì lấy dòng đầu của hoá đơn (thường là tên cửa
  * hàng) làm tiêu đề; không đọc được tổng thì dùng tổng các món.
@@ -89,31 +85,15 @@ class ReceiptScanViewModel(private val gateway: CoreGateway) : ViewModel() {
         _state.update { ReceiptScanState(working = true) }
         viewModelScope.launch {
             try {
-                val text = mergeRows(ReceiptRecognizer.recognize(context.applicationContext, uri))
-                if (text.isBlank()) {
-                    _state.update { ReceiptScanState(errorRes = R.string.receipt_no_text) }
-                    return@launch
-                }
-                val (draft, accountId, duplicate, items) = gateway.query { core ->
-                    val draft = core.parseReceiptText(text)
-                    val items = core.parseReceiptItems(text, draft.amount).items
-                    val account = draft.sourceText?.let { core.matchReceiptAccount(it) }
-                    // Mã giao dịch được ghi vào ghi chú khi nhập, nên tìm theo ghi chú là biết đã nhập chưa
-                    val duplicate = draft.transactionRef?.let { ref ->
-                        core.listTransactions(TransactionFilter(search = ref, limit = 1u)).isNotEmpty()
-                    } ?: false
-                    ScanResult(draft, account, duplicate, items)
-                }
-                if (!draft.hasUsefulData && items.isEmpty()) {
-                    _state.update { ReceiptScanState(errorRes = R.string.receipt_nothing_found) }
-                    return@launch
-                }
-                val prefill = draft.toPrefill(accountId).withItems(items, text)
-                if (duplicate) {
-                    _state.update { ReceiptScanState(duplicateRef = draft.transactionRef, pending = prefill) }
-                } else {
-                    _state.update { ReceiptScanState() }
-                    onResult(prefill)
+                when (val result = readReceipt(context, uri, gateway)) {
+                    ReceiptRead.NoText -> _state.update { ReceiptScanState(errorRes = R.string.receipt_no_text) }
+                    ReceiptRead.NothingFound -> _state.update { ReceiptScanState(errorRes = R.string.receipt_nothing_found) }
+                    is ReceiptRead.Found -> if (result.alreadyImported) {
+                        _state.update { ReceiptScanState(duplicateRef = result.transactionRef, pending = result.prefill) }
+                    } else {
+                        _state.update { ReceiptScanState() }
+                        onResult(result.prefill)
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e

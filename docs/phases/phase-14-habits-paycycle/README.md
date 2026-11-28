@@ -82,3 +82,28 @@ phụ thuộc chất lượng nhận dạng chữ (ML Kit hay làm sai dấu), n
 | P14-I10 | Chạm một món | xem | từng lần mua: ngày, nơi mua, số lượng, đơn giá; chạm mở hoá đơn |
 | P14-I11 | Tên đọc lệch | đổi tên trùng món đúng | hai nhóm gộp làm một |
 | P14-I12 | Xoá khoản chi | xoá | các món của khoản đó cũng mất |
+
+## Bổ sung: chia sẻ vào app, lối tắt, quét nhiều ảnh, tìm theo món
+
+- **Chia sẻ ảnh vào JWP:** nhận một hoặc nhiều ảnh từ app khác. Chỉ nhận đường dẫn `content://` của app khác, để
+  app lạ không thể nhờ JWP đọc file riêng của chính nó. `MainActivity` chạy `singleTask` nên chỉ có một phiên.
+  Đang khoá thì mở khoá xong mới xử lý.
+- **Lối tắt** khi giữ biểu tượng app: "Thêm khoản chi", "Quét ảnh mới".
+- **Quét nhiều ảnh** (tối đa 10): đọc lần lượt, soát và sửa tại chỗ, lưu mọi khoản đã chọn. Khoản đã lưu không ghi
+  lại lần nữa. Lưu tuần tự: gặp lỗi thì dừng, các khoản đã lưu trước đó vẫn giữ.
+- **Tìm giao dịch** khớp cả tên món trong hoá đơn.
+
+| ID | Cho trước | Khi | Thì |
+|---|---|---|---|
+| P14-S01 | (máy) Đang ở MoMo hoặc Thư viện | Chia sẻ một ảnh, chọn JWP | mở quét ảnh đó rồi form điền sẵn |
+| P14-S02 | (máy) Chọn nhiều ảnh rồi Chia sẻ vào JWP | chia sẻ | mở màn Quét nhiều biên lai |
+| P14-S03 | App lạ gửi đường dẫn `file://` hoặc của chính JWP | chia sẻ | bị bỏ qua |
+| P14-S04 | (máy) Đang bật khoá | chia sẻ ảnh | phải mở khoá trước, sau đó mới quét |
+| P14-S05 | (máy) Mở lại app từ danh sách gần đây | mở | không quét lại ảnh cũ |
+| P14-S06 | (máy) Giữ biểu tượng app | chọn lối tắt | mở form chi trống, hoặc quét ảnh chụp mới nhất (không có thì mở màn quét) |
+| P14-S07 | Hai ảnh cùng mã giao dịch trong lô | đọc | ảnh sau bị đánh dấu trùng và bỏ chọn |
+| P14-S08 | Mã giao dịch đã có trong sổ | đọc | đánh dấu trùng và bỏ chọn |
+| P14-S09 | Ảnh không nhận ra ví | soát | dùng ví mặc định của lô, đổi được cho từng dòng |
+| P14-S10 | Một ảnh không đọc được trong lô | lưu | các ảnh khác vẫn lưu được |
+| P14-S11 | (máy) Bấm lưu rồi bấm lại | lưu | không ghi trùng |
+| P14-S12 | Hoá đơn có món "Sữa TH 1L" | tìm "sua th" ở tab Giao dịch | ra hoá đơn đó |

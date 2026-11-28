@@ -179,6 +179,18 @@ P14-I09,phase-14-habits-paycycle,rust,Cùng món ở nhiều hoá đơn,"mở ""
 P14-I10,phase-14-habits-paycycle,rust,Chạm một món,xem,"từng lần mua: ngày, nơi mua, số lượng, đơn giá; chạm mở hoá đơn",todo
 P14-I11,phase-14-habits-paycycle,rust,Tên đọc lệch,đổi tên trùng món đúng,hai nhóm gộp làm một,todo
 P14-I12,phase-14-habits-paycycle,rust,Xoá khoản chi,xoá,các món của khoản đó cũng mất,todo
+P14-S01,phase-14-habits-paycycle,ui,(máy) Đang ở MoMo hoặc Thư viện,"Chia sẻ một ảnh, chọn JWP",mở quét ảnh đó rồi form điền sẵn,todo
+P14-S02,phase-14-habits-paycycle,ui,(máy) Chọn nhiều ảnh rồi Chia sẻ vào JWP,chia sẻ,mở màn Quét nhiều biên lai,todo
+P14-S03,phase-14-habits-paycycle,rust,App lạ gửi đường dẫn `file://` hoặc của chính JWP,chia sẻ,bị bỏ qua,todo
+P14-S04,phase-14-habits-paycycle,ui,(máy) Đang bật khoá,chia sẻ ảnh,"phải mở khoá trước, sau đó mới quét",todo
+P14-S05,phase-14-habits-paycycle,ui,(máy) Mở lại app từ danh sách gần đây,mở,không quét lại ảnh cũ,todo
+P14-S06,phase-14-habits-paycycle,ui,(máy) Giữ biểu tượng app,chọn lối tắt,"mở form chi trống, hoặc quét ảnh chụp mới nhất (không có thì mở màn quét)",todo
+P14-S07,phase-14-habits-paycycle,rust,Hai ảnh cùng mã giao dịch trong lô,đọc,ảnh sau bị đánh dấu trùng và bỏ chọn,todo
+P14-S08,phase-14-habits-paycycle,rust,Mã giao dịch đã có trong sổ,đọc,đánh dấu trùng và bỏ chọn,todo
+P14-S09,phase-14-habits-paycycle,rust,Ảnh không nhận ra ví,soát,"dùng ví mặc định của lô, đổi được cho từng dòng",todo
+P14-S10,phase-14-habits-paycycle,rust,Một ảnh không đọc được trong lô,lưu,các ảnh khác vẫn lưu được,todo
+P14-S11,phase-14-habits-paycycle,ui,(máy) Bấm lưu rồi bấm lại,lưu,không ghi trùng,todo
+P14-S12,phase-14-habits-paycycle,rust,"Hoá đơn có món ""Sữa TH 1L""","tìm ""sua th"" ở tab Giao dịch",ra hoá đơn đó,todo
 P2-01,phase-2-wallets-transactions,rust,Chưa có ví,"tạo ví ""Tiền mặt"" số dư ban đầu 100.000",số dư ví là 100.000,todo
 P2-02,phase-2-wallets-transactions,rust,Ví số dư 100.000,thêm thu 500.000 và chi 120.000,số dư 480.000,todo
 P2-03,phase-2-wallets-transactions,rust,"Hai ví A, B",thêm thu cho A,số dư B không đổi,todo

@@ -229,7 +229,9 @@ pub fn list(conn: &Connection, filter: &TransactionFilter) -> AppResult<Vec<Tran
            AND (?3 IS NULL OR kind = ?3)
            AND (?4 IS NULL OR occurred_at >= ?4)
            AND (?5 IS NULL OR occurred_at < ?5)
-           AND (?6 IS NULL OR search_key LIKE ?6 ESCAPE '{LIKE_ESCAPE}')
+           AND (?6 IS NULL OR search_key LIKE ?6 ESCAPE '{LIKE_ESCAPE}'
+                OR EXISTS(SELECT 1 FROM transaction_items i
+                          WHERE i.transaction_id = transactions.id AND i.name_key LIKE ?6 ESCAPE '{LIKE_ESCAPE}'))
            AND (?7 IS NULL OR id IN (SELECT transaction_id FROM transaction_tags WHERE tag_id = ?7))
            AND (?8 IS NULL OR amount >= ?8)
            AND (?9 IS NULL OR amount <= ?9)

@@ -221,6 +221,23 @@ mod tests {
     }
 
     #[test]
+    fn transaction_search_also_looks_inside_bills() {
+        use crate::features::transactions::model::TransactionFilter;
+        let conn = setup();
+        let first = bill(&conn, "Winmart", 10);
+        bill(&conn, "Quán phở", 20);
+        set(&conn, first, &[line("Sữa TH 1L", 1000, 30_000)]).unwrap();
+        let find = |text: &str| {
+            let filter = TransactionFilter { search: Some(text.to_owned()), ..Default::default() };
+            transactions::list(&conn, &filter).unwrap().into_iter().map(|t| t.title).collect::<Vec<_>>()
+        };
+        assert_eq!(find("sua th"), ["Winmart"]);
+        assert_eq!(find("pho"), ["Quán phở"]); // vẫn tìm theo tiêu đề
+        assert!(find("%").is_empty()); // ký tự đại diện được coi là chữ thường
+        assert!(find("khong co").is_empty());
+    }
+
+    #[test]
     fn renaming_merges_misread_names_and_deleting_a_bill_removes_its_lines() {
         let conn = setup();
         let first = bill(&conn, "A", 10);

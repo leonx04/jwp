@@ -37,14 +37,15 @@ import com.jwp.app.ui.theme.palette.parseHexColor
 class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        (application as JwpApplication).container.launchRequests.accept(intent)
+        (application as JwpApplication).container.launchRequests.accept(intent, packageName)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val container = (application as JwpApplication).container
-        container.launchRequests.accept(intent)
+        // Dựng lại từ trạng thái đã lưu: intent này đã được xử lý ở lần trước
+        if (savedInstanceState == null) container.launchRequests.accept(intent, packageName)
 
         setContent {
             CompositionLocalProvider(LocalAppContainer provides container) {

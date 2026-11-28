@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.R
 import com.jwp.app.core.di.appViewModel
+import com.jwp.app.core.launch.MAX_BATCH_IMAGES
 import com.jwp.app.feature.entry.model.EntryPrefill
 import com.jwp.app.feature.receipt.clipboard.readClipboardImage
 import com.jwp.app.feature.receipt.paste.ImagePasteField
@@ -55,6 +56,7 @@ fun ReceiptScanSheet(
     onResult: (EntryPrefill) -> Unit,
     pasteNow: Boolean = false,
     imageUri: String? = null,
+    onBatch: (List<String>) -> Unit = {},
 ) {
     val viewModel = appViewModel(key = "receipt-scan") { ReceiptScanViewModel(it.gateway) }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -69,8 +71,12 @@ fun ReceiptScanSheet(
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
         if (taken) viewModel.scan(context, captureUri, onResult)
     }
-    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) viewModel.scan(context, uri, onResult)
+    // Chọn một ảnh thì đọc luôn; chọn nhiều ảnh thì sang màn duyệt cả lô
+    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_BATCH_IMAGES)) { uris ->
+        when {
+            uris.size == 1 -> viewModel.scan(context, uris.first(), onResult)
+            uris.size > 1 -> onBatch(uris.take(MAX_BATCH_IMAGES).map(Uri::toString))
+        }
     }
 
     val pasteFocus = remember { FocusRequester() }

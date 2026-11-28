@@ -512,7 +512,7 @@
     <string name="upcoming_empty">Không có khoản chi nào cần trả trong khoảng này.</string>
     <string name="upcoming_more">và %1$d khoản nữa</string>
     <string name="tx_period_all">Tất cả thời gian</string>
-    <string name="tx_search_hint">Tìm theo tên hoặc ghi chú</string>
+    <string name="tx_search_hint">Tìm theo tên, ghi chú hoặc tên món</string>
     <string name="tx_filter_button">Bộ lọc</string>
     <string name="tx_filter_button_count">Bộ lọc · %1$d</string>
     <string name="tx_load_more">Xem thêm</string>
@@ -675,7 +675,7 @@
     <string name="ask_a_iowe">Bạn đang nợ người khác %1$s.</string>
     <string name="ask_a_unknown">Mình chưa hiểu câu hỏi này. Thử hỏi như các ví dụ bên dưới.</string>
     <string name="receipt_title">Quét biên lai</string>
-    <string name="receipt_hint">Chụp biên lai hoặc chọn ảnh chụp màn hình giao dịch ngân hàng, ví điện tử. App đọc số tiền, người nhận, ngày rồi điền sẵn vào form để bạn soát lại.</string>
+    <string name="receipt_hint">Chụp biên lai, hoá đơn mua hàng, hoặc chọn một hay nhiều ảnh chụp giao dịch. App đọc số tiền, người nhận, ngày và từng món rồi điền sẵn để bạn soát lại. Cũng có thể bấm Chia sẻ ảnh từ MoMo, app ngân hàng và chọn JWP.</string>
     <string name="receipt_take_photo">Chụp ảnh</string>
     <string name="receipt_pick_image">Chọn ảnh</string>
     <string name="receipt_paste_image">Dán ảnh từ bộ nhớ tạm</string>
@@ -855,5 +855,34 @@
     </plurals>
     <plurals name="items_times">
         <item quantity="other">%1$d lần mua</item>
+    </plurals>
+    <string name="shortcut_add_short">Thêm khoản chi</string>
+    <string name="shortcut_add_long">Thêm khoản chi</string>
+    <string name="shortcut_scan_short">Quét ảnh mới</string>
+    <string name="shortcut_scan_long">Quét ảnh vừa chụp</string>
+    <string name="batch_title">Quét nhiều biên lai</string>
+    <string name="batch_progress">Đang đọc %1$d trên %2$d ảnh…</string>
+    <string name="batch_review_hint">Soát từng khoản, sửa nếu cần, rồi lưu những khoản đang chọn. Danh mục được đoán theo lịch sử.</string>
+    <string name="batch_default_label">Ví cho ảnh không nhận ra nguồn tiền</string>
+    <string name="batch_default_wallet">%1$s (mặc định)</string>
+    <string name="batch_image_number">Ảnh %1$d</string>
+    <string name="batch_reading_one">đang đọc…</string>
+    <string name="batch_failed_one">không đọc được, hãy nhập tay</string>
+    <string name="batch_no_title">Chưa có tiêu đề</string>
+    <string name="batch_missing_amount">Thiếu số tiền</string>
+    <string name="batch_saved_one">✓ Đã lưu</string>
+    <string name="batch_duplicate_book">Mã giao dịch này đã có trong sổ nên chưa chọn.</string>
+    <string name="batch_duplicate_batch">Có vẻ trùng với một ảnh phía trên nên chưa chọn.</string>
+    <string name="batch_will_save">✓ Sẽ lưu</string>
+    <string name="batch_skipped">Bỏ qua</string>
+    <string name="batch_edit">Sửa</string>
+    <plurals name="batch_items">
+        <item quantity="other">%1$d món</item>
+    </plurals>
+    <plurals name="batch_save">
+        <item quantity="other">Lưu %1$d khoản đã chọn</item>
+    </plurals>
+    <plurals name="batch_saved_total">
+        <item quantity="other">Đã lưu %1$d khoản vào sổ</item>
     </plurals>
 </resources>

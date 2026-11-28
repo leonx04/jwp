@@ -21,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
@@ -87,6 +88,8 @@ import com.jwp.app.feature.notice.NoticeBanner
 import com.jwp.app.feature.receipt.recent.data.RecentScreenshots
 import com.jwp.app.feature.receipt.recent.ui.ScreenshotSuggestionCard
 import com.jwp.app.feature.receipt.recent.ui.rememberScreenshotSuggestion
+import com.jwp.app.core.launch.LaunchRequest
+import com.jwp.app.feature.receipt.batch.BatchScanScreen
 import com.jwp.app.feature.receipt.scan.ReceiptScanSheet
 import com.jwp.app.feature.shell.addmenu.AddMenu
 import com.jwp.app.feature.reports.flow.SalaryFlowScreen
@@ -142,14 +145,31 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
     val screenshot = rememberScreenshotSuggestion(refreshKey = sheet == null)
     val container = LocalAppContainer.current
     LaunchedEffect(container) { container.notices.events.collect { notice = it } }
-    // Mở từ nút trên widget: vào thẳng form đã điền sẵn
+    // Mở từ bên ngoài: nút widget, lối tắt ở biểu tượng app, ảnh được chia sẻ
     val launch by container.launchRequests.pending.collectAsStateWithLifecycle()
+    val appContext = LocalContext.current.applicationContext
     LaunchedEffect(launch) {
-        launch?.let { prefill ->
-            addMenuOpen = false
-            sheet = SheetRequest.Entry(EntryRequest.New(prefill.kind, prefill.accountId, prefill))
-            container.launchRequests.consume()
+        val request = launch ?: return@LaunchedEffect
+        addMenuOpen = false
+        when (request) {
+            is LaunchRequest.Entry -> {
+                val prefill = request.prefill
+                sheet = SheetRequest.Entry(EntryRequest.New(prefill.kind, prefill.accountId, prefill))
+            }
+            LaunchRequest.AddExpense -> sheet = SheetRequest.Entry(EntryRequest.New(EntryKind.EXPENSE))
+            LaunchRequest.ScanLatest -> {
+                val latest = RecentScreenshots.suggestion(appContext)
+                latest?.let { RecentScreenshots.markHandled(appContext, it.id) }
+                sheet = SheetRequest.ReceiptScan(imageUri = latest?.let { RecentScreenshots.uriOf(it.id).toString() })
+            }
+            is LaunchRequest.SharedImages -> if (request.uris.size == 1) {
+                sheet = SheetRequest.ReceiptScan(imageUri = request.uris.first())
+            } else {
+                sheet = null
+                routes = routes + Route.BatchScan(System.currentTimeMillis(), request.uris)
+            }
         }
+        container.launchRequests.consume()
     }
     val frequentViewModel = appViewModel(key = "frequent") { FrequentViewModel(it.gateway, it.changes, it.notices) }
     val frequentEntries by frequentViewModel.entries.collectAsStateWithLifecycle()
@@ -255,7 +275,15 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
             )
 
             // Bảng trượt luôn nằm trên cùng
-            SheetHost(sheet, onClose = closeSheet, onOpen = { sheet = it })
+            SheetHost(
+                sheet,
+                onClose = closeSheet,
+                onOpen = { sheet = it },
+                onBatch = { uris ->
+                    sheet = null
+                    routes = routes + Route.BatchScan(System.currentTimeMillis(), uris)
+                },
+            )
         }
     }
 }
@@ -363,6 +391,7 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
         Route.Ask -> AskScreen(onBack = onBack)
         Route.Categorize -> CategorizeScreen(onBack = onBack)
         Route.Checkup -> CheckupScreen(onBack = onBack)
+        is Route.BatchScan -> BatchScanScreen(batchId = route.batchId, uris = route.uris, onBack = onBack)
         Route.PurchasedItems -> PurchasedItemsScreen(
             onBack = onBack,
             onOpenItem = { actions.openSheet(SheetRequest.ItemHistory(it.nameKey, it.name)) },
@@ -405,17 +434,28 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
 }
 
 @Composable
-private fun SheetHost(sheet: SheetRequest?, onClose: () -> Unit, onOpen: (SheetRequest) -> Unit) {
+private fun SheetHost(
+    sheet: SheetRequest?,
+    onClose: () -> Unit,
+    onOpen: (SheetRequest) -> Unit,
+    onBatch: (List<String>) -> Unit,
+) {
     if (sheet == null) return
     // Mỗi lần mở có kho ViewModel riêng, đóng là xoá: form luôn bắt đầu mới, không dùng lại trạng thái "đã xong".
-    key(sheet) { ProvideDisposableViewModelStore { SheetContent(sheet, onClose, onOpen) } }
+    key(sheet) { ProvideDisposableViewModelStore { SheetContent(sheet, onClose, onOpen, onBatch) } }
 }
 
 @Composable
-private fun SheetContent(sheet: SheetRequest, onClose: () -> Unit, onOpen: (SheetRequest) -> Unit) {
+private fun SheetContent(
+    sheet: SheetRequest,
+    onClose: () -> Unit,
+    onOpen: (SheetRequest) -> Unit,
+    onBatch: (List<String>) -> Unit,
+) {
     when (sheet) {
         is SheetRequest.Entry -> EntrySheet(request = sheet.request, onClose = onClose)
         is SheetRequest.ReceiptScan -> ReceiptScanSheet(
+            onBatch = onBatch,
             pasteNow = sheet.pasteNow,
             imageUri = sheet.imageUri,
             onClose = onClose,
