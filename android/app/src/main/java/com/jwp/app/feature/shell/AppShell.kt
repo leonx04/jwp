@@ -67,7 +67,10 @@ import com.jwp.app.feature.shell.navigation.SheetRequest
 import com.jwp.app.feature.tags.form.TagFormSheet
 import com.jwp.app.feature.tags.list.TagsScreen
 import com.jwp.app.feature.shell.navigation.ShellActions
+import com.jwp.app.feature.entry.model.EntryPrefill
 import com.jwp.app.feature.today.TodayScreen
+import com.jwp.app.feature.today.frequent.FrequentCard
+import com.jwp.app.feature.today.frequent.FrequentViewModel
 import com.jwp.app.feature.today.TodayViewModel
 import com.jwp.app.core.di.LocalAppContainer
 import com.jwp.app.core.notice.Notice
@@ -247,6 +250,13 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onOpenBackup = { actions.openRoute(Route.Backup) },
             onScanReceipt = { actions.openSheet(SheetRequest.ReceiptScan()) },
             onOpenCategorize = { actions.openRoute(Route.Categorize) },
+            frequent = {
+                val frequentViewModel = appViewModel(key = "frequent") { FrequentViewModel(it.gateway, it.changes, it.notices) }
+                FrequentCard(frequentViewModel) { entry ->
+                    val prefill = EntryPrefill(EntryKind.EXPENSE, entry.amount, entry.title, accountId = entry.accountId)
+                    actions.openSheet(SheetRequest.Entry(EntryRequest.New(EntryKind.EXPENSE, entry.accountId, prefill)))
+                }
+            },
         )
         AppTab.TRANSACTIONS -> TransactionsScreen(
             viewModel = appViewModel { TransactionsViewModel(it.gateway, it.changes) },

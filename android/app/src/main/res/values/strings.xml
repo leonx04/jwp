@@ -736,4 +736,10 @@
     <plurals name="categorize_nudge_title">
         <item quantity="other">%1$d khoản chưa phân loại, app đoán được</item>
     </plurals>
+    <string name="frequent_title">Ghi nhanh</string>
+    <string name="frequent_hint">Chạm để ghi ngay, chạm giữ để sửa trước khi lưu</string>
+    <string name="frequent_recorded">Đã ghi %1$s %2$s</string>
+    <string name="frequent_undo">Hoàn tác</string>
+    <string name="frequent_record_label">Ghi ngay</string>
+    <string name="frequent_edit_label">Sửa trước khi lưu</string>
 </resources>

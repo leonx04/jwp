@@ -58,6 +58,7 @@ use crate::{
             model::{CashflowForecast, SafeToSpend},
             repo as forecast,
         },
+        frequent::{model::FrequentEntry, repo as frequent},
         fuel::{
             logic as fuel_logic,
             model::{FuelInput, FuelLog, FuelStats, LastFuel},
@@ -848,6 +849,11 @@ impl JwpCore {
     /// Hiểu câu nhập nhanh như "phở 50k" (không đụng DB).
     pub fn parse_quick_entry(&self, text: String) -> QuickEntry {
         quickadd_logic::parse(&text)
+    }
+
+    /// Khoản chi hay dùng để ghi bằng một chạm, ưu tiên khoản hay ghi vào khung giờ hiện tại.
+    pub fn frequent_entries(&self, limit: u32) -> AppResult<Vec<FrequentEntry>> {
+        frequent::list(&*self.state.db()?, self.state.now_ms(), limit)
     }
 
     // ---- Tự phân loại ----

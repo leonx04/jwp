@@ -46,6 +46,7 @@ fun TodayScreen(
     onOpenBackup: () -> Unit,
     onScanReceipt: () -> Unit,
     onOpenCategorize: () -> Unit,
+    frequent: @Composable () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LazyColumn(
@@ -57,7 +58,7 @@ fun TodayScreen(
             is TodayUiState.Failure -> item(key = "error") {
                 ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
             }
-            is TodayUiState.Ready -> ready(current, viewModel, onSeeAll, onAddEntry, onAddAccount, onOpenItem, onOpenPlan, onOpenBackup, onScanReceipt, onOpenCategorize)
+            is TodayUiState.Ready -> ready(current, viewModel, onSeeAll, onAddEntry, onAddAccount, onOpenItem, onOpenPlan, onOpenBackup, onScanReceipt, onOpenCategorize, frequent)
         }
     }
 }
@@ -73,6 +74,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
     onOpenBackup: () -> Unit,
     onScanReceipt: () -> Unit,
     onOpenCategorize: () -> Unit,
+    frequent: @Composable () -> Unit,
 ) {
     if (!state.hasAccounts) {
         item(key = "no-accounts") {
@@ -96,6 +98,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
     }
     item(key = "hero", contentType = "hero") { BalanceCard(state.totalBalance) }
     item(key = "safe", contentType = "safe") { SafeToSpendCard(state.safeToSpend, onOpenPlan) }
+    // Thao tác hằng ngày nên đặt ngay dưới số được chi
+    item(key = "frequent", contentType = "frequent") { frequent() }
     item(key = "upcoming", contentType = "upcoming") { UpcomingExpensesCard(state.upcoming, onOpenPlan) }
     if (state.categorizable >= CATEGORIZE_NUDGE_MIN) {
         item(key = "categorize", contentType = "categorize") { CategorizeNudgeCard(state.categorizable, onOpenCategorize) }

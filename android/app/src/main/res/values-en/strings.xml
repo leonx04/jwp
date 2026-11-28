@@ -740,4 +740,10 @@
         <item quantity="one">%1$d uncategorized entry can be guessed</item>
         <item quantity="other">%1$d uncategorized entries can be guessed</item>
     </plurals>
+    <string name="frequent_title">Quick log</string>
+    <string name="frequent_hint">Tap to log now, long-press to edit first</string>
+    <string name="frequent_recorded">Logged %1$s %2$s</string>
+    <string name="frequent_undo">Undo</string>
+    <string name="frequent_record_label">Log now</string>
+    <string name="frequent_edit_label">Edit before saving</string>
 </resources>
