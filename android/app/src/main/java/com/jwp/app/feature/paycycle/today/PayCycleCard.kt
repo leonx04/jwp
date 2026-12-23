@@ -35,12 +35,12 @@ fun shouldPromptAllocation(overview: CycleOverview): Boolean =
 
 /** Thẻ kỳ lương ở Hôm nay: còn tự do bao nhiêu theo lương, khoản bắt buộc chiếm bao nhiêu. */
 @Composable
-fun PayCycleCard(overview: CycleOverview, onOpen: () -> Unit) {
+fun PayCycleCard(overview: CycleOverview, onOpen: () -> Unit, plain: Boolean = false) {
     val colors = JwpTheme.colors
     Column(
         Modifier
             .fillMaxWidth()
-            .background(colors.surface, RoundedCornerShape(Dimens.RadiusLarge))
+            .then(if (plain) Modifier else Modifier.background(colors.surface, RoundedCornerShape(Dimens.RadiusLarge)))
             .clickable(role = Role.Button, onClick = onOpen)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),

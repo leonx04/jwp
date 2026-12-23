@@ -70,46 +70,9 @@ fun DebtDetailSheet(debtId: Long, onClose: () -> Unit) {
             JwpText(text = stringResource(R.string.debt_closed), color = colors.textMuted)
         }
 
-        // Ghi một lần mới
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            DebtRecordType.entries.forEach { type ->
-                JwpChip(
-                    text = stringResource(type.labelRes()),
-                    selected = state.kind == type,
-                    onClick = { viewModel.setKind(type) },
-                )
-            }
+        if (view.debt.closedAt == null || state.composing) {
+            RecordSection(state, viewModel, lent, view.outstanding)
         }
-        JwpTextField(
-            label = stringResource(R.string.debt_record_amount),
-            value = state.amountText,
-            onValueChange = viewModel::setAmount,
-            placeholder = stringResource(R.string.tx_amount_hint),
-            isAmount = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-        )
-        if (state.kind != DebtRecordType.INTEREST) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                JwpChip(
-                    text = stringResource(R.string.debt_no_wallet),
-                    selected = state.accountId == null,
-                    onClick = { viewModel.setAccount(null) },
-                )
-                state.accounts.forEach { account ->
-                    JwpChip(
-                        text = account.name,
-                        selected = state.accountId == account.id,
-                        onClick = { viewModel.setAccount(account.id) },
-                    )
-                }
-            }
-        }
-        JwpButton(
-            text = stringResource(R.string.debt_record_save),
-            onClick = viewModel::addRecord,
-            enabled = !state.working && state.amountText.isNotBlank(),
-            modifier = Modifier.fillMaxWidth(),
-        )
 
         if (view.debt.closedAt == null) {
             PlanSection(state, viewModel)
@@ -134,7 +97,10 @@ fun DebtDetailSheet(debtId: Long, onClose: () -> Unit) {
                     )
                 }
                 MoneyText(amount = record.amount, style = JwpTheme.type.bodyStrong, color = colors.text)
-                JwpTextButton(text = stringResource(R.string.action_delete), onClick = { viewModel.deleteRecord(record.id) })
+                JwpTextButton(
+                    text = stringResource(if (state.confirmingRecordId == record.id) R.string.debt_tap_again_delete else R.string.action_delete),
+                    onClick = { viewModel.deleteRecord(record.id) },
+                )
             }
         }
 
@@ -219,5 +185,97 @@ private fun PlanSection(state: DebtDetailState, viewModel: DebtDetailViewModel) 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         JwpButton(text = stringResource(R.string.plan_installments_edit), onClick = viewModel::startPlan, kind = ButtonKind.TONAL)
         JwpButton(text = stringResource(R.string.plan_installments_remove), onClick = viewModel::clearPlan, kind = ButtonKind.TONAL, enabled = !state.working)
+    }
+}
+
+/**
+ * Ghi một lần: ban đầu chỉ có các nút to chọn việc (Trả bớt / Vay thêm / Cộng lãi); chọn xong mới hiện ô nhập, số
+ * còn lại sau khi ghi và nút Ghi / Huỷ. Số tiền luôn bắt đầu trống nên không ghi nhầm cả khoản chỉ bằng một chạm.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RecordSection(state: DebtDetailState, viewModel: DebtDetailViewModel, lent: Boolean, outstanding: Long) {
+    val colors = JwpTheme.colors
+    if (!state.composing) {
+        JwpText(text = stringResource(R.string.debt_record_heading), style = JwpTheme.type.heading)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            JwpButton(
+                text = stringResource(if (lent) R.string.debt_action_collect else R.string.debt_repay),
+                onClick = { viewModel.startRecord(DebtRecordType.REPAY) },
+                enabled = !state.working && outstanding > 0,
+                modifier = Modifier.weight(1f),
+            )
+            JwpButton(
+                text = stringResource(if (lent) R.string.debt_action_lend_more else R.string.debt_action_borrow_more),
+                onClick = { viewModel.startRecord(DebtRecordType.INCREASE) },
+                kind = ButtonKind.TONAL,
+                enabled = !state.working,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        JwpTextButton(text = stringResource(R.string.debt_interest), onClick = { viewModel.startRecord(DebtRecordType.INTEREST) })
+        return
+    }
+
+    val kind = state.kind
+    val title = when (kind) {
+        DebtRecordType.REPAY -> stringResource(if (lent) R.string.debt_action_collect else R.string.debt_repay)
+        DebtRecordType.INCREASE -> stringResource(if (lent) R.string.debt_action_lend_more else R.string.debt_action_borrow_more)
+        DebtRecordType.INTEREST -> stringResource(R.string.debt_interest)
+    }
+    JwpText(text = title, style = JwpTheme.type.heading)
+    JwpTextField(
+        label = stringResource(R.string.debt_record_amount),
+        value = state.amountText,
+        onValueChange = viewModel::setAmount,
+        placeholder = stringResource(R.string.tx_amount_hint),
+        isAmount = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+    )
+    if (kind == DebtRecordType.REPAY && outstanding > 0) {
+        JwpChip(
+            text = stringResource(if (lent) R.string.debt_collect_all else R.string.debt_pay_all, moneyString(outstanding)),
+            selected = state.amountText == outstanding.toString(),
+            onClick = { viewModel.setAmount(outstanding.toString()) },
+        )
+    }
+    val amount = runCatching { uniffi.jwp_core.parseAmount(state.amountText) }.getOrNull()?.takeIf { it > 0 }
+    // Không cho trả quá số còn nợ: thường là gõ thừa số 0
+    val tooMuch = kind == DebtRecordType.REPAY && amount != null && amount > outstanding
+    if (amount != null) {
+        val after = if (kind == DebtRecordType.REPAY) (outstanding - amount).coerceAtLeast(0) else outstanding + amount
+        JwpText(
+            text = stringResource(if (tooMuch) R.string.debt_too_much else R.string.debt_after, moneyString(after)),
+            style = JwpTheme.type.caption,
+            color = if (tooMuch) colors.expense else colors.textMuted,
+        )
+    }
+    if (kind != DebtRecordType.INTEREST) {
+        JwpText(text = stringResource(R.string.debt_wallet), style = JwpTheme.type.caption, color = colors.textMuted)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            JwpChip(
+                text = stringResource(R.string.debt_no_wallet),
+                selected = state.accountId == null,
+                onClick = { viewModel.setAccount(null) },
+            )
+            state.accounts.forEach { account ->
+                JwpChip(text = account.name, selected = state.accountId == account.id, onClick = { viewModel.setAccount(account.id) })
+            }
+        }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        JwpButton(
+            text = stringResource(R.string.action_cancel),
+            onClick = viewModel::cancelRecord,
+            kind = ButtonKind.TONAL,
+            enabled = !state.working,
+            modifier = Modifier.weight(1f),
+        )
+        JwpButton(
+            text = stringResource(R.string.debt_record_save),
+            onClick = viewModel::addRecord,
+            enabled = !state.working && amount != null && !tooMuch,
+            modifier = Modifier.weight(1f),
+        )
     }
 }

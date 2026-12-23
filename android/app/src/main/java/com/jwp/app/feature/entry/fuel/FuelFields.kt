@@ -11,7 +11,6 @@ import com.jwp.app.ui.components.money.moneyString
 import com.jwp.app.ui.components.text.JwpText
 import com.jwp.app.ui.components.textfield.JwpTextField
 import com.jwp.app.ui.theme.JwpTheme
-import java.util.Locale
 
 /** Ô giá xăng mỗi lít và số km khi khoản chi là đổ xăng; gợi ý giá lần trước và số lít ước tính. */
 @Composable
@@ -48,7 +47,7 @@ fun FuelFields(state: EntryFormState, viewModel: EntryFormViewModel) {
     val amount = state.amountText.trim().replace(".", "").replace(",", "").toLongOrNull()
     if (price != null && price > 0 && amount != null) {
         JwpText(
-            text = stringResource(R.string.fuel_liters, String.format(Locale.getDefault(), "%.2f", estimatedLiters(amount, price))),
+            text = stringResource(R.string.fuel_liters, String.format(androidx.compose.ui.platform.LocalConfiguration.current.locales[0], "%.2f", estimatedLiters(amount, price))),
             style = JwpTheme.type.caption,
             color = colors.textMuted,
         )

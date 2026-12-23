@@ -33,8 +33,7 @@ import com.jwp.app.core.di.appViewModel
 import com.jwp.app.feature.accounts.adjust.AdjustBalanceSheet
 import com.jwp.app.feature.accounts.detail.AccountDetailScreen
 import com.jwp.app.feature.accounts.form.AccountFormSheet
-import com.jwp.app.feature.accounts.list.AccountsScreen
-import com.jwp.app.feature.accounts.list.AccountsViewModel
+import com.jwp.app.feature.accounts.list.WalletTab
 import com.jwp.app.feature.categories.form.CategoryFormSheet
 import com.jwp.app.feature.categories.list.CategoriesScreen
 import com.jwp.app.feature.entry.form.EntrySheet
@@ -54,18 +53,20 @@ import com.jwp.app.feature.items.history.ItemHistorySheet
 import com.jwp.app.feature.items.list.PurchasedItemsScreen
 import com.jwp.app.feature.paycycle.envelopes.EnvelopeFormSheet
 import com.jwp.app.feature.paycycle.overview.PayCycleActions
-import com.jwp.app.feature.paycycle.overview.PayCycleScreen
+import com.jwp.app.feature.plan.overview.UpcomingActions
+import com.jwp.app.feature.plan.overview.UpcomingMode
+import com.jwp.app.feature.plan.overview.UpcomingTab
+import com.jwp.app.ui.components.overlay.OverlayScaffold
+import com.jwp.app.ui.components.layout.OVERLAY_BOTTOM_INSET
 import com.jwp.app.feature.goals.form.GoalFormSheet
-import com.jwp.app.feature.goals.list.GoalsScreen
 import com.jwp.app.feature.salary.SalaryScreen
 import com.jwp.app.feature.tet.TetScreen
 import com.jwp.app.feature.debts.detail.DebtDetailSheet
 import com.jwp.app.feature.debts.form.DebtFormSheet
-import com.jwp.app.feature.debts.list.DebtsScreen
 import com.jwp.app.feature.loans.calculator.LoanScreen
+import com.jwp.app.feature.credit.statement.CreditStatementSheet
 import com.jwp.app.feature.plan.item.ScheduledItemSheet
 import com.jwp.app.feature.reconcile.ReconcileSheet
-import com.jwp.app.feature.plan.overview.PlanScreen
 import com.jwp.app.feature.plan.schedule.ScheduleFormSheet
 import com.jwp.app.feature.shell.navigation.Route
 import com.jwp.app.feature.stats.overview.StatsScreen
@@ -131,12 +132,21 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
     var tab by rememberSaveable { mutableStateOf(AppTab.TODAY) }
     var sheet by remember { mutableStateOf<SheetRequest?>(null) }
     var routes by remember { mutableStateOf(emptyList<Route>()) }
+    val modePrefs = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("ui_state", android.content.Context.MODE_PRIVATE)
+    var upcomingMode by rememberSaveable {
+        mutableStateOf(runCatching { UpcomingMode.valueOf(modePrefs.getString("upcoming_mode", null).orEmpty()) }.getOrDefault(UpcomingMode.LIST))
+    }
 
     val actions = remember {
         ShellActions(
             openSheet = { sheet = it },
             openRoute = { routes = routes + it },
             showTransactionsTab = { tab = AppTab.TRANSACTIONS },
+            showPlanTab = { cycle ->
+                routes = emptyList()
+                upcomingMode = if (cycle) UpcomingMode.CYCLE else UpcomingMode.LIST
+                tab = AppTab.PLAN
+            },
         )
     }
     var notice by remember { mutableStateOf<Notice?>(null) }
@@ -155,6 +165,18 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
             is LaunchRequest.Entry -> {
                 val prefill = request.prefill
                 sheet = SheetRequest.Entry(EntryRequest.New(prefill.kind, prefill.accountId, prefill))
+            }
+            is LaunchRequest.OpenDue -> {
+                routes = emptyList()
+                upcomingMode = UpcomingMode.LIST
+                tab = AppTab.PLAN
+                sheet = SheetRequest.ScheduledItemAction(request.scheduleId, request.dueDate)
+            }
+            is LaunchRequest.OpenCredit -> {
+                routes = emptyList()
+                upcomingMode = UpcomingMode.LIST
+                tab = AppTab.PLAN
+                sheet = SheetRequest.CreditStatement(request.accountId)
             }
             LaunchRequest.AddExpense -> sheet = SheetRequest.Entry(EntryRequest.New(EntryKind.EXPENSE))
             LaunchRequest.ScanLatest -> {
@@ -190,7 +212,10 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
             Box(backdropModifier.fillMaxSize()) {
                 Aurora()
                 Crossfade(targetState = tab, animationSpec = tween(TAB_FADE_MS), label = "tabContent") { current ->
-                    TabContent(current, preferencesViewModel, actions)
+                    TabContent(current, actions, upcomingMode) {
+                        upcomingMode = it
+                        modePrefs.edit().putString("upcoming_mode", it.name).apply()
+                    }
                 }
             }
 
@@ -198,6 +223,7 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
                 title = stringResource(tab.titleRes),
                 hideBalance = preferences.hideBalance,
                 onToggleHideBalance = { preferencesViewModel.setHideBalance(!preferences.hideBalance) },
+                onOpenSettings = { actions.openRoute(Route.Settings) },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
@@ -263,7 +289,7 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
             )
 
             // Màn phủ: chỉ vẽ màn trên cùng của ngăn xếp
-            routes.lastOrNull()?.let { route -> RouteContent(route, actions, onBack = popRoute) }
+            routes.lastOrNull()?.let { route -> RouteContent(route, actions, preferencesViewModel, onBack = popRoute) }
 
             NoticeBanner(
                 notice = notice,
@@ -295,7 +321,7 @@ private fun FrequentEntry.toPrefillRequest(): EntryRequest.New {
 }
 
 @Composable
-private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, actions: ShellActions) {
+private fun TabContent(tab: AppTab, actions: ShellActions, upcomingMode: UpcomingMode, onUpcomingMode: (UpcomingMode) -> Unit) {
     when (tab) {
         AppTab.TODAY -> TodayScreen(
             viewModel = appViewModel { TodayViewModel(it.gateway, it.changes) },
@@ -303,11 +329,11 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onAddEntry = { kind -> actions.openSheet(SheetRequest.Entry(EntryRequest.New(kind))) },
             onAddAccount = { actions.openSheet(SheetRequest.AccountForm(null)) },
             onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
-            onOpenPlan = { actions.openRoute(Route.Plan) },
+            onOpenPlan = { actions.showPlanTab(false) },
             onOpenBackup = { actions.openRoute(Route.Backup) },
             onScanReceipt = { actions.openSheet(SheetRequest.ReceiptScan()) },
             onOpenCategorize = { actions.openRoute(Route.Categorize) },
-            onOpenPayCycle = { actions.openRoute(Route.PayCycle) },
+            onOpenPayCycle = { actions.showPlanTab(true) },
             onOpenCheckup = { actions.openRoute(Route.Checkup) },
             frequent = {
                 val frequentViewModel = appViewModel(key = "frequent") { FrequentViewModel(it.gateway, it.changes, it.notices) }
@@ -320,10 +346,13 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             viewModel = appViewModel { TransactionsViewModel(it.gateway, it.changes) },
             onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
         )
-        AppTab.ACCOUNTS -> AccountsScreen(
-            viewModel = appViewModel { AccountsViewModel(it.gateway, it.changes) },
+        AppTab.ACCOUNTS -> WalletTab(
             onAddAccount = { actions.openSheet(SheetRequest.AccountForm(null)) },
             onOpenAccount = { actions.openRoute(Route.AccountDetail(it)) },
+            onOpenDebt = { actions.openSheet(SheetRequest.DebtDetail(it)) },
+            onAddDebt = { actions.openSheet(SheetRequest.DebtForm) },
+            onOpenGoal = { actions.openSheet(SheetRequest.GoalForm(it)) },
+            onAddGoal = { actions.openSheet(SheetRequest.GoalForm(null)) },
         )
         AppTab.INSIGHTS -> StatsScreen(
             viewModel = appViewModel { StatsViewModel(it.gateway, it.changes) },
@@ -335,29 +364,27 @@ private fun TabContent(tab: AppTab, preferencesViewModel: PreferencesViewModel, 
             onOpenAsk = { actions.openRoute(Route.Ask) },
             onOpenItems = { actions.openRoute(Route.PurchasedItems) },
         )
-        AppTab.SETTINGS -> SettingsScreen(
-            viewModel = preferencesViewModel,
-            onOpenCategories = { actions.openRoute(Route.Categories) },
-            onOpenTags = { actions.openRoute(Route.Tags) },
-            onOpenPlan = { actions.openRoute(Route.Plan) },
-            onOpenDebts = { actions.openRoute(Route.Debts) },
-            onOpenLoan = { actions.openRoute(Route.LoanCalculator) },
-            onOpenDataCheck = { actions.openRoute(Route.DataCheck) },
-            onOpenCheckup = { actions.openRoute(Route.Checkup) },
-            onOpenPayCycle = { actions.openRoute(Route.PayCycle) },
-            onOpenCategorize = { actions.openRoute(Route.Categorize) },
-            onOpenBackup = { actions.openRoute(Route.Backup) },
-            onOpenGoals = { actions.openRoute(Route.Goals) },
-            onOpenSalary = { actions.openRoute(Route.Salary) },
-            onOpenTet = { actions.openRoute(Route.Tet) },
-            onOpenFuelStats = { actions.openRoute(Route.FuelStats) },
-            onOpenAsk = { actions.openRoute(Route.Ask) },
+        AppTab.PLAN -> UpcomingTab(
+            mode = upcomingMode,
+            onModeChange = onUpcomingMode,
+            actions = UpcomingActions(
+                onOpenItem = { id, due -> actions.openSheet(SheetRequest.ScheduledItemAction(id, due)) },
+                onOpenCredit = { actions.openSheet(SheetRequest.CreditStatement(it)) },
+                onOpenSchedule = { actions.openSheet(SheetRequest.ScheduleForm(it)) },
+                onAddSchedule = { prefill -> actions.openSheet(SheetRequest.ScheduleForm(null, prefill)) },
+                cycle = PayCycleActions(
+                    onAddEnvelope = { s -> actions.openSheet(SheetRequest.EnvelopeForm(null, s?.name.orEmpty(), s?.amount, s?.categoryId)) },
+                    onEditEnvelope = { actions.openSheet(SheetRequest.EnvelopeForm(it)) },
+                    onOpenDebt = { actions.openSheet(SheetRequest.DebtDetail(it)) },
+                    onOpenPlan = { onUpcomingMode(UpcomingMode.LIST) },
+                ),
+            ),
         )
     }
 }
 
 @Composable
-private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit) {
+private fun RouteContent(route: Route, actions: ShellActions, preferencesViewModel: PreferencesViewModel, onBack: () -> Unit) {
     when (route) {
         is Route.AccountDetail -> AccountDetailScreen(
             accountId = route.accountId,
@@ -370,18 +397,8 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
             onReconcile = { actions.openSheet(SheetRequest.Reconcile(route.accountId)) },
             onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
         )
-        Route.Debts -> DebtsScreen(
-            onBack = onBack,
-            onOpenDebt = { actions.openSheet(SheetRequest.DebtDetail(it)) },
-            onAddDebt = { actions.openSheet(SheetRequest.DebtForm) },
-        )
         Route.LoanCalculator -> LoanScreen(onBack = onBack)
         Route.Backup -> BackupScreen(onBack = onBack)
-        Route.Goals -> GoalsScreen(
-            onBack = onBack,
-            onOpenGoal = { actions.openSheet(SheetRequest.GoalForm(it)) },
-            onAddGoal = { actions.openSheet(SheetRequest.GoalForm(null)) },
-        )
         Route.Salary -> SalaryScreen(onBack = onBack)
         Route.Tet -> TetScreen(onBack = onBack)
         Route.MonthReport -> MonthReportScreen(onBack = onBack)
@@ -396,25 +413,11 @@ private fun RouteContent(route: Route, actions: ShellActions, onBack: () -> Unit
             onBack = onBack,
             onOpenItem = { actions.openSheet(SheetRequest.ItemHistory(it.nameKey, it.name)) },
         )
-        Route.PayCycle -> PayCycleScreen(
-            onBack = onBack,
-            actions = PayCycleActions(
-                onAddEnvelope = { s -> actions.openSheet(SheetRequest.EnvelopeForm(null, s?.name.orEmpty(), s?.amount, s?.categoryId)) },
-                onEditEnvelope = { actions.openSheet(SheetRequest.EnvelopeForm(it)) },
-                onOpenDebt = { actions.openSheet(SheetRequest.DebtDetail(it)) },
-                onOpenPlan = { actions.openRoute(Route.Plan) },
-            ),
-        )
         Route.DataCheck -> DataCheckScreen(
             onBack = onBack,
             onOpenTransaction = { actions.openSheet(SheetRequest.Entry(EntryRequest.EditTransaction(it))) },
         )
-        Route.Plan -> PlanScreen(
-            onBack = onBack,
-            onOpenItem = { id, due -> actions.openSheet(SheetRequest.ScheduledItemAction(id, due)) },
-            onOpenSchedule = { actions.openSheet(SheetRequest.ScheduleForm(it)) },
-            onAddSchedule = { prefill -> actions.openSheet(SheetRequest.ScheduleForm(null, prefill)) },
-        )
+        Route.Settings -> SettingsRoute(actions, preferencesViewModel, onBack)
         Route.Budgets -> BudgetsScreen(
             onBack = onBack,
             onOpenBudget = { actions.openSheet(SheetRequest.BudgetForm(it)) },
@@ -482,6 +485,11 @@ private fun SheetContent(
             dueDate = sheet.dueDate,
             onClose = onClose,
         )
+        is SheetRequest.CreditStatement -> CreditStatementSheet(
+            accountId = sheet.accountId,
+            onClose = onClose,
+            onPay = { prefill -> onOpen(SheetRequest.Entry(EntryRequest.New(prefill.kind, null, prefill))) },
+        )
         is SheetRequest.EnvelopeForm -> EnvelopeFormSheet(
             envelopeId = sheet.envelopeId,
             initialName = sheet.name,
@@ -524,5 +532,27 @@ private fun SystemBarIcons(lightIcons: Boolean) {
                 isAppearanceLightNavigationBars = lightIcons
             }
         }
+    }
+}
+
+/** Cài đặt: mở từ nút ⚙ ở thanh trên, không chiếm một tab. */
+@Composable
+private fun SettingsRoute(actions: ShellActions, preferencesViewModel: PreferencesViewModel, onBack: () -> Unit) {
+    OverlayScaffold(title = stringResource(R.string.tab_settings), onBack = onBack) {
+        SettingsScreen(
+            viewModel = preferencesViewModel,
+            bottomInset = OVERLAY_BOTTOM_INSET,
+            onOpenCategories = { actions.openRoute(Route.Categories) },
+            onOpenTags = { actions.openRoute(Route.Tags) },
+            onOpenLoan = { actions.openRoute(Route.LoanCalculator) },
+            onOpenDataCheck = { actions.openRoute(Route.DataCheck) },
+            onOpenCheckup = { actions.openRoute(Route.Checkup) },
+            onOpenCategorize = { actions.openRoute(Route.Categorize) },
+            onOpenBackup = { actions.openRoute(Route.Backup) },
+            onOpenSalary = { actions.openRoute(Route.Salary) },
+            onOpenTet = { actions.openRoute(Route.Tet) },
+            onOpenFuelStats = { actions.openRoute(Route.FuelStats) },
+            onOpenAsk = { actions.openRoute(Route.Ask) },
+        )
     }
 }

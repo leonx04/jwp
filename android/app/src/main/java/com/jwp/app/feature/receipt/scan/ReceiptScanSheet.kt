@@ -27,6 +27,7 @@ import com.jwp.app.core.launch.MAX_BATCH_IMAGES
 import com.jwp.app.feature.entry.model.EntryPrefill
 import com.jwp.app.feature.receipt.clipboard.readClipboardImage
 import com.jwp.app.feature.receipt.paste.ImagePasteField
+import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.receipt.recent.data.RecentScreenshots
 import com.jwp.app.feature.receipt.recent.ui.EnableSuggestionPrompt
 import com.jwp.app.feature.receipt.recent.ui.ScreenshotSuggestionCard
@@ -151,7 +152,16 @@ fun ReceiptScanSheet(
         if (state.working) {
             JwpText(text = stringResource(R.string.receipt_reading), color = colors.textMuted)
         }
-        state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
+        state.errorRes?.let {
+            JwpText(text = stringResource(it), color = colors.expense)
+            // Không đọc được ảnh thì vẫn nhập tay được, không bắt người dùng chụp lại
+            JwpButton(
+                text = stringResource(R.string.receipt_enter_manually),
+                onClick = { viewModel.clear(); onResult(EntryPrefill(kind = EntryKind.EXPENSE)) },
+                kind = ButtonKind.TONAL,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         state.duplicateRef?.let { ref ->
             JwpText(text = stringResource(R.string.receipt_duplicate, ref), color = colors.expense)
             JwpButton(

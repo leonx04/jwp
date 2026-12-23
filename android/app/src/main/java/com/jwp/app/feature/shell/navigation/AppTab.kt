@@ -8,7 +8,7 @@ import com.jwp.app.ui.components.icon.JwpIcon
 enum class AppTab(@StringRes val titleRes: Int, val icon: JwpIcon) {
     TODAY(R.string.tab_today, JwpIcon.HOME),
     TRANSACTIONS(R.string.tab_transactions, JwpIcon.LIST),
+    PLAN(R.string.tab_plan, JwpIcon.CALENDAR),
     ACCOUNTS(R.string.tab_accounts, JwpIcon.WALLET),
     INSIGHTS(R.string.tab_insights, JwpIcon.CHART),
-    SETTINGS(R.string.tab_settings, JwpIcon.SETTINGS),
 }

@@ -13,6 +13,7 @@ import com.jwp.app.core.notice.Notice
 import com.jwp.app.core.notice.NoticeCenter
 import com.jwp.app.feature.budgets.list.DEFAULT_CYCLE_START_DAY
 import com.jwp.app.feature.entry.model.EntryKind
+import com.jwp.app.feature.entry.model.EntryPrefill
 import com.jwp.app.feature.receipt.read.ReceiptRead
 import com.jwp.app.feature.receipt.read.readReceipt
 import kotlinx.coroutines.CancellationException
@@ -76,7 +77,8 @@ class BatchScanViewModel(
 
     private suspend fun read(context: Context, index: Int, uri: Uri): BatchRow = try {
         when (val result = readReceipt(context, uri, gateway)) {
-            ReceiptRead.NoText, ReceiptRead.NothingFound -> BatchRow(index, BatchStatus.FAILED)
+            // Ảnh không đọc được vẫn thành một dòng trống để người dùng tự nhập số tiền
+            ReceiptRead.NoText, ReceiptRead.NothingFound -> manualRow(index)
             is ReceiptRead.Found -> {
                 val prefill = result.prefill
                 BatchRow(
@@ -97,8 +99,11 @@ class BatchScanViewModel(
         throw e
     } catch (e: Exception) {
         Log.e(TAG, "Không đọc được ảnh trong lô", e)
-        BatchRow(index, BatchStatus.FAILED)
+        manualRow(index)
     }
+
+    private fun manualRow(index: Int) =
+        BatchRow(index = index, status = BatchStatus.READY, prefill = EntryPrefill(kind = EntryKind.EXPENSE), unread = true)
 
     private fun edit(index: Int, change: (BatchRow) -> BatchRow) = _state.update { current ->
         current.copy(errorRes = null, rows = current.rows.map { if (it.index == index && it.status == BatchStatus.READY) change(it) else it })

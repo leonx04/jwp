@@ -87,6 +87,11 @@ class ScheduledItemViewModel(
         core.payScheduled(item.scheduleId, item.dueDate, amount, System.currentTimeMillis())
     }
 
+    /** Chỉ sửa số tiền của kỳ này (chưa ghi giao dịch); số của cả lịch giữ nguyên. */
+    fun saveAmount() = act { core, item ->
+        core.setScheduledAmount(item.scheduleId, item.dueDate, parseAmount(_state.value.amountText))
+    }
+
     fun skip() = act { core, item -> core.skipScheduled(item.scheduleId, item.dueDate) }
 
     fun move() = act { core, item ->

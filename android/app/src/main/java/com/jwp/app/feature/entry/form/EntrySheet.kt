@@ -33,6 +33,8 @@ import com.jwp.app.feature.items.editor.ItemsSection
 import uniffi.jwp_core.parseAmount
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
+import com.jwp.app.ui.components.form.ChoiceField
+import com.jwp.app.ui.components.form.CollapsibleSection
 import com.jwp.app.ui.components.button.JwpChip
 import com.jwp.app.ui.components.datetime.DateTimeField
 import com.jwp.app.ui.components.icon.JwpIcon
@@ -61,7 +63,22 @@ fun EntrySheet(request: EntryRequest, onClose: () -> Unit) {
         state.isTransfer -> R.string.transfer_title
         else -> R.string.tx_title_new
     }
-    JwpSheet(title = stringResource(title), onClose = onClose) {
+    val canSave = !state.saving && state.amountText.isNotBlank() &&
+        (!state.isTransfer || state.effectiveToAccountId != null)
+    val showBar = state.loading || state.accounts.isNotEmpty()
+    JwpSheet(
+        title = stringResource(title),
+        onClose = onClose,
+        bottomBar = if (!showBar) null else ({
+            state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
+            JwpButton(
+                text = stringResource(if (state.saving) R.string.state_saving else R.string.action_save),
+                onClick = viewModel::save,
+                enabled = canSave,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }),
+    ) {
         if (!state.loading && state.accounts.isEmpty()) {
             JwpText(text = stringResource(R.string.tx_need_account), color = colors.textMuted)
             return@JwpSheet
@@ -121,12 +138,6 @@ fun EntrySheet(request: EntryRequest, onClose: () -> Unit) {
             onValueChange = viewModel::setTitle,
         )
         TitleSuggestions(items = state.suggestions, onPick = viewModel::applySuggestion)
-        JwpTextField(
-            label = stringResource(R.string.field_note),
-            value = state.note,
-            onValueChange = viewModel::setNote,
-            singleLine = false,
-        )
         if (state.isFuel) {
             FuelFields(state, viewModel)
         }
@@ -135,20 +146,29 @@ fun EntrySheet(request: EntryRequest, onClose: () -> Unit) {
             valueMs = state.whenMs,
             onChange = viewModel::setWhen,
         )
-        if (state.kind == EntryKind.EXPENSE && state.items.isEmpty()) {
-            EntryItems(state, viewModel)
+        CollapsibleSection(
+            title = stringResource(R.string.entry_more),
+            startOpen = state.note.isNotBlank() || state.tagIds.isNotEmpty(),
+        ) {
+            JwpTextField(
+                label = stringResource(R.string.field_note),
+                value = state.note,
+                onValueChange = viewModel::setNote,
+                singleLine = false,
+            )
+            if (!state.isTransfer) {
+                TagPicker(
+                    tags = state.tags,
+                    selected = state.tagIds,
+                    onToggle = viewModel::toggleTag,
+                    suggested = state.suggestedTagIds,
+                )
+            }
+            if (state.kind == EntryKind.EXPENSE && state.items.isEmpty()) {
+                EntryItems(state, viewModel)
+            }
         }
 
-        state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
-
-        val canSave = !state.saving && state.amountText.isNotBlank() &&
-            (!state.isTransfer || state.effectiveToAccountId != null)
-        JwpButton(
-            text = stringResource(if (state.saving) R.string.state_saving else R.string.action_save),
-            onClick = viewModel::save,
-            enabled = canSave,
-            modifier = Modifier.fillMaxWidth(),
-        )
         if (state.editing) {
             JwpButton(
                 text = stringResource(
@@ -175,53 +195,29 @@ private fun EntryItems(state: EntryFormState, viewModel: EntryFormViewModel) {
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TransactionFields(state: EntryFormState, viewModel: EntryFormViewModel) {
     val colors = JwpTheme.colors
-    JwpText(text = stringResource(R.string.field_account), style = JwpTheme.type.caption, color = colors.textMuted)
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        state.accounts.forEach { account ->
-            JwpChip(
-                text = account.name,
-                selected = state.effectiveAccountId == account.id,
-                onClick = { viewModel.setAccount(account.id) },
-            )
-        }
-    }
+    ChoiceField(
+        label = stringResource(R.string.field_account),
+        selectedText = state.accounts.firstOrNull { it.id == state.effectiveAccountId }?.name.orEmpty(),
+        options = state.accounts.map { it.id to it.name },
+        selected = state.effectiveAccountId,
+        onSelect = viewModel::setAccount,
+    )
 
-    JwpText(text = stringResource(R.string.field_category), style = JwpTheme.type.caption, color = colors.textMuted)
+    val noCategory = stringResource(R.string.tx_no_category)
     val autoName = state.categoriesForKind.firstOrNull { state.autoCategory && it.id == state.effectiveCategoryId }?.displayName()
+    ChoiceField(
+        label = stringResource(R.string.field_category),
+        selectedText = state.categoriesForKind.firstOrNull { it.id == state.effectiveCategoryId }?.displayName() ?: noCategory,
+        options = listOf<Pair<Long?, String>>(null to noCategory) + state.categoriesForKind.map { it.id to it.displayName() },
+        selected = state.effectiveCategoryId,
+        onSelect = viewModel::setCategory,
+    )
     if (autoName != null) {
         JwpText(text = stringResource(R.string.categorize_auto_hint, autoName), style = JwpTheme.type.caption, color = colors.accent)
     }
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        JwpChip(
-            text = stringResource(R.string.tx_no_category),
-            selected = state.effectiveCategoryId == null,
-            onClick = { viewModel.setCategory(null) },
-        )
-        state.categoriesForKind.forEach { category ->
-            JwpChip(
-                text = category.displayName(),
-                selected = state.effectiveCategoryId == category.id,
-                onClick = { viewModel.setCategory(category.id) },
-            )
-        }
-    }
-
-    TagPicker(
-        tags = state.tags,
-        selected = state.tagIds,
-        onToggle = viewModel::toggleTag,
-        suggested = state.suggestedTagIds,
-    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

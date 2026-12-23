@@ -1,5 +1,8 @@
 package com.jwp.app.feature.debts.form
 
+import com.jwp.app.ui.components.form.SwitchRow
+import com.jwp.app.ui.components.form.CollapsibleSection
+import com.jwp.app.ui.components.form.ChoiceField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -36,7 +39,19 @@ fun DebtFormSheet(onClose: () -> Unit) {
     LaunchedEffect(state.done) { if (state.done) onClose() }
 
     val colors = JwpTheme.colors
-    JwpSheet(title = stringResource(R.string.debts_new), onClose = onClose) {
+    JwpSheet(
+        title = stringResource(R.string.debts_new),
+        onClose = onClose,
+        bottomBar = {
+            state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
+            JwpButton(
+                text = stringResource(if (state.saving) R.string.state_saving else R.string.action_save),
+                onClick = viewModel::save,
+                enabled = !state.saving && state.personName.isNotBlank() && state.amountText.isNotBlank(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+    ) {
         SegmentedControl(
             options = listOf(
                 SegmentOption(DebtDirection.LENT, stringResource(R.string.debt_direction_lent), colors.income),
@@ -70,6 +85,15 @@ fun DebtFormSheet(onClose: () -> Unit) {
             isAmount = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
         )
+        val noWallet = stringResource(R.string.debt_no_wallet)
+        ChoiceField(
+            label = stringResource(R.string.debt_wallet),
+            selectedText = state.accounts.firstOrNull { it.id == state.accountId }?.name ?: noWallet,
+            options = listOf<Pair<Long?, String>>(null to noWallet) + state.accounts.map { it.id to it.name },
+            selected = state.accountId,
+            onSelect = viewModel::setAccount,
+        )
+        CollapsibleSection(stringResource(R.string.entry_more)) {
         JwpTextField(
             label = stringResource(R.string.field_title),
             value = state.title,
@@ -81,37 +105,15 @@ fun DebtFormSheet(onClose: () -> Unit) {
             onChange = viewModel::setWhen,
         )
 
-        JwpChip(
-            text = stringResource(if (state.hasDue) R.string.debt_due else R.string.debt_due_set),
-            selected = state.hasDue,
-            onClick = { viewModel.setHasDue(!state.hasDue) },
+        SwitchRow(
+            title = stringResource(R.string.debt_due_set),
+            checked = state.hasDue,
+            onChange = viewModel::setHasDue,
         )
         if (state.hasDue) {
             DateField(label = stringResource(R.string.debt_due), isoDate = state.dueDate, onChange = viewModel::setDueDate)
         }
 
-        JwpText(text = stringResource(R.string.debt_wallet), style = JwpTheme.type.caption, color = colors.textMuted)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            JwpChip(
-                text = stringResource(R.string.debt_no_wallet),
-                selected = state.accountId == null,
-                onClick = { viewModel.setAccount(null) },
-            )
-            state.accounts.forEach { account ->
-                JwpChip(
-                    text = account.name,
-                    selected = state.accountId == account.id,
-                    onClick = { viewModel.setAccount(account.id) },
-                )
-            }
         }
-
-        state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
-        JwpButton(
-            text = stringResource(if (state.saving) R.string.state_saving else R.string.action_save),
-            onClick = viewModel::save,
-            enabled = !state.saving && state.personName.isNotBlank() && state.amountText.isNotBlank(),
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }

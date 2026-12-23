@@ -14,6 +14,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.R
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.jwp.app.ui.components.button.JwpChip
+import com.jwp.app.ui.components.button.JwpTextButton
+import com.jwp.app.ui.components.form.CollapsibleSection
+import com.jwp.app.ui.components.form.SectionHeader
 import com.jwp.app.core.di.appViewModel
 import com.jwp.app.feature.paycycle.format.isoRangeLabel
 import com.jwp.app.feature.paycycle.settings.PayCycleSettingsCard
@@ -44,32 +50,7 @@ class PayCycleActions(
     val onOpenPlan: () -> Unit,
 )
 
-/**
- * Kỳ lương: phép trừ từ lương đến tiền còn tiêu tự do, các khoản bắt buộc và phong bì của kỳ, nghĩa vụ vài kỳ
- * tới, và cài đặt ngày lương.
- */
-@Composable
-fun PayCycleScreen(onBack: () -> Unit, actions: PayCycleActions) {
-    val viewModel = appViewModel(key = "pay-cycle") { PayCycleViewModel(it.gateway, it.changes) }
-    val state by viewModel.state.collectAsStateWithLifecycle()
-
-    OverlayScaffold(title = stringResource(R.string.cycle_title), onBack = onBack) {
-        LazyColumn(
-            contentPadding = rememberContentPadding(OVERLAY_BOTTOM_INSET),
-            verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
-        ) {
-            when (val current = state) {
-                PayCycleUiState.Loading -> item(key = "loading") { LoadingState() }
-                is PayCycleUiState.Failure -> item(key = "error") {
-                    ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
-                }
-                is PayCycleUiState.Ready -> ready(current, viewModel, actions)
-            }
-        }
-    }
-}
-
-private fun LazyListScope.ready(state: PayCycleUiState.Ready, viewModel: PayCycleViewModel, actions: PayCycleActions) {
+internal fun LazyListScope.cycleReady(state: PayCycleUiState.Ready, viewModel: PayCycleViewModel, actions: PayCycleActions) {
     val overview = state.overview
     item(key = "switcher") {
         MonthSwitcher(
@@ -80,9 +61,22 @@ private fun LazyListScope.ready(state: PayCycleUiState.Ready, viewModel: PayCycl
         )
     }
     item(key = "summary") { CycleSummaryCard(overview) }
+    // Ngày lương và hạn mức quyết định mọi con số bên dưới nên nằm ngay dưới tổng kết, gập sẵn
+    item(key = "settings") {
+        CollapsibleSection(stringResource(R.string.cycle_settings)) {
+            Muted(stringResource(R.string.cycle_note))
+            PayCycleSettingsCard(overview, onPayDay = viewModel::setPayDay, onLimit = viewModel::setLimit)
+        }
+    }
+
+    // Kỳ tới nằm ngay dưới tổng kết: đây là chỗ người dùng xem "tháng sau phải chi bao nhiêu"
+    if (state.outlook.isNotEmpty()) {
+        item(key = "outlook-head") { SectionHeader(stringResource(R.string.cycle_outlook)) }
+        item(key = "outlook") { OutlookCard(state.outlook) }
+    }
 
     val (envelopes, bills) = overview.obligations.partition { it.source == ObligationSource.ENVELOPE }
-    item(key = "bills-head") { ReportHeading(stringResource(R.string.cycle_bills)) }
+    item(key = "bills-head") { SectionHeader(stringResource(R.string.cycle_bills)) }
     if (bills.isEmpty()) {
         item(key = "bills-empty") { Muted(stringResource(R.string.cycle_bills_empty)) }
     }
@@ -90,36 +84,30 @@ private fun LazyListScope.ready(state: PayCycleUiState.Ready, viewModel: PayCycl
         ObligationRow(item, onClick = billClick(item, actions))
     }
 
-    item(key = "envelopes-head") { ReportHeading(stringResource(R.string.cycle_envelopes)) }
+    item(key = "envelopes-head") {
+        SectionHeader(stringResource(R.string.cycle_envelopes)) {
+            JwpTextButton(text = stringResource(R.string.cycle_envelope_add), onClick = { actions.onAddEnvelope(null) })
+        }
+    }
     if (envelopes.isEmpty()) {
         item(key = "envelopes-empty") { Muted(stringResource(R.string.cycle_envelopes_empty)) }
     }
     itemsIndexed(envelopes, key = { _, item -> "envelope-${item.refId}" }) { _, item ->
         ObligationRow(item, onClick = { actions.onEditEnvelope(item.refId) })
     }
-    itemsIndexed(state.suggestions, key = { _, item -> "suggest-${item.categoryId}" }) { _, suggestion ->
-        JwpButton(
-            text = stringResource(R.string.cycle_envelope_suggest, suggestion.name, moneyString(suggestion.amount)),
-            onClick = { actions.onAddEnvelope(suggestion) },
-            kind = ButtonKind.TONAL,
-            modifier = Modifier.fillMaxWidth(),
-        )
+    if (state.suggestions.isNotEmpty()) {
+        item(key = "envelope-suggest") {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                state.suggestions.forEach { suggestion ->
+                    JwpChip(
+                        text = stringResource(R.string.cycle_envelope_suggest, suggestion.name, moneyString(suggestion.amount)),
+                        selected = false,
+                        onClick = { actions.onAddEnvelope(suggestion) },
+                    )
+                }
+            }
+        }
     }
-    item(key = "envelope-add") {
-        JwpButton(
-            text = stringResource(R.string.cycle_envelope_add),
-            onClick = { actions.onAddEnvelope(null) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-
-    if (state.outlook.isNotEmpty()) {
-        item(key = "outlook-head") { ReportHeading(stringResource(R.string.cycle_outlook)) }
-        item(key = "outlook") { OutlookCard(state.outlook) }
-    }
-    item(key = "settings-head") { ReportHeading(stringResource(R.string.cycle_settings)) }
-    item(key = "settings") { PayCycleSettingsCard(overview, onPayDay = viewModel::setPayDay, onLimit = viewModel::setLimit) }
-    item(key = "note") { Muted(stringResource(R.string.cycle_note)) }
 }
 
 /** Chạm khoản nợ / kỳ góp mở chi tiết nợ; khoản từ lịch mở Kế hoạch. */
@@ -134,16 +122,21 @@ private fun OutlookCard(outlook: List<CycleOverview>) {
     val colors = JwpTheme.colors
     ReportCard {
         outlook.forEach { next ->
+            val percent = next.committedPercent?.toInt()
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                    JwpText(text = isoRangeLabel(next.cycle.startDate, next.cycle.lastDate), style = JwpTheme.type.body)
+                    percent?.let {
+                        JwpText(
+                            text = stringResource(if (next.overLimit) R.string.cycle_outlook_over else R.string.cycle_outlook_percent, it),
+                            style = JwpTheme.type.caption,
+                            color = if (next.overLimit) colors.expense else colors.textMuted,
+                        )
+                    }
+                }
                 JwpText(
-                    text = isoRangeLabel(next.cycle.startDate, next.cycle.lastDate),
-                    style = JwpTheme.type.body,
-                    modifier = Modifier.weight(1f),
-                )
-                val percent = next.committedPercent?.toInt()
-                JwpText(
-                    text = moneyString(next.committed) + (percent?.let { " · $it%" } ?: ""),
-                    style = JwpTheme.type.bodyMedium,
+                    text = moneyString(next.committed),
+                    style = JwpTheme.type.bodyStrong,
                     color = if (next.overLimit) colors.expense else colors.text,
                 )
             }

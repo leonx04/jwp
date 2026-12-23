@@ -24,11 +24,14 @@ import com.jwp.app.feature.settings.notifications.readNotificationPrefs
 import com.jwp.app.feature.today.upcoming.loadUpcomingExpenses
 import java.time.ZonedDateTime
 import java.util.Locale
+import uniffi.jwp_core.CreditStatus
 import uniffi.jwp_core.Flow
 import uniffi.jwp_core.Reminder
 
 private const val PREFS = "reminders"
 private const val PREF_NOTIFIED = "notified"
+private const val PREF_CREDIT_NOTIFIED = "credit_notified"
+
 private const val PREF_MORNING_SENT = "morning_sent"
 
 /** Mã thông báo cố định của báo cáo buổi sáng (mỗi ngày một cái, cái mới thay cái cũ). */
@@ -54,6 +57,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             if (prefs.enabled && canNotify() && !NotificationRules.isQuiet(prefs, now.toLocalTime())) {
                 val reminders = container.gateway.query { it.dueReminders() }.filter(prefs::allows)
                 notifyNew(reminders, now)
+                notifyCredits(prefs, now, container.gateway.query { it.creditStatuses() })
                 sendMorningReportIfDue(prefs, now)
                 sendCheckupNoticeIfDue(prefs, now)
             }
@@ -90,7 +94,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle(title)
                 .setContentText(text)
-                .setContentIntent(openApp(notificationId))
+                .setContentIntent(openDue(reminder, notificationId))
                 .setAutoCancel(true)
             // Khoản ước tính phải nhập số thực tế nên không cho "đã trả" ngay trên thông báo
             if (!reminder.isEstimate) {
@@ -101,6 +105,45 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             done += key
         }
         prefs.edit().putStringSet(PREF_NOTIFIED, done).apply()
+    }
+
+    /**
+     * Nhắc thanh toán sao kê thẻ / ví trả sau: 3 ngày, 1 ngày trước hạn, đúng hạn, và mỗi ngày khi quá hạn (nếu bật nhắc quá hạn).
+     * Mỗi thẻ chỉ báo một lần mỗi ngày. Dùng chung công tắc "chi" và "quá hạn" của cài đặt thông báo.
+     */
+    private fun notifyCredits(prefs: NotificationPrefs, now: ZonedDateTime, credits: List<CreditStatus>) {
+        val shared = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val today = now.toLocalDate().toString()
+        val done = shared.getStringSet(PREF_CREDIT_NOTIFIED, emptySet()).orEmpty()
+            .filter { it.startsWith("$today|") }.toMutableSet()
+        val due = NotificationRules.creditsToNotify(prefs, now.hour, today, credits, done)
+        if (due.isEmpty()) return
+        ensureReminderChannel(applicationContext)
+        val manager = applicationContext.getSystemService(NotificationManager::class.java)
+        val money = MoneyFormatter(Locale.getDefault())
+        for (credit in due) {
+            val key = NotificationRules.creditKey(today, credit)
+            val id = "credit-${credit.accountId}".hashCode()
+            val notification = NotificationCompat.Builder(applicationContext, CHANNEL_REMINDERS)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(applicationContext.getString(R.string.plan_credit_row, credit.accountName))
+                .setContentText(
+                    ReminderTiming.message(applicationContext, credit.daysToDue ?: 0L, money.full(credit.remainingDue), estimate = false),
+                )
+                .setContentIntent(
+                    PendingIntent.getActivity(
+                        applicationContext,
+                        id,
+                        com.jwp.app.core.launch.openCreditIntent(applicationContext, credit.accountId),
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                    ),
+                )
+                .setAutoCancel(true)
+                .build()
+            manager.notify(id, notification)
+            done += key
+        }
+        shared.edit().putStringSet(PREF_CREDIT_NOTIFIED, done).apply()
     }
 
     /** Báo cáo buổi sáng: số còn được chi hôm nay và các khoản cần chi đến kỳ lương. */
@@ -154,6 +197,14 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         applicationContext.getSystemService(NotificationManager::class.java).notify(CHECKUP_NOTIFICATION_ID, notification)
         shared.edit().putLong(PREF_CHECKUP_SENT, today).apply()
     }
+
+    /** Chạm thông báo nhắc hạn thì mở thẳng kỳ đó để trả / dời / bỏ qua. */
+    private fun openDue(reminder: Reminder, requestCode: Int): PendingIntent = PendingIntent.getActivity(
+        applicationContext,
+        requestCode,
+        com.jwp.app.core.launch.openDueIntent(applicationContext, reminder.scheduleId, reminder.dueDate),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
 
     private fun openApp(requestCode: Int): PendingIntent = PendingIntent.getActivity(
         applicationContext,

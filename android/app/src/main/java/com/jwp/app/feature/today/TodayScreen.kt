@@ -110,30 +110,21 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
     item(key = "safe", contentType = "safe") { SafeToSpendCard(state.safeToSpend, onOpenPlan) }
     // Thao tác hằng ngày nên đặt ngay dưới số được chi
     item(key = "frequent", contentType = "frequent") { frequent() }
-    state.payCycle?.let { cycle ->
-        item(key = "pay-cycle", contentType = "pay-cycle") { PayCycleCard(cycle, onOpenPayCycle) }
+    // Một thẻ "Sắp tới": kỳ lương (còn tiêu được) ở trên, các khoản cần chi ở dưới
+    item(key = "upcoming", contentType = "upcoming") {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(JwpTheme.colors.surface, RoundedCornerShape(Dimens.RadiusLarge)),
+        ) {
+            state.payCycle?.let { cycle -> PayCycleCard(cycle, onOpenPayCycle, plain = true) }
+            UpcomingExpensesCard(state.upcoming, onOpenPlan, plain = true)
+        }
     }
-    item(key = "upcoming", contentType = "upcoming") { UpcomingExpensesCard(state.upcoming, onOpenPlan) }
     if (state.categorizable >= CATEGORIZE_NUDGE_MIN) {
         item(key = "categorize", contentType = "categorize") { CategorizeNudgeCard(state.categorizable, onOpenCategorize) }
     }
     item(key = "stats", contentType = "stats") { MonthStats(state.monthIncome, state.monthExpense) }
-    item(key = "quick", contentType = "quick") {
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.Gap)) {
-            JwpButton(
-                text = stringResourceCompat(R.string.today_add_expense),
-                onClick = { onAddEntry(EntryKind.EXPENSE) },
-                kind = ButtonKind.TONAL,
-                modifier = Modifier.weight(1f),
-            )
-            JwpButton(
-                text = stringResourceCompat(R.string.today_add_income),
-                onClick = { onAddEntry(EntryKind.INCOME) },
-                kind = ButtonKind.TONAL,
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
     item(key = "scan", contentType = "scan") {
         JwpButton(
             text = stringResourceCompat(R.string.receipt_title),

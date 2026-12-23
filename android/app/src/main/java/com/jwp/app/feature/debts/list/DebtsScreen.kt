@@ -53,16 +53,23 @@ import uniffi.jwp_core.DebtView
 /** Màn Sổ nợ: tổng hợp, danh sách khoản nợ, thêm mới. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DebtsScreen(onBack: () -> Unit, onOpenDebt: (Long) -> Unit, onAddDebt: () -> Unit) {
+fun DebtsScreen(
+    onBack: () -> Unit,
+    onOpenDebt: (Long) -> Unit,
+    onAddDebt: () -> Unit,
+    embedded: Boolean = false,
+    header: LazyListScope.() -> Unit = {},
+) {
     val viewModel = appViewModel(key = "debts") { DebtsViewModel(it.gateway, it.changes) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
 
-    OverlayScaffold(title = stringResource(R.string.debts_title), onBack = onBack) {
+    val body: @Composable () -> Unit = {
         LazyColumn(
-            contentPadding = rememberContentPadding(OVERLAY_BOTTOM_INSET),
+            contentPadding = rememberContentPadding(if (embedded) Dimens.ContentBottomInset else OVERLAY_BOTTOM_INSET),
             verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
         ) {
+            header()
             item(key = "filters") {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     DebtStatusFilter.entries.forEach { option ->
@@ -83,6 +90,7 @@ fun DebtsScreen(onBack: () -> Unit, onOpenDebt: (Long) -> Unit, onAddDebt: () ->
             }
         }
     }
+    if (embedded) body() else OverlayScaffold(title = stringResource(R.string.debts_title), onBack = onBack) { body() }
 }
 
 private fun DebtStatusFilter.labelRes(): Int = when (this) {
@@ -98,14 +106,16 @@ private fun LazyListScope.ready(
     onAddDebt: () -> Unit,
 ) {
     item(key = "summary") { SummaryCard(state.summary) }
+    // Nút thêm nằm ngay đầu: không phải kéo hết danh sách mới thấy
+    item(key = "add") {
+        JwpButton(
+            text = stringResource(R.string.debts_add),
+            onClick = onAddDebt,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
     if (state.suggestions.isNotEmpty()) {
-        item(key = "suggest-head") {
-            JwpText(
-                text = stringResource(R.string.debts_suggestions),
-                style = JwpTheme.type.heading,
-                modifier = Modifier.padding(start = 4.dp, top = 4.dp),
-            )
-        }
+        item(key = "suggest-head") { GroupHeading(stringResource(R.string.debts_suggestions), caption = stringResource(R.string.debts_suggestions_hint)) }
         items(state.suggestions, key = { "sg-${it.transactionId}" }, contentType = { "suggestion" }) { suggestion ->
             SuggestionRow(suggestion, onAdd = { viewModel.adopt(suggestion) }, onDismiss = { viewModel.dismiss(suggestion) })
         }
@@ -113,16 +123,39 @@ private fun LazyListScope.ready(
     if (state.debts.isEmpty()) {
         item(key = "empty") { EmptyState(title = stringResource(R.string.debts_empty)) }
     }
-    items(state.debts.sortedForDisplay(), key = { it.debt.id }, contentType = { "debt" }) { view ->
-        DebtRow(view) { onOpenDebt(view.debt.id) }
+    // Chia theo chiều để một dòng chỉ cần nói tên, hạn và số còn lại; ai nợ ai đã rõ từ tiêu đề nhóm
+    val open = state.debts.filter { it.debt.closedAt == null }
+    val groups = listOf(
+        Triple(R.string.debts_borrowed, open.filter { it.debt.direction == DebtDirection.BORROWED }, false),
+        Triple(R.string.debts_lent, open.filter { it.debt.direction == DebtDirection.LENT }, true),
+    )
+    groups.forEach { (titleRes, list, lent) ->
+        if (list.isEmpty()) return@forEach
+        item(key = "head-$titleRes") {
+            GroupHeading(
+                title = stringResource(titleRes),
+                caption = stringResource(R.string.debts_group_total, list.size, moneyString(list.sumOf { it.outstanding })),
+                tone = if (lent) JwpTheme.colors.income else JwpTheme.colors.expense,
+            )
+        }
+        items(list.sortedForDisplay(), key = { it.debt.id }, contentType = { "debt" }) { view ->
+            DebtRow(view) { onOpenDebt(view.debt.id) }
+        }
     }
-    item(key = "add") {
-        JwpButton(
-            text = stringResource(R.string.debts_add),
-            onClick = onAddDebt,
-            kind = ButtonKind.TONAL,
-            modifier = Modifier.fillMaxWidth(),
-        )
+    val closed = state.debts.filter { it.debt.closedAt != null }
+    if (closed.isNotEmpty()) {
+        item(key = "head-closed") { GroupHeading(stringResource(R.string.debt_closed), caption = closed.size.toString()) }
+        items(closed.sortedForDisplay(), key = { it.debt.id }, contentType = { "debt" }) { view ->
+            DebtRow(view) { onOpenDebt(view.debt.id) }
+        }
+    }
+}
+
+@Composable
+private fun GroupHeading(title: String, caption: String? = null, tone: androidx.compose.ui.graphics.Color = JwpTheme.colors.text) {
+    Column(Modifier.padding(start = 4.dp, top = 8.dp)) {
+        JwpText(text = title, style = JwpTheme.type.heading, color = tone)
+        caption?.let { JwpText(text = it, style = JwpTheme.type.caption, color = JwpTheme.colors.textMuted) }
     }
 }
 
@@ -173,11 +206,7 @@ private fun DebtRow(view: DebtView, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             JwpText(text = debt.personName, style = JwpTheme.type.bodyMedium, maxLines = 1)
             JwpText(
-                text = listOfNotNull(
-                    stringResource(if (lent) R.string.debt_direction_lent else R.string.debt_direction_borrowed),
-                    dueText,
-                    status,
-                ).joinToString(" · "),
+                text = listOfNotNull(dueText, status).joinToString(" · ").ifEmpty { stringResource(R.string.debt_due_none) },
                 style = JwpTheme.type.caption,
                 color = if (view.overdue) colors.expense else colors.textMuted,
                 maxLines = 1,

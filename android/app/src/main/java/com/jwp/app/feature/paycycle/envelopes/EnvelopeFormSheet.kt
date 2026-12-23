@@ -1,5 +1,6 @@
 package com.jwp.app.feature.paycycle.envelopes
 
+import com.jwp.app.ui.components.form.ChoiceField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -44,6 +45,15 @@ fun EnvelopeFormSheet(
     JwpSheet(
         title = stringResource(if (envelopeId == null) R.string.envelope_new else R.string.envelope_edit),
         onClose = onClose,
+        bottomBar = {
+            state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
+            JwpButton(
+                text = stringResource(R.string.envelope_save),
+                onClick = viewModel::save,
+                enabled = state.canSave,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
     ) {
         JwpText(text = stringResource(R.string.envelope_hint), style = JwpTheme.type.caption, color = colors.textMuted)
         JwpTextField(label = stringResource(R.string.envelope_name), value = state.name, onValueChange = viewModel::setName)
@@ -54,27 +64,13 @@ fun EnvelopeFormSheet(
             isAmount = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
         )
-        JwpText(text = stringResource(R.string.envelope_category), style = JwpTheme.type.caption, color = colors.textMuted)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            JwpChip(
-                text = stringResource(R.string.envelope_no_category),
-                selected = state.categoryId == null,
-                onClick = { viewModel.setCategory(null) },
-            )
-            state.categories.forEach { category ->
-                JwpChip(
-                    text = category.displayName(),
-                    selected = state.categoryId == category.id,
-                    onClick = { viewModel.setCategory(category.id) },
-                )
-            }
-        }
-        state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
-        JwpButton(
-            text = stringResource(R.string.envelope_save),
-            onClick = viewModel::save,
-            enabled = state.canSave,
-            modifier = Modifier.fillMaxWidth(),
+        val none = stringResource(R.string.envelope_no_category)
+        ChoiceField(
+            label = stringResource(R.string.envelope_category),
+            selectedText = state.categories.firstOrNull { it.id == state.categoryId }?.displayName() ?: none,
+            options = listOf<Pair<Long?, String>>(null to none) + state.categories.map { it.id to it.displayName() },
+            selected = state.categoryId,
+            onSelect = viewModel::setCategory,
         )
         if (envelopeId != null) {
             JwpButton(

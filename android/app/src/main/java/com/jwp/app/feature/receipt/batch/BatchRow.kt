@@ -44,6 +44,8 @@ data class BatchRow(
     val transactionRef: String? = null,
     val duplicate: DuplicateReason? = null,
     val selected: Boolean = false,
+    /** Không đọc được gì từ ảnh: người dùng tự nhập số tiền. */
+    val unread: Boolean = false,
 )
 
 /**

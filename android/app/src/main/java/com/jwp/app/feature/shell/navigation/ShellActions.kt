@@ -10,6 +10,8 @@ class ShellActions(
     val openSheet: (SheetRequest) -> Unit,
     val openRoute: (Route) -> Unit,
     val showTransactionsTab: () -> Unit,
+    /** Chuyển sang tab Sắp tới; `cycle` = true thì ở chế độ Kỳ lương. */
+    val showPlanTab: (cycle: Boolean) -> Unit,
 )
 
 /** Chạm vào một dòng giao dịch / chuyển tiền thì mở form sửa tương ứng. */

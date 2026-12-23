@@ -28,6 +28,7 @@ fun GlassTopBar(
     title: String,
     hideBalance: Boolean,
     onToggleHideBalance: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = JwpTheme.colors
@@ -41,14 +42,23 @@ fun GlassTopBar(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         JwpText(text = title, style = JwpTheme.type.heading, maxLines = 1)
-        GlassButton(onClick = onToggleHideBalance, modifier = Modifier.size(40.dp)) {
-            JwpIconView(
-                icon = if (hideBalance) JwpIcon.EYE_OFF else JwpIcon.EYE,
-                tint = colors.text,
-                contentDescription = stringResource(
-                    if (hideBalance) R.string.a11y_show_balance else R.string.a11y_hide_balance,
-                ),
-            )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            GlassButton(onClick = onToggleHideBalance, modifier = Modifier.size(40.dp)) {
+                JwpIconView(
+                    icon = if (hideBalance) JwpIcon.EYE_OFF else JwpIcon.EYE,
+                    tint = colors.text,
+                    contentDescription = stringResource(
+                        if (hideBalance) R.string.a11y_show_balance else R.string.a11y_hide_balance,
+                    ),
+                )
+            }
+            GlassButton(onClick = onOpenSettings, modifier = Modifier.size(40.dp)) {
+                JwpIconView(
+                    icon = JwpIcon.SETTINGS,
+                    tint = colors.text,
+                    contentDescription = stringResource(R.string.tab_settings),
+                )
+            }
         }
     }
 }

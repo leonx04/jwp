@@ -54,7 +54,7 @@ class BatchRowActions(
 @Composable
 fun BatchRowCard(row: BatchRow, accounts: List<Account>, defaultAccountId: Long?, enabled: Boolean, actions: BatchRowActions) {
     val colors = JwpTheme.colors
-    var editing by rememberSaveable { mutableStateOf(false) }
+    var editing by rememberSaveable { mutableStateOf(row.unread) }
     val number = stringResource(R.string.batch_image_number, row.index + 1)
 
     Column(
@@ -94,6 +94,9 @@ fun BatchRowCard(row: BatchRow, accounts: List<Account>, defaultAccountId: Long?
                         style = JwpTheme.type.bodyStrong,
                         color = if (amount == null) colors.expense else if (row.kind == EntryKind.INCOME) colors.income else colors.text,
                     )
+                }
+                if (row.unread && row.status == BatchStatus.READY) {
+                    JwpText(text = stringResource(R.string.batch_failed_one), style = JwpTheme.type.caption, color = colors.textMuted)
                 }
                 if (row.status == BatchStatus.SAVED) {
                     JwpText(text = stringResource(R.string.batch_saved_one), style = JwpTheme.type.caption, color = colors.income)

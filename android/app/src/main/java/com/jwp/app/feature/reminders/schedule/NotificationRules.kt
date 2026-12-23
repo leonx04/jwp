@@ -3,9 +3,36 @@ package com.jwp.app.feature.reminders.schedule
 import com.jwp.app.feature.settings.notifications.NotificationPrefs
 import com.jwp.app.ui.components.timefield.parseTimeOrNull
 import java.time.LocalTime
+import uniffi.jwp_core.CreditStatus
 
 /** Quy tắc thuần của thông báo: giờ yên lặng và báo cáo buổi sáng. */
 object NotificationRules {
+
+    /** Báo thẻ trả sau từ giờ này trở đi trong ngày. */
+    const val CREDIT_FROM_HOUR = 9
+
+    /** Báo trước hạn từng này ngày (và đúng hạn); quá hạn thì báo mỗi ngày nếu bật "quá hạn". */
+    private val CREDIT_REMIND_DAYS = setOf(3L, 1L, 0L)
+
+    /** Khoá chống báo trùng: mỗi thẻ, mỗi hạn, mỗi ngày một lần. */
+    fun creditKey(today: String, credit: CreditStatus): String = "$today|${credit.accountId}|${credit.dueDate}"
+
+    /** Các thẻ cần báo lúc [hour] giờ, bỏ những thẻ đã báo hôm nay ([done]). Công tắc "chi" tắt hoặc chưa tới giờ thì rỗng. */
+    fun creditsToNotify(
+        prefs: NotificationPrefs,
+        hour: Int,
+        today: String,
+        credits: List<CreditStatus>,
+        done: Set<String>,
+    ): List<CreditStatus> {
+        if (!prefs.payments || hour < CREDIT_FROM_HOUR) return emptyList()
+        return credits.filter { credit ->
+            val days = credit.daysToDue
+            credit.remainingDue > 0 && days != null &&
+                (days in CREDIT_REMIND_DAYS || (days < 0 && prefs.overdue)) &&
+                creditKey(today, credit) !in done
+        }
+    }
 
     /**
      * Đang trong giờ yên lặng không. Khoảng có thể qua nửa đêm (22:00 → 07:00). Bắt đầu = kết thúc, hoặc

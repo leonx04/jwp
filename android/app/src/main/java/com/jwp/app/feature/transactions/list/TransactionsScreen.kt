@@ -56,6 +56,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, onOpenItem: (TimelineIt
     val advanced by viewModel.advanced.collectAsStateWithLifecycle()
     val period by viewModel.period.collectAsStateWithLifecycle()
     var panelOpen by rememberSaveable { mutableStateOf(false) }
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
     val ready = state as? TransactionsUiState.Ready
 
     LazyColumn(
@@ -78,7 +79,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, onOpenItem: (TimelineIt
         if (ready != null) {
             item(key = "summary", contentType = "summary") { PeriodSummary(ready.income, ready.expense) }
         }
-        item(key = "search", contentType = "search") {
+        if (searchOpen || search.isNotEmpty()) item(key = "search", contentType = "search") {
             JwpTextField(
                 label = stringResource(R.string.tx_search_hint),
                 value = search,
@@ -99,6 +100,11 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, onOpenItem: (TimelineIt
                         onClick = { viewModel.setFilter(option) },
                     )
                 }
+                JwpChip(
+                    text = stringResource(R.string.tx_search_chip),
+                    selected = searchOpen || search.isNotEmpty(),
+                    onClick = { searchOpen = !searchOpen },
+                )
                 val count = advanced.activeCount
                 JwpChip(
                     text = if (count > 0) stringResource(R.string.tx_filter_button_count, count) else stringResource(R.string.tx_filter_button),

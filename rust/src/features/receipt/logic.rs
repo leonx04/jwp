@@ -463,7 +463,7 @@ struct Picked {
 fn pick_amount(all: &[Candidate], row_count: usize) -> Option<Picked> {
     let mut scored: Vec<(Candidate, i32)> = all.iter().filter_map(|c| score(c, row_count).map(|s| (*c, s))).collect();
     if scored.is_empty() {
-        return None;
+        return pick_loose(all);
     }
     // Cùng một số xuất hiện nhiều lần (số lớn ở đầu + dòng "Số tiền") thì chắc chắn hơn
     let values: Vec<i64> = scored.iter().map(|(c, _)| c.value).collect();
@@ -482,6 +482,20 @@ fn pick_amount(all: &[Candidate], row_count: usize) -> Option<Picked> {
         _ => 30,
     };
     Some(Picked { value: best.value, sign, confidence })
+}
+
+/// Phương án cuối khi không số nào có đơn vị, nhãn hay dấu ngăn nghìn: ảnh chỉ ghi trơn "50000". Lấy số trông
+/// giống tiền nhất (đứng riêng một hàng, có dấu +/−, nằm cao trong ảnh) để người dùng chỉ việc soát lại.
+/// Bỏ qua số thuộc số dư, phí, mã giao dịch, số tài khoản, số điện thoại, giờ; độ tin cậy thấp.
+fn pick_loose(all: &[Candidate]) -> Option<Picked> {
+    all.iter()
+        .filter(|c| {
+            c.value >= 1_000
+                && !matches!(c.ctx, Some(Ctx::Balance | Ctx::Words | Ctx::Fee | Ctx::Ref | Ctx::Account | Ctx::Phone | Ctx::Time))
+                && !matches!(c.row_label, Some(Label::Content | Label::ReceiverName | Label::SenderName | Label::Service | Label::Status))
+        })
+        .max_by_key(|c| (i32::from(c.alone) * 2 + i32::from(c.sign.is_some()), std::cmp::Reverse(c.row), c.value))
+        .map(|c| Picked { value: c.value, sign: c.sign, confidence: 20 })
 }
 
 fn pick_fee(all: &[Candidate], rows: &[Row], tags: &[Tagged]) -> Option<i64> {
@@ -826,6 +840,15 @@ Mã giao dịch FT26324123456
 Thời gian 21/11/2026 15:42
 Phí giao dịch Miễn phí
 Số dư 3.500.000 VND";
+
+    #[test]
+    fn bare_number_without_unit_is_still_read_as_amount() {
+        let r = parse("Chuyen khoan\n50000\nAn trua", now());
+        assert_eq!(r.amount, Some(50_000), "{r:?}");
+        assert_eq!(r.counterparty, None);
+        let r = parse("Ma GD 123456789012\nSo du 5000000\n250000", now());
+        assert_eq!(r.amount, Some(250_000), "{r:?}");
+    }
 
     #[test]
     fn reads_a_bank_transfer() {

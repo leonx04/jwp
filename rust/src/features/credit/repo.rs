@@ -1,6 +1,6 @@
 //! Tình trạng ví trả sau / thẻ tín dụng.
 
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{
     logic::{HIGH_UTILIZATION_PERCENT, due_after, last_close, previous_close, utilization_percent},
@@ -9,7 +9,7 @@ use super::{
 use crate::{
     core::{
         calendar::{Date, local_start_ms},
-        error::AppResult,
+        error::{AppError, AppResult},
     },
     features::accounts::{
         model::{Account, AccountKind},
@@ -37,12 +37,61 @@ fn payments_since(conn: &Connection, account_id: i64, from: i64) -> AppResult<i6
     )?)
 }
 
+fn custom_amount(conn: &Connection, account_id: i64, close: Date) -> AppResult<Option<i64>> {
+    Ok(conn
+        .query_row(
+            "SELECT amount FROM credit_statement_overrides WHERE account_id = ?1 AND close_date = ?2",
+            params![account_id, close.to_iso()],
+            |r| r.get(0),
+        )
+        .optional()?)
+}
+
+/// Đặt số phải trả của kỳ sao kê gần nhất do người dùng nhập; `None` để quay về số tính từ giao dịch.
+pub fn set_statement_amount(
+    conn: &Connection,
+    account_id: i64,
+    amount: Option<i64>,
+    today: Date,
+    now_ms: i64,
+) -> AppResult<CreditStatus> {
+    let account = accounts::get(conn, account_id)?;
+    let day = (account.kind == AccountKind::Credit)
+        .then_some(account.statement_day)
+        .flatten()
+        .and_then(|d| u32::try_from(d).ok())
+        .ok_or_else(|| AppError::InvalidInput("not a credit account with statement day".into()))?;
+    let close = last_close(today, day);
+    match amount {
+        Some(value) if value < 0 => {
+            return Err(AppError::InvalidInput("amount must not be negative".into()));
+        }
+        Some(value) => {
+            conn.execute(
+                "INSERT INTO credit_statement_overrides (account_id, close_date, amount, updated_at)
+                 VALUES (?1, ?2, ?3, ?4)
+                 ON CONFLICT (account_id, close_date) DO UPDATE SET
+                    amount = excluded.amount, updated_at = excluded.updated_at",
+                params![account_id, close.to_iso(), value, now_ms],
+            )?;
+        }
+        None => {
+            conn.execute(
+                "DELETE FROM credit_statement_overrides WHERE account_id = ?1 AND close_date = ?2",
+                params![account_id, close.to_iso()],
+            )?;
+        }
+    }
+    status_of(conn, &account, today)
+}
+
 fn status_of(conn: &Connection, account: &Account, today: Date) -> AppResult<CreditStatus> {
     let owed = (-account.balance).max(0);
     let percent = utilization_percent(owed, account.credit_limit);
     let statement_day = account.statement_day.and_then(|d| u32::try_from(d).ok());
     let due_day = account.due_day.and_then(|d| u32::try_from(d).ok());
 
+    let mut statement_is_custom = false;
     let (close, statement_amount, paid) = match statement_day {
         Some(day) => {
             let close = last_close(today, day);
@@ -50,7 +99,11 @@ fn status_of(conn: &Connection, account: &Account, today: Date) -> AppResult<Cre
             // Kỳ sao kê: sau ngày chốt trước đến hết ngày chốt này
             let from = local_start_ms(prev.add_days(1));
             let to = local_start_ms(close.add_days(1));
-            let amount = net_charges(conn, account.id, from, to)?.max(0);
+            let mut amount = net_charges(conn, account.id, from, to)?.max(0);
+            if let Some(custom) = custom_amount(conn, account.id, close)? {
+                amount = custom;
+                statement_is_custom = true;
+            }
             (Some(close), amount, payments_since(conn, account.id, to)?)
         }
         None => (None, 0, 0),
@@ -67,6 +120,7 @@ fn status_of(conn: &Connection, account: &Account, today: Date) -> AppResult<Cre
         high_utilization: percent.is_some_and(|p| p >= HIGH_UTILIZATION_PERCENT),
         statement_close_date: close.map(Date::to_iso),
         statement_amount,
+        statement_is_custom,
         paid_since_close: paid,
         remaining_due,
         due_date: due.map(Date::to_iso),
@@ -131,6 +185,29 @@ mod tests {
             params![kind, amount, at],
         )
         .unwrap();
+    }
+
+    #[test]
+    fn custom_statement_amount_replaces_computed_and_can_be_cleared() {
+        let conn = setup();
+        spend(&conn, "expense", 2_000_000, ms(2026, 11, 1));
+        let s = set_statement_amount(&conn, 1, Some(2_500_000), TODAY, 5).unwrap();
+        assert_eq!(
+            (s.statement_amount, s.remaining_due, s.statement_is_custom),
+            (2_500_000, 2_500_000, true)
+        );
+        // Trả một phần: vẫn trừ vào số tự nhập
+        conn.execute(
+            "INSERT INTO transfers (from_account_id, to_account_id, amount, occurred_at, created_at, updated_at)
+             VALUES (2, 1, 1000000, ?1, 1, 1)",
+            params![ms(2026, 11, 22)],
+        )
+        .unwrap();
+        assert_eq!(statuses(&conn, TODAY).unwrap()[0].remaining_due, 1_500_000);
+        let back = set_statement_amount(&conn, 1, None, TODAY, 6).unwrap();
+        assert_eq!((back.statement_amount, back.statement_is_custom), (2_000_000, false));
+        assert!(set_statement_amount(&conn, 1, Some(-1), TODAY, 7).is_err());
+        assert!(set_statement_amount(&conn, 2, Some(1), TODAY, 7).is_err());
     }
 
     #[test]

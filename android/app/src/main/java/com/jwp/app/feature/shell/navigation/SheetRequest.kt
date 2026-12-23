@@ -29,6 +29,9 @@ sealed interface SheetRequest {
     /** Thao tác với một kỳ của lịch: đã trả, bỏ qua, dời ngày, hoàn tác. */
     data class ScheduledItemAction(val scheduleId: Long, val dueDate: String) : SheetRequest
 
+    /** Sửa số phải trả của kỳ sao kê gần nhất của một thẻ / ví trả sau. */
+    data class CreditStatement(val accountId: Long) : SheetRequest
+
     /** Thêm khoản nợ mới. */
     data object DebtForm : SheetRequest
 

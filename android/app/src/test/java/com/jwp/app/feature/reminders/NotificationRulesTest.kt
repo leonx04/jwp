@@ -61,3 +61,63 @@ class NotificationRulesTest {
         assertFalse(NotificationRules.morningDue(morning(time = "xx"), t(9), "2026-11-21", null))
     }
 }
+
+class CreditNotifyTest {
+    private fun credit(id: Long = 1, days: Long? = 3, remaining: Long = 500_000, due: String? = "2026-12-26") =
+        uniffi.jwp_core.CreditStatus(
+            accountId = id, accountName = "Thẻ", owed = remaining, creditLimit = null, available = null,
+            utilizationPercent = null, highUtilization = false, statementCloseDate = null,
+            statementAmount = remaining, statementIsCustom = false, paidSinceClose = 0,
+            remainingDue = remaining, dueDate = due, daysToDue = days,
+        )
+
+    private fun pick(
+        credits: List<uniffi.jwp_core.CreditStatus>,
+        prefs: NotificationPrefs = NotificationPrefs(),
+        hour: Int = 10,
+        done: Set<String> = emptySet(),
+    ) = NotificationRules.creditsToNotify(prefs, hour, "2026-12-23", credits, done)
+
+    @Test
+    fun remindsAtThreeOneAndZeroDaysOnly() {
+        val out = pick(listOf(credit(1, 3), credit(2, 2), credit(3, 1), credit(4, 0), credit(5, 4)))
+        org.junit.Assert.assertEquals(listOf(1L, 3L, 4L), out.map { it.accountId })
+    }
+
+    @Test
+    fun overdueFollowsOverdueSwitch() {
+        assertTrue(pick(listOf(credit(days = -2))).isNotEmpty())
+        assertTrue(pick(listOf(credit(days = -2)), NotificationPrefs(overdue = false)).isEmpty())
+    }
+
+    @Test
+    fun skipsPaidOrNoDueDateCredits() {
+        assertTrue(pick(listOf(credit(remaining = 0), credit(days = null, due = null))).isEmpty())
+    }
+
+    @Test
+    fun waitsUntilNineAndRespectsPaymentsSwitch() {
+        assertTrue(pick(listOf(credit()), hour = 8).isEmpty())
+        assertTrue(pick(listOf(credit()), NotificationPrefs(payments = false)).isEmpty())
+    }
+
+    @Test
+    fun doesNotRepeatWithinTheSameDay() {
+        val c = credit()
+        val key = NotificationRules.creditKey("2026-12-23", c)
+        assertTrue(pick(listOf(c), done = setOf(key)).isEmpty())
+        assertTrue(pick(listOf(c), done = setOf(NotificationRules.creditKey("2026-12-22", c))).isNotEmpty())
+    }
+}
+
+class CalendarGridTest {
+    @Test
+    fun gridShapeStartsOnMonday() {
+        // 2026-12-01 là Thứ Ba → lệch 1 ô; 31 ngày + 1 = 32 ô → 5 hàng
+        org.junit.Assert.assertEquals(1 to 5, com.jwp.app.feature.plan.calendar.monthGridShape(java.time.YearMonth.of(2026, 12)))
+        // 2026-02 bắt đầu Chủ Nhật → lệch 6; 28 + 6 = 34 ô → 5 hàng
+        org.junit.Assert.assertEquals(6 to 5, com.jwp.app.feature.plan.calendar.monthGridShape(java.time.YearMonth.of(2026, 2)))
+        // 2026-06 bắt đầu Thứ Hai → lệch 0; 30 ngày → 5 hàng
+        org.junit.Assert.assertEquals(0 to 5, com.jwp.app.feature.plan.calendar.monthGridShape(java.time.YearMonth.of(2026, 6)))
+    }
+}

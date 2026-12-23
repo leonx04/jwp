@@ -31,13 +31,13 @@ private const val MAX_ROWS = 5
  * kèm tổng. Chạm để mở màn Kế hoạch (nơi thanh toán, bỏ qua, dời ngày).
  */
 @Composable
-fun UpcomingExpensesCard(upcoming: UpcomingExpenses, onOpenPlan: () -> Unit) {
+fun UpcomingExpensesCard(upcoming: UpcomingExpenses, onOpenPlan: () -> Unit, plain: Boolean = false) {
     val colors = JwpTheme.colors
     val until = parseIso(upcoming.untilDate)?.let { LocalDateFormatter.current.day(it) }.orEmpty()
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.surface, RoundedCornerShape(Dimens.RadiusLarge))
+            .then(if (plain) Modifier else Modifier.background(colors.surface, RoundedCornerShape(Dimens.RadiusLarge)))
             .clickable(role = Role.Button, onClick = onOpenPlan)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),

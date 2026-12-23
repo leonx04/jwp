@@ -59,17 +59,14 @@ private fun ThemeMode.labelRes(): Int = when (this) {
 @Composable
 fun SettingsScreen(
     viewModel: PreferencesViewModel,
+    bottomInset: androidx.compose.ui.unit.Dp,
     onOpenCategories: () -> Unit,
     onOpenTags: () -> Unit,
-    onOpenPlan: () -> Unit,
-    onOpenDebts: () -> Unit,
     onOpenLoan: () -> Unit,
     onOpenDataCheck: () -> Unit,
     onOpenCategorize: () -> Unit,
     onOpenCheckup: () -> Unit,
-    onOpenPayCycle: () -> Unit,
     onOpenBackup: () -> Unit,
-    onOpenGoals: () -> Unit,
     onOpenSalary: () -> Unit,
     onOpenTet: () -> Unit,
     onOpenFuelStats: () -> Unit,
@@ -80,20 +77,20 @@ fun SettingsScreen(
     var language by remember { mutableStateOf(AppLanguages.current(context)) }
 
     LazyColumn(
-        contentPadding = rememberContentPadding(),
+        contentPadding = rememberContentPadding(bottomInset),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "data") {
             SettingsGroup(title = stringResource(R.string.settings_data)) {
                 NavigationRow(
-                    title = stringResource(R.string.cycle_title),
-                    hint = stringResource(R.string.cycle_settings_hint),
-                    onClick = onOpenPayCycle,
+                    title = stringResource(R.string.categories_title),
+                    hint = stringResource(R.string.categories_hint),
+                    onClick = onOpenCategories,
                 )
                 NavigationRow(
-                    title = stringResource(R.string.checkup_title),
-                    hint = stringResource(R.string.checkup_settings_hint),
-                    onClick = onOpenCheckup,
+                    title = stringResource(R.string.tags_title),
+                    hint = stringResource(R.string.tags_hint),
+                    onClick = onOpenTags,
                 )
                 NavigationRow(
                     title = stringResource(R.string.categorize_title),
@@ -101,38 +98,28 @@ fun SettingsScreen(
                     onClick = onOpenCategorize,
                 )
                 NavigationRow(
-                    title = stringResource(R.string.categories_title),
-                    hint = stringResource(R.string.categories_hint),
-                    onClick = onOpenCategories,
+                    title = stringResource(R.string.checkup_title),
+                    hint = stringResource(R.string.checkup_settings_hint),
+                    onClick = onOpenCheckup,
                 )
                 NavigationRow(
-                    title = stringResource(R.string.plan_title),
-                    hint = stringResource(R.string.plan_hint),
-                    onClick = onOpenPlan,
+                    title = stringResource(R.string.datacheck_title),
+                    hint = stringResource(R.string.datacheck_hint),
+                    onClick = onOpenDataCheck,
                 )
                 NavigationRow(
-                    title = stringResource(R.string.tags_title),
-                    hint = stringResource(R.string.tags_hint),
-                    onClick = onOpenTags,
+                    title = stringResource(R.string.backup_title),
+                    hint = stringResource(R.string.backup_hint),
+                    onClick = onOpenBackup,
                 )
             }
         }
         item(key = "tools") {
             SettingsGroup(title = stringResource(R.string.tools_group)) {
                 NavigationRow(
-                    title = stringResource(R.string.debts_title),
-                    hint = stringResource(R.string.debts_hint),
-                    onClick = onOpenDebts,
-                )
-                NavigationRow(
                     title = stringResource(R.string.loan_title),
                     hint = stringResource(R.string.loan_hint),
                     onClick = onOpenLoan,
-                )
-                NavigationRow(
-                    title = stringResource(R.string.goals_title),
-                    hint = stringResource(R.string.goals_hint),
-                    onClick = onOpenGoals,
                 )
                 NavigationRow(
                     title = stringResource(R.string.salary_title),
@@ -153,16 +140,6 @@ fun SettingsScreen(
                     title = stringResource(R.string.fuel_stats_title),
                     hint = stringResource(R.string.fuel_stats_hint),
                     onClick = onOpenFuelStats,
-                )
-                NavigationRow(
-                    title = stringResource(R.string.backup_title),
-                    hint = stringResource(R.string.backup_hint),
-                    onClick = onOpenBackup,
-                )
-                NavigationRow(
-                    title = stringResource(R.string.datacheck_title),
-                    hint = stringResource(R.string.datacheck_hint),
-                    onClick = onOpenDataCheck,
                 )
             }
         }
@@ -251,6 +228,7 @@ fun SettingsScreen(
                     onCheckedChange = { viewModel.setNotifications(n.copy(enabled = it)) },
                 )
                 if (n.enabled) {
+                    SubHeading(stringResource(R.string.settings_notify_group_pay))
                     SwitchRow(
                         title = stringResource(R.string.settings_notify_payments),
                         hint = stringResource(R.string.settings_notify_payments_hint),
@@ -269,6 +247,7 @@ fun SettingsScreen(
                         checked = n.overdue,
                         onCheckedChange = { viewModel.setNotifications(n.copy(overdue = it)) },
                     )
+                    SubHeading(stringResource(R.string.settings_notify_group_report))
                     SwitchRow(
                         title = stringResource(R.string.settings_notify_morning),
                         hint = stringResource(R.string.settings_notify_morning_hint),
@@ -289,6 +268,7 @@ fun SettingsScreen(
                         checked = n.reconcile,
                         onCheckedChange = { viewModel.setNotifications(n.copy(reconcile = it)) },
                     )
+                    SubHeading(stringResource(R.string.settings_notify_group_quiet))
                     SwitchRow(
                         title = stringResource(R.string.settings_notify_quiet),
                         hint = stringResource(R.string.settings_notify_quiet_hint),
@@ -417,4 +397,15 @@ private fun JwpSwitch(checked: Boolean) {
     ) {
         Box(Modifier.size(26.dp).background(androidx.compose.ui.graphics.Color.White, CircleShape))
     }
+}
+
+/** Nhãn nhỏ chia nhóm công tắc trong một khối cài đặt. */
+@Composable
+private fun SubHeading(text: String) {
+    JwpText(
+        text = text,
+        style = JwpTheme.type.label,
+        color = JwpTheme.colors.textMuted,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+    )
 }

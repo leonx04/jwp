@@ -463,16 +463,60 @@ pub fn reschedule(
 ) -> AppResult<()> {
     let schedule = get(conn, schedule_id)?;
     let ov = require_occurrence(conn, &schedule, due)?;
-    if ov.is_some_and(|o| o.status == OccurrenceStatus::Paid) {
+    if ov
+        .as_ref()
+        .is_some_and(|o| o.status == OccurrenceStatus::Paid)
+    {
         return Err(AppError::InvalidInput("already paid".into()));
     }
+    // Dời ngày không làm mất số tiền đã sửa cho kỳ này
+    let amount = ov.and_then(|o| o.amount);
     upsert_override(
         conn,
         schedule_id,
         due,
         OccurrenceStatus::Rescheduled,
         Some(new_date),
+        amount,
         None,
+        now_ms,
+    )
+}
+
+/// Sửa số tiền của riêng một kỳ chưa xử lý (không đổi số của cả lịch). Giữ nguyên ngày đã dời.
+/// Số trùng với số của lịch thì bỏ ghi đè (kỳ trở lại bình thường nếu cũng chưa dời ngày).
+pub fn set_amount(
+    conn: &Connection,
+    schedule_id: i64,
+    due: Date,
+    amount: i64,
+    now_ms: i64,
+) -> AppResult<()> {
+    if amount <= 0 {
+        return Err(AppError::InvalidInput("amount must be positive".into()));
+    }
+    let schedule = get(conn, schedule_id)?;
+    let ov = require_occurrence(conn, &schedule, due)?;
+    if let Some(o) = &ov
+        && o.status != OccurrenceStatus::Rescheduled
+    {
+        return Err(AppError::InvalidInput("occurrence already handled".into()));
+    }
+    let new_date = ov.and_then(|o| o.new_date);
+    if amount == schedule.amount && new_date.is_none() {
+        conn.execute(
+            "DELETE FROM schedule_occurrences WHERE schedule_id = ?1 AND due_date = ?2",
+            params![schedule_id, due.to_iso()],
+        )?;
+        return Ok(());
+    }
+    upsert_override(
+        conn,
+        schedule_id,
+        due,
+        OccurrenceStatus::Rescheduled,
+        new_date,
+        Some(amount),
         None,
         now_ms,
     )
@@ -508,7 +552,11 @@ pub fn auto_post_due(conn: &Connection, today: Date, now_ms: i64) -> AppResult<u
         let rule = rule_of(&schedule)?;
         let overrides = overrides_of(conn, schedule.id)?;
         for due in recurrence::generate(&rule, from, today) {
-            if overrides.contains_key(&due) {
+            // Chỉ sửa số tiền (chưa dời ngày) vẫn là kỳ chưa xử lý
+            let pending = overrides.get(&due).is_none_or(|o| {
+                o.status == OccurrenceStatus::Rescheduled && o.new_date.is_none()
+            });
+            if !pending {
                 continue;
             }
             let at = local_start_ms(due) + AUTO_POST_HOUR_MS;
@@ -745,6 +793,50 @@ mod tests {
             "not_found"
         );
         assert_eq!(balance(&conn), 0);
+    }
+
+    #[test]
+    fn set_amount_changes_one_occurrence_and_survives_move() {
+        let conn = setup();
+        let s = make(&conn, &monthly("Tiền nhà", 5_000_000, "2026-11-05"));
+        set_amount(&conn, s.id, d(2026, 11, 5), 6_000_000, 10).unwrap();
+        let items = scheduled_items(&conn, d(2026, 11, 1), d(2026, 12, 31), false).unwrap();
+        assert_eq!(
+            items.iter().map(|i| i.amount).collect::<Vec<_>>(),
+            [6_000_000, 5_000_000]
+        );
+        assert!(items.iter().all(|i| i.state == ItemState::Pending));
+
+        reschedule(&conn, s.id, d(2026, 11, 5), d(2026, 11, 9), 11).unwrap();
+        let moved = scheduled_items(&conn, d(2026, 11, 1), d(2026, 11, 30), false).unwrap();
+        assert_eq!((moved[0].date.as_str(), moved[0].amount), ("2026-11-09", 6_000_000));
+
+        // Số trùng số của lịch và chưa dời ngày: bỏ ghi đè
+        set_amount(&conn, s.id, d(2026, 12, 5), 5_000_000, 12).unwrap();
+        let count: i64 = conn
+            .query_row("SELECT COUNT(*) FROM schedule_occurrences", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(count, 1);
+
+        assert!(set_amount(&conn, s.id, d(2026, 12, 5), 0, 13).is_err());
+        let at = local_start_ms(d(2026, 11, 9));
+        pay(&conn, s.id, d(2026, 11, 5), None, at, 14).unwrap();
+        assert!(set_amount(&conn, s.id, d(2026, 11, 5), 7_000_000, 15).is_err());
+    }
+
+    #[test]
+    fn amount_override_still_auto_posts() {
+        let conn = setup();
+        let mut input = monthly("Lương", 10_000_000, "2026-11-05");
+        input.auto_post = true;
+        let s = make(&conn, &input);
+        set_amount(&conn, s.id, d(2026, 11, 5), 12_000_000, 10).unwrap();
+        let posted = auto_post_due(&conn, d(2026, 11, 6), 20).unwrap();
+        assert_eq!(posted, 1);
+        let amount: i64 = conn
+            .query_row("SELECT amount FROM transactions", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(amount, 12_000_000);
     }
 
     #[test]

@@ -44,6 +44,10 @@ data class DebtDetailState(
     val accounts: List<Account> = emptyList(),
     /** Loại lần ghi đang soạn. */
     val kind: DebtRecordType = DebtRecordType.REPAY,
+    /** Đang mở ô nhập một lần ghi (sau khi chọn Trả bớt / Vay thêm / Cộng lãi). */
+    val composing: Boolean = false,
+    /** Lần ghi vừa bấm xoá một lần; bấm lần hai mới xoá thật. */
+    val confirmingRecordId: Long? = null,
     val amountText: String = "",
     val accountId: Long? = null,
     val loading: Boolean = true,
@@ -78,12 +82,6 @@ class DebtDetailViewModel(
                         detail = detail,
                         plan = plan,
                         accounts = accounts,
-                        // Mặc định tiền trả bằng số còn nợ để trả một lần là xong
-                        amountText = if (it.amountText.isEmpty() && it.kind == DebtRecordType.REPAY) {
-                            detail.view.outstanding.takeIf { v -> v > 0 }?.toString().orEmpty()
-                        } else {
-                            it.amountText
-                        },
                         loading = false,
                     )
                 }
@@ -95,14 +93,19 @@ class DebtDetailViewModel(
         }
     }
 
-    fun setKind(value: DebtRecordType) = _state.update { it.copy(kind = value, errorRes = null) }
+    /** Mở ô nhập cho một loại lần ghi; số tiền luôn bắt đầu trống để không ghi nhầm cả khoản. */
+    fun startRecord(value: DebtRecordType) =
+        _state.update { it.copy(kind = value, composing = true, amountText = "", errorRes = null) }
+
+    fun cancelRecord() = _state.update { it.copy(composing = false, amountText = "", errorRes = null) }
+
     fun setAmount(value: String) = _state.update { it.copy(amountText = value, errorRes = null) }
     fun setAccount(id: Long?) = _state.update { it.copy(accountId = id) }
 
     /** Ghi một lần trả bớt / vay thêm / cộng lãi. */
     fun addRecord() {
         val s = _state.value
-        act {
+        act(onDone = { _state.update { it.copy(composing = false, amountText = "") } }) {
             it.addDebtRecord(
                 DebtRecordInput(
                     debtId = debtId,
@@ -114,7 +117,6 @@ class DebtDetailViewModel(
                 ),
             )
         }
-        _state.update { it.copy(amountText = "") }
     }
 
     /** Mở ô soạn kế hoạch trả góp; có sẵn kế hoạch thì điền lại giá trị cũ. */
@@ -164,7 +166,14 @@ class DebtDetailViewModel(
 
     fun clearPlan() = act { it.clearDebtPlan(debtId) }
 
-    fun deleteRecord(recordId: Long) = act { it.deleteDebtRecord(recordId) }
+    /** Xoá một lần ghi cần chạm hai lần để khỏi xoá nhầm. */
+    fun deleteRecord(recordId: Long) {
+        if (_state.value.confirmingRecordId != recordId) {
+            _state.update { it.copy(confirmingRecordId = recordId) }
+            return
+        }
+        act { it.deleteDebtRecord(recordId) }
+    }
 
     fun deleteDebt() {
         val s = _state.value
@@ -176,7 +185,7 @@ class DebtDetailViewModel(
         act(afterDelete = true) { it.deleteDebt(debtId) }
     }
 
-    private fun act(afterDelete: Boolean = false, block: (JwpCore) -> Unit) {
+    private fun act(afterDelete: Boolean = false, onDone: (() -> Unit)? = null, block: (JwpCore) -> Unit) {
         if (_state.value.working) return
         _state.update { it.copy(working = true, errorRes = null) }
         viewModelScope.launch {
@@ -185,7 +194,8 @@ class DebtDetailViewModel(
                 if (afterDelete) {
                     _state.update { it.copy(working = false, deleted = true) }
                 } else {
-                    _state.update { it.copy(working = false, confirmingDelete = false) }
+                    _state.update { it.copy(working = false, confirmingDelete = false, confirmingRecordId = null) }
+                    onDone?.invoke()
                     reload()
                 }
             } catch (e: CancellationException) {

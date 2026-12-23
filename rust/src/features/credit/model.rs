@@ -16,6 +16,8 @@ pub struct CreditStatus {
     pub statement_close_date: Option<String>,
     /// Số phát sinh trong kỳ sao kê gần nhất (chi − thu).
     pub statement_amount: i64,
+    /// `statement_amount` là số người dùng tự nhập, không phải số tính từ giao dịch.
+    pub statement_is_custom: bool,
     /// Đã trả (chuyển vào ví) kể từ ngày chốt.
     pub paid_since_close: i64,
     /// Còn phải trả của kỳ sao kê = `statement_amount - paid_since_close` (không âm).

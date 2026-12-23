@@ -113,6 +113,7 @@ class UpcomingExpensesTest {
         highUtilization = false,
         statementCloseDate = null,
         statementAmount = remaining,
+        statementIsCustom = false,
         paidSinceClose = 0L,
         remainingDue = remaining,
         dueDate = due,

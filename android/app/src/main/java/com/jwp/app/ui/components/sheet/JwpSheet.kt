@@ -58,6 +58,8 @@ private const val SHEET_TINT_ALPHA = 0.96f
 fun JwpSheet(
     title: String,
     onClose: () -> Unit,
+    /** Thanh hành động dính đáy (nút Lưu...), luôn thấy dù nội dung cuộn dài. */
+    bottomBar: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     var visible by remember { mutableStateOf(false) }
@@ -129,11 +131,18 @@ fun JwpSheet(
                 }
                 Column(
                     Modifier
+                        .weight(1f, fill = false)
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 20.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     content()
+                }
+                bottomBar?.let {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) { it() }
                 }
             }
         }

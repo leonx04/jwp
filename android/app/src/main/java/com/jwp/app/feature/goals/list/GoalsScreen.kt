@@ -37,17 +37,24 @@ import uniffi.jwp_core.GoalView
 
 /** Màn Mục tiêu tiết kiệm: tiến độ từng mục tiêu, số cần góp mỗi tháng. */
 @Composable
-fun GoalsScreen(onBack: () -> Unit, onOpenGoal: (Long) -> Unit, onAddGoal: () -> Unit) {
+fun GoalsScreen(
+    onBack: () -> Unit,
+    onOpenGoal: (Long) -> Unit,
+    onAddGoal: () -> Unit,
+    embedded: Boolean = false,
+    header: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {},
+) {
     val viewModel = appViewModel(key = "goals") { GoalsViewModel(it.gateway, it.changes) }
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    OverlayScaffold(title = stringResource(R.string.goals_title), onBack = onBack) {
+    val body: @Composable () -> Unit = {
         val celebrate = (state as? GoalsUiState.Ready)?.justCompleted
         ConfettiBurst(trigger = celebrate)
         LazyColumn(
-            contentPadding = rememberContentPadding(OVERLAY_BOTTOM_INSET),
+            contentPadding = rememberContentPadding(if (embedded) Dimens.ContentBottomInset else OVERLAY_BOTTOM_INSET),
             verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
         ) {
+            header()
             when (val current = state) {
                 GoalsUiState.Loading -> item(key = "loading") { LoadingState() }
                 is GoalsUiState.Failure -> item(key = "error") {
@@ -82,6 +89,7 @@ fun GoalsScreen(onBack: () -> Unit, onOpenGoal: (Long) -> Unit, onAddGoal: () ->
             }
         }
     }
+    if (embedded) body() else OverlayScaffold(title = stringResource(R.string.goals_title), onBack = onBack) { body() }
 }
 
 @Composable

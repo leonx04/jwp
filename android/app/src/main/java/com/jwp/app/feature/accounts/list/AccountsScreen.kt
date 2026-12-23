@@ -51,6 +51,7 @@ fun AccountsScreen(
     viewModel: AccountsViewModel,
     onAddAccount: () -> Unit,
     onOpenAccount: (Long) -> Unit,
+    header: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var reordering by remember { mutableStateOf(false) }
@@ -60,6 +61,7 @@ fun AccountsScreen(
         contentPadding = rememberContentPadding(),
         verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
     ) {
+        header()
         when (val current = state) {
             AccountsUiState.Loading -> item(key = "loading") { LoadingState() }
             is AccountsUiState.Failure -> item(key = "error") {

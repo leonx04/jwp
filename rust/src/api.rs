@@ -510,6 +510,22 @@ impl JwpCore {
         )
     }
 
+    /// Sửa số tiền của riêng một kỳ chưa xử lý (không đổi số của cả lịch).
+    pub fn set_scheduled_amount(
+        &self,
+        schedule_id: i64,
+        due_date: String,
+        amount: i64,
+    ) -> AppResult<()> {
+        schedules::set_amount(
+            &*self.state.db()?,
+            schedule_id,
+            parse_date(&due_date)?,
+            amount,
+            self.state.now_ms(),
+        )
+    }
+
     pub fn undo_scheduled(&self, schedule_id: i64, due_date: String) -> AppResult<()> {
         schedules::undo(&*self.state.db()?, schedule_id, parse_date(&due_date)?)
     }
@@ -627,6 +643,16 @@ impl JwpCore {
     /// Tình trạng sao kê, hạn thanh toán và mức dùng hạn mức của các ví trả sau.
     pub fn credit_statuses(&self) -> AppResult<Vec<CreditStatus>> {
         credit::statuses(&*self.state.db()?, self.today())
+    }
+
+    /// Tự nhập số phải trả của kỳ sao kê gần nhất; `None` để quay về số tính từ giao dịch.
+    pub fn set_credit_statement_amount(
+        &self,
+        account_id: i64,
+        amount: Option<i64>,
+    ) -> AppResult<CreditStatus> {
+        let now = self.state.now_ms();
+        credit::set_statement_amount(&*self.state.db()?, account_id, amount, self.today(), now)
     }
 
     // ---- Sao lưu, khôi phục, xuất file ----

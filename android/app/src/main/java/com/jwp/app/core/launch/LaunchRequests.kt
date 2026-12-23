@@ -16,6 +16,11 @@ private const val ACTION_QUICK_ENTRY = "com.jwp.app.action.QUICK_ENTRY"
 private const val ACTION_ADD_EXPENSE = "com.jwp.app.action.ADD_EXPENSE"
 private const val ACTION_SCAN_LATEST = "com.jwp.app.action.SCAN_LATEST"
 
+private const val ACTION_OPEN_DUE = "com.jwp.app.action.OPEN_DUE"
+private const val ACTION_OPEN_CREDIT = "com.jwp.app.action.OPEN_CREDIT"
+private const val EXTRA_CREDIT_ACCOUNT = "credit_account"
+private const val EXTRA_SCHEDULE = "schedule_id"
+private const val EXTRA_DUE_DATE = "due_date"
 private const val EXTRA_TITLE = "title"
 private const val EXTRA_AMOUNT = "amount"
 private const val EXTRA_ACCOUNT = "account"
@@ -31,9 +36,30 @@ sealed interface LaunchRequest {
     /** Quét ảnh chụp màn hình mới nhất, không có thì mở màn quét (lối tắt). */
     data object ScanLatest : LaunchRequest
 
+    /** Mở thẳng một kỳ phải trả (chạm vào thông báo nhắc hạn). */
+    data class OpenDue(val scheduleId: Long, val dueDate: String) : LaunchRequest
+
+    /** Mở thẳng kỳ sao kê của một thẻ / ví trả sau (chạm vào thông báo nhắc hạn thẻ). */
+    data class OpenCredit(val accountId: Long) : LaunchRequest
+
     /** Ảnh được chia sẻ từ app khác. */
     data class SharedImages(val uris: List<String>) : LaunchRequest
 }
+
+/** Intent mở app thẳng vào kỳ phải trả của một lịch (dùng cho thông báo nhắc hạn). */
+fun openDueIntent(context: Context, scheduleId: Long, dueDate: String): Intent =
+    Intent(context, MainActivity::class.java)
+        .setAction(ACTION_OPEN_DUE)
+        .putExtra(EXTRA_SCHEDULE, scheduleId)
+        .putExtra(EXTRA_DUE_DATE, dueDate)
+        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+/** Intent mở app thẳng vào kỳ sao kê của một thẻ / ví trả sau. */
+fun openCreditIntent(context: Context, accountId: Long): Intent =
+    Intent(context, MainActivity::class.java)
+        .setAction(ACTION_OPEN_CREDIT)
+        .putExtra(EXTRA_CREDIT_ACCOUNT, accountId)
+        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
 /** Intent mở app thẳng vào form chi đã điền sẵn (dùng cho nút trên widget). */
 fun quickEntryIntent(context: Context, title: String, amount: Long, accountId: Long): Intent =
@@ -71,8 +97,16 @@ class LaunchRequests {
         ACTION_QUICK_ENTRY -> LaunchRequest.Entry(prefillOf(intent))
         ACTION_ADD_EXPENSE -> LaunchRequest.AddExpense
         ACTION_SCAN_LATEST -> LaunchRequest.ScanLatest
+        ACTION_OPEN_DUE -> openDue(intent)
+        ACTION_OPEN_CREDIT -> intent.getLongExtra(EXTRA_CREDIT_ACCOUNT, 0L).takeIf { it > 0 }?.let(LaunchRequest::OpenCredit)
         Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> sharedImages(intent, ownPackage)
         else -> null
+    }
+
+    private fun openDue(intent: Intent): LaunchRequest? {
+        val schedule = intent.getLongExtra(EXTRA_SCHEDULE, 0L)
+        val due = intent.getStringExtra(EXTRA_DUE_DATE).orEmpty()
+        return if (schedule > 0 && due.isNotBlank()) LaunchRequest.OpenDue(schedule, due) else null
     }
 
     private fun sharedImages(intent: Intent, ownPackage: String): LaunchRequest? {

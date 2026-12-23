@@ -74,8 +74,9 @@ data class EntryFormState(
             EntryKind.TRANSFER -> null
         }
 
-    /** Ví nguồn đang chọn; mặc định là ví đầu tiên. */
-    val effectiveAccountId: Long? get() = accountId ?: accounts.firstOrNull()?.id
+    /** Ví nguồn đang chọn; mặc định là ví đầu tiên (không trùng ví nhận đã định sẵn, vd. khi trả sao kê). */
+    val effectiveAccountId: Long?
+        get() = accountId ?: accounts.firstOrNull { it.id != toAccountId }?.id ?: accounts.firstOrNull()?.id
 
     /** Ví nhận đang chọn; mặc định là ví đầu tiên khác ví nguồn. */
     val effectiveToAccountId: Long?

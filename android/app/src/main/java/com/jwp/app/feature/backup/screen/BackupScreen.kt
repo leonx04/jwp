@@ -62,6 +62,7 @@ fun BackupScreen(onBack: () -> Unit) {
     val viewModel = appViewModel(key = "backup") { BackupViewModel(it.gateway) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val csvChooserTitle = stringResource(R.string.backup_csv_share)
     val scope = rememberCoroutineScope()
     var csvRange by remember { mutableStateOf(CsvRange.MONTH) }
 
@@ -232,7 +233,7 @@ fun BackupScreen(onBack: () -> Unit) {
                                         fileName = "jwp-transactions-${todayVn()}.csv",
                                         mimeType = "text/csv",
                                         text = viewModel.buildCsv(csvRange, context.defaultCategoryLabels()),
-                                        chooserTitle = context.getString(R.string.backup_csv_share),
+                                        chooserTitle = csvChooserTitle,
                                     )
                                 }.onFailure(viewModel::failed)
                             }

@@ -34,7 +34,6 @@ import com.jwp.app.ui.theme.JwpTheme
 import com.jwp.app.ui.theme.dimension.Dimens
 import java.time.DayOfWeek
 import java.time.format.TextStyle
-import java.util.Locale
 import uniffi.jwp_core.Wrapped
 
 /** Tổng kết kỳ ("Wrapped"): vài điểm nổi bật về cách bạn tiêu tiền trong kỳ đã chọn. */
@@ -108,7 +107,7 @@ private fun LazyListScope.ready(state: WrappedUiState.Ready) {
     }
     w.busiestWeekday?.let { busy ->
         item(key = "weekday") {
-            val name = DayOfWeek.of(busy.weekday.toInt() + 1).getDisplayName(TextStyle.FULL, Locale.getDefault())
+            val name = DayOfWeek.of(busy.weekday.toInt() + 1).getDisplayName(TextStyle.FULL, androidx.compose.ui.platform.LocalConfiguration.current.locales[0])
             Highlight(label = stringResource(R.string.wrapped_busiest_weekday), title = name, amount = busy.amount)
         }
     }
