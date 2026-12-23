@@ -30,7 +30,7 @@ fun WalletTab(
                 labels = listOf(
                     stringResource(R.string.tab_accounts),
                     stringResource(R.string.debts_title),
-                    stringResource(R.string.goals_title),
+                    stringResource(R.string.wallet_goals_short),
                 ),
                 selected = mode,
                 onSelect = { mode = it },

@@ -206,7 +206,7 @@ private fun DueRow(due: Due, lookups: Lookups, onClick: () -> Unit) {
         days > 0 -> stringResource(R.string.item_days_left, days.toInt())
         else -> stringResource(R.string.item_days_overdue, (-days).toInt())
     }
-    val dateText = date?.let { LocalDateFormatter.current.day(it) }.orEmpty()
+    val dateText = date?.let { shortDayLabel(it) }.orEmpty()
     when (due) {
         is Due.Scheduled -> {
             val item = due.item
@@ -239,7 +239,7 @@ private fun DueRow(due: Due, lookups: Lookups, onClick: () -> Unit) {
 private fun DoneRow(item: ScheduledItem, lookups: Lookups, onClick: () -> Unit) {
     val category = item.categoryId?.let(lookups.categories::get)
     val title = item.title.ifBlank { category?.displayName().orEmpty() }.ifBlank { stringResource(R.string.tx_uncategorized) }
-    val dateText = parseIso(item.date)?.let { LocalDateFormatter.current.day(it) }.orEmpty()
+    val dateText = parseIso(item.date)?.let { shortDayLabel(it) }.orEmpty()
     val status = stringResource(if (item.state == ItemState.PAID) R.string.item_state_paid else R.string.item_state_skipped)
     ListRow(title = title, subtitle = "$status · $dateText", onClick = onClick) {
         MoneyText(
@@ -279,3 +279,9 @@ private fun ScheduleRow(schedule: Schedule, onClick: () -> Unit) {
         )
     }
 }
+
+/** "CN 20/12": thứ + ngày/tháng, đủ ngắn để không bị cắt trong dòng phụ của danh sách. */
+@Composable
+internal fun shortDayLabel(date: java.time.LocalDate): String =
+    stringResource(com.jwp.app.feature.plan.schedule.weekdayLabelRes(date.dayOfWeek.value)) + " " +
+        "%02d/%02d".format(date.dayOfMonth, date.monthValue)

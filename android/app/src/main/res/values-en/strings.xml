@@ -434,6 +434,7 @@
     <string name="backup_ivy">Import from Ivy Wallet</string>
     <string name="backup_ivy_hint">Pick Ivy Wallet\'s .zip or .json backup; importing again never duplicates</string>
     <string name="backup_ivy_done">Imported from Ivy: %1$d wallets, %2$d transactions, %3$d transfers, %4$d loans</string>
+    <string name="wallet_goals_short">Goals</string>
     <string name="goals_title">Savings goals</string>
     <string name="goals_hint">Funds for purchases, trips, emergencies and what to save each month</string>
     <string name="goals_empty">No goals yet</string>

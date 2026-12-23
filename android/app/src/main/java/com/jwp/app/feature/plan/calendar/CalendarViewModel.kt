@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import uniffi.jwp_core.CreditStatus
 import uniffi.jwp_core.ScheduledItem
 import java.time.LocalDate
@@ -50,9 +49,16 @@ class CalendarViewModel(
         .mapLatest { load(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
-    fun previous() = _month.update { it.minusMonths(1) }
+    fun previous() = moveTo(_month.value.minusMonths(1))
 
-    fun next() = _month.update { it.plusMonths(1) }
+    fun next() = moveTo(_month.value.plusMonths(1))
+
+    /** Sang tháng khác thì chọn sẵn một ngày (hôm nay nếu đúng tháng hiện tại, không thì ngày 1) để phần dưới không trống. */
+    private fun moveTo(month: YearMonth) {
+        _month.value = month
+        val today = todayVn()
+        _selected.value = if (YearMonth.from(today) == month) today else month.atDay(1)
+    }
 
     fun select(day: LocalDate) {
         _selected.value = day
