@@ -1,5 +1,6 @@
 package com.jwp.app.feature.backup.screen
 
+import com.jwp.app.core.error.attempt
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.core.data.CoreGateway
@@ -95,14 +96,12 @@ class BackupViewModel(private val gateway: CoreGateway) : ViewModel() {
         val pending = _state.value.pendingRestore ?: return
         _state.update { it.copy(working = true) }
         viewModelScope.launch {
-            try {
+            attempt {
                 val report = gateway.mutate { it.restoreBackup(pending.text) }
                 _state.update { it.copy(pendingRestore = null) }
                 show(BackupMessage.Restored(report.restoredRows.toInt()))
                 refreshSettings()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(pendingRestore = null) }
                 if (e is AppException.InvalidInput) show(BackupMessage.InvalidFile) else failed(e)
             }

@@ -1,5 +1,6 @@
 package com.jwp.app.feature.paycycle.envelopes
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -55,7 +56,7 @@ class EnvelopeFormViewModel(
     }
 
     private suspend fun load() {
-        try {
+        attempt {
             val (envelopes, categories) = gateway.query { core ->
                 core.listEnvelopes() to core.listCategories(includeArchived = false)
             }
@@ -70,9 +71,7 @@ class EnvelopeFormViewModel(
                     loading = false,
                 )
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
+        }.onFailure { e ->
             _state.update { it.copy(loading = false, errorRes = e.errorMessageRes()) }
         }
     }

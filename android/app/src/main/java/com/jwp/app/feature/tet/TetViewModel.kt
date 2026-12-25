@@ -1,12 +1,12 @@
 package com.jwp.app.feature.tet
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.core.error.errorMessageRes
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -65,7 +65,7 @@ class TetViewModel(private val gateway: CoreGateway) : ViewModel() {
         val s = _state.value
         _state.update { it.copy(working = true, errorRes = null) }
         viewModelScope.launch {
-            try {
+            attempt {
                 val plan = gateway.query { core ->
                     core.tetPlan(
                         expectedSpend = parseAmount(s.expectedSpendText),
@@ -75,9 +75,7 @@ class TetViewModel(private val gateway: CoreGateway) : ViewModel() {
                     )
                 }
                 _state.update { it.copy(working = false, plan = plan) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(working = false, errorRes = e.errorMessageRes()) }
             }
         }

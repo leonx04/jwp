@@ -1,5 +1,6 @@
 package com.jwp.app.feature.today.frequent
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -10,7 +11,6 @@ import com.jwp.app.core.error.errorMessageRes
 import com.jwp.app.core.notice.Notice
 import com.jwp.app.core.notice.NoticeCenter
 import com.jwp.app.feature.budgets.list.DEFAULT_CYCLE_START_DAY
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,16 +74,14 @@ class FrequentViewModel(
         if (_action.value.busy) return
         _action.update { it.copy(busy = true, errorRes = null) }
         viewModelScope.launch {
-            try {
+            attempt {
                 val saved = gateway.mutate { it.createTransaction(entry.toTransactionInput(System.currentTimeMillis())) }
                 val recorded = RecordedEntry(saved.id, saved.title, saved.amount)
                 _action.update { FrequentAction(recorded = recorded) }
                 postBudgetAlerts(saved.id)
                 delay(UNDO_WINDOW_MS)
                 _action.update { if (it.recorded == recorded) it.copy(recorded = null) else it }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _action.update { FrequentAction(errorRes = e.errorMessageRes()) }
             }
         }
@@ -94,12 +92,10 @@ class FrequentViewModel(
         if (_action.value.busy) return
         _action.update { it.copy(busy = true, errorRes = null) }
         viewModelScope.launch {
-            try {
+            attempt {
                 gateway.mutate { it.deleteTransaction(recorded.transactionId) }
                 _action.update { FrequentAction() }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _action.update { it.copy(busy = false, errorRes = e.errorMessageRes()) }
             }
         }

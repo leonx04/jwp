@@ -1,5 +1,6 @@
 package com.jwp.app.feature.plan.schedule
 
+import com.jwp.app.core.error.attempt
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.R
@@ -43,7 +44,7 @@ class ScheduleFormViewModel(
 
     init {
         viewModelScope.launch {
-            try {
+            attempt {
                 val data = gateway.query { core ->
                     Loaded(
                         accounts = core.listAccounts(includeArchived = false),
@@ -52,9 +53,7 @@ class ScheduleFormViewModel(
                     )
                 }
                 _state.update { it.fillFrom(data) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(loading = false, errorRes = e.errorMessageRes()) }
             }
         }

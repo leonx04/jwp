@@ -1,5 +1,6 @@
 package com.jwp.app.feature.reconcile
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -70,12 +71,10 @@ class ReconcileViewModel(
         if (_state.value.working) return
         _state.update { it.copy(working = true) }
         viewModelScope.launch {
-            try {
+            attempt {
                 gateway.mutate { it.adjustBalance(accountId, result.realBalance, System.currentTimeMillis()) }
                 _state.update { it.copy(working = false, done = true) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(working = false, errorRes = e.errorMessageRes()) }
             }
         }

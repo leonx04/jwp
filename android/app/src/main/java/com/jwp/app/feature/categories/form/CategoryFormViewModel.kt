@@ -1,12 +1,12 @@
 package com.jwp.app.feature.categories.form
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.core.error.errorMessageRes
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -52,7 +52,7 @@ class CategoryFormViewModel(
                 _state.update { it.copy(loading = false) }
                 return@launch
             }
-            try {
+            attempt {
                 val category = gateway.query { core ->
                     core.listCategories(includeArchived = true).first { it.id == categoryId }
                 }
@@ -68,9 +68,7 @@ class CategoryFormViewModel(
                         archived = category.archived,
                     )
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(loading = false, errorRes = e.errorMessageRes()) }
             }
         }
@@ -106,12 +104,10 @@ class CategoryFormViewModel(
         if (_state.value.saving) return
         _state.update { it.copy(saving = true, errorRes = null) }
         viewModelScope.launch {
-            try {
+            attempt {
                 gateway.mutate(block = block)
                 _state.update { it.copy(saving = false, done = true) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(saving = false, errorRes = e.errorMessageRes()) }
             }
         }

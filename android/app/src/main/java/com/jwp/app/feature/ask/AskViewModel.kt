@@ -1,5 +1,6 @@
 package com.jwp.app.feature.ask
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -8,7 +9,6 @@ import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.core.error.errorMessageRes
 import com.jwp.app.feature.lookup.data.Lookups
 import com.jwp.app.feature.lookup.data.loadLookups
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,7 +51,7 @@ class AskViewModel(private val gateway: CoreGateway) : ViewModel() {
         if (question.isEmpty() || _state.value.working) return
         _state.update { it.copy(working = true, errorRes = null) }
         viewModelScope.launch {
-            try {
+            attempt {
                 val (answer, lookups) = gateway.query { it.ask(question) to it.loadLookups() }
                 _state.update {
                     it.copy(
@@ -61,9 +61,7 @@ class AskViewModel(private val gateway: CoreGateway) : ViewModel() {
                         working = false,
                     )
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(working = false, errorRes = e.errorMessageRes()) }
             }
         }

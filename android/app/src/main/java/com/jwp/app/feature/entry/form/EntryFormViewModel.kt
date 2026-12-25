@@ -1,5 +1,6 @@
 package com.jwp.app.feature.entry.form
 
+import com.jwp.app.core.error.attempt
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.core.data.CoreGateway
@@ -99,7 +100,7 @@ class EntryFormViewModel(
     }
 
     private suspend fun load() {
-        try {
+        attempt {
             val data = gateway.query { core ->
                 val transaction = (request as? EntryRequest.EditTransaction)?.let { core.getTransaction(it.id) }
                 val transfer = (request as? EntryRequest.EditTransfer)?.let { core.getTransfer(it.id) }
@@ -128,9 +129,7 @@ class EntryFormViewModel(
             _state.update { it.fillFrom(data) }
             // Form được điền sẵn (quét biên lai...): đề xuất danh mục ngay từ tiêu đề đó
             if (request is EntryRequest.New && _state.value.title.isNotBlank()) refreshSuggestions(_state.value.title)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
+        }.onFailure { e ->
             _state.update { it.copy(loading = false, errorRes = e.errorMessageRes()) }
         }
     }
@@ -411,7 +410,7 @@ class EntryFormViewModel(
         }
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
-            try {
+            attempt {
                 gateway.mutate { core ->
                     when (request) {
                         is EntryRequest.EditTransaction -> core.deleteTransaction(request.id)
@@ -420,9 +419,7 @@ class EntryFormViewModel(
                     }
                 }
                 _state.update { it.copy(saving = false, done = true) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(saving = false, confirmingDelete = false, errorRes = e.errorMessageRes()) }
             }
         }

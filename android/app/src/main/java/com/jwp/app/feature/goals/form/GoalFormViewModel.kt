@@ -1,5 +1,6 @@
 package com.jwp.app.feature.goals.form
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -56,7 +57,7 @@ class GoalFormViewModel(
 
     init {
         viewModelScope.launch {
-            try {
+            attempt {
                 val (accounts, view) = gateway.query { core ->
                     core.listAccounts(includeArchived = false) to goalId?.let { id -> core.listGoals().first { it.goal.id == id } }
                 }
@@ -74,9 +75,7 @@ class GoalFormViewModel(
                         color = goal?.color,
                     )
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(loading = false, errorRes = e.errorMessageRes()) }
             }
         }

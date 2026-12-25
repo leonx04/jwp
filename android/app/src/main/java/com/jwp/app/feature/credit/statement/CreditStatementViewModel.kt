@@ -1,5 +1,6 @@
 package com.jwp.app.feature.credit.statement
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -41,7 +42,7 @@ class CreditStatementViewModel(
 
     init {
         viewModelScope.launch {
-            try {
+            attempt {
                 val status = gateway.query { core -> core.creditStatuses().firstOrNull { it.accountId == accountId } }
                 _state.update {
                     it.copy(
@@ -50,9 +51,7 @@ class CreditStatementViewModel(
                         errorRes = if (status == null) R.string.error_not_found else null,
                     )
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(errorRes = e.errorMessageRes()) }
             }
         }

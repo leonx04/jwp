@@ -1,5 +1,6 @@
 package com.jwp.app.feature.salary
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -8,7 +9,6 @@ import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.core.error.errorMessageRes
 import com.jwp.app.core.time.toIso
 import com.jwp.app.core.time.todayVn
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -82,12 +82,10 @@ class SalaryViewModel(private val gateway: CoreGateway) : ViewModel() {
     private fun launchConversion(block: suspend () -> NetBreakdown) {
         _state.update { it.copy(working = true, errorRes = null) }
         viewModelScope.launch {
-            try {
+            attempt {
                 val result = block()
                 _state.update { it.copy(working = false, breakdown = result) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(working = false, errorRes = e.errorMessageRes()) }
             }
         }
@@ -103,7 +101,7 @@ class SalaryViewModel(private val gateway: CoreGateway) : ViewModel() {
         }
         _state.update { it.copy(working = true, errorRes = null) }
         viewModelScope.launch {
-            try {
+            attempt {
                 val projection = gateway.query { core ->
                     val goals = core.listGoals()
                         .filter { it.progress.remaining > 0 }
@@ -124,9 +122,7 @@ class SalaryViewModel(private val gateway: CoreGateway) : ViewModel() {
                     )
                 }
                 _state.update { it.copy(working = false, projection = projection) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(working = false, errorRes = e.errorMessageRes()) }
             }
         }

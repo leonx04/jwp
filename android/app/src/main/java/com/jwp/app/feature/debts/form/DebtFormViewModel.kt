@@ -1,5 +1,6 @@
 package com.jwp.app.feature.debts.form
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -52,12 +53,10 @@ class DebtFormViewModel(private val gateway: CoreGateway) : ViewModel() {
 
     init {
         viewModelScope.launch {
-            try {
+            attempt {
                 val (people, accounts) = gateway.query { it.listPeople() to it.listAccounts(includeArchived = false) }
                 _state.update { it.copy(people = people, accounts = accounts, loading = false) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(loading = false, errorRes = e.errorMessageRes()) }
             }
         }

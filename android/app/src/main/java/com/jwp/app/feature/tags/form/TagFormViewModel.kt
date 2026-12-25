@@ -1,5 +1,6 @@
 package com.jwp.app.feature.tags.form
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -46,12 +47,10 @@ class TagFormViewModel(
                 _state.update { it.copy(loading = false) }
                 return@launch
             }
-            try {
+            attempt {
                 val tag = gateway.query { core -> core.listTags().first { it.id == tagId } }
                 _state.update { it.copy(loading = false, name = tag.name, color = tag.color) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(loading = false, errorRes = e.errorMessageRes()) }
             }
         }

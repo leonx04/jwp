@@ -1,5 +1,6 @@
 package com.jwp.app.feature.categorize.list
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -93,12 +94,10 @@ class CategorizeViewModel(
     private fun run(work: (uniffi.jwp_core.JwpCore) -> Unit) {
         _action.update { it.copy(busy = true, errorRes = null) }
         viewModelScope.launch {
-            try {
+            attempt {
                 gateway.mutate { work(it) }
                 _action.update { it.copy(busy = false) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _action.update { it.copy(busy = false, errorRes = e.errorMessageRes()) }
             }
         }

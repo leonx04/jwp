@@ -1,5 +1,6 @@
 package com.jwp.app.feature.budgets.form
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -54,7 +55,7 @@ class BudgetFormViewModel(
 
     init {
         viewModelScope.launch {
-            try {
+            attempt {
                 val data = gateway.query { core ->
                     Loaded(
                         categories = core.listCategories(includeArchived = false).filter { it.kind == Flow.EXPENSE },
@@ -76,9 +77,7 @@ class BudgetFormViewModel(
                         accountIds = b?.accountIds?.toSet() ?: it.accountIds,
                     )
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(loading = false, errorRes = e.errorMessageRes()) }
             }
         }

@@ -1,12 +1,12 @@
 package com.jwp.app.feature.items.history
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.core.error.errorMessageRes
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,12 +29,10 @@ class ItemHistoryViewModel(private val gateway: CoreGateway, private val nameKey
 
     init {
         viewModelScope.launch {
-            try {
+            attempt {
                 val purchases = gateway.query { it.itemHistory(nameKey) }
                 _state.update { it.copy(purchases = purchases) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(errorRes = e.errorMessageRes()) }
             }
         }
@@ -44,12 +42,10 @@ class ItemHistoryViewModel(private val gateway: CoreGateway, private val nameKey
         if (_state.value.saving || newName.isBlank()) return
         _state.update { it.copy(saving = true, errorRes = null) }
         viewModelScope.launch {
-            try {
+            attempt {
                 gateway.mutate { it.renameItem(nameKey, newName.trim()) }
                 _state.update { it.copy(saving = false, renamed = true) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(saving = false, errorRes = e.errorMessageRes()) }
             }
         }

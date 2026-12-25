@@ -1,5 +1,6 @@
 package com.jwp.app.feature.accounts.adjust
 
+import com.jwp.app.core.error.attempt
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.core.data.CoreGateway
@@ -28,12 +29,10 @@ class AdjustBalanceViewModel(
 
     init {
         viewModelScope.launch {
-            try {
+            attempt {
                 val account = gateway.query { it.getAccount(accountId) }
                 _state.update { it.copy(account = account, loading = false) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(loading = false, errorRes = e.errorMessageRes()) }
             }
         }

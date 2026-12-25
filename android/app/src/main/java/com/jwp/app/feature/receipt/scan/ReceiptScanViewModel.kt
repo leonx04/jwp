@@ -1,5 +1,6 @@
 package com.jwp.app.feature.receipt.scan
 
+import com.jwp.app.core.error.attempt
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -13,7 +14,6 @@ import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.entry.model.EntryPrefill
 import com.jwp.app.feature.receipt.read.ReceiptRead
 import com.jwp.app.feature.receipt.read.readReceipt
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -82,7 +82,7 @@ class ReceiptScanViewModel(private val gateway: CoreGateway) : ViewModel() {
         if (_state.value.working) return
         _state.update { ReceiptScanState(working = true) }
         viewModelScope.launch {
-            try {
+            attempt {
                 when (val result = readReceipt(context, uri, gateway)) {
                     ReceiptRead.NoText -> _state.update { ReceiptScanState(errorRes = R.string.receipt_no_text) }
                     ReceiptRead.NothingFound -> _state.update { ReceiptScanState(errorRes = R.string.receipt_nothing_found) }
@@ -93,9 +93,7 @@ class ReceiptScanViewModel(private val gateway: CoreGateway) : ViewModel() {
                         onResult(result.prefill)
                     }
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 Log.e(TAG, "Quét biên lai thất bại", e)
                 _state.update { ReceiptScanState(errorRes = R.string.receipt_failed) }
             }

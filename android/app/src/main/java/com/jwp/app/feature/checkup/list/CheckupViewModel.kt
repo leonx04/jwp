@@ -1,5 +1,6 @@
 package com.jwp.app.feature.checkup.list
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -66,12 +67,10 @@ class CheckupViewModel(private val gateway: CoreGateway) : ViewModel() {
     }
 
     private suspend fun load() {
-        try {
+        attempt {
             val (accounts, status) = gateway.query { it.listAccounts(includeArchived = false) to it.checkupStatus() }
             _state.value = CheckupState(rows = accounts.map { CheckupRow(it) }, daysSince = status.daysSince?.toInt(), loading = false)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
+        }.onFailure { e ->
             _state.update { it.copy(loading = false, errorRes = e.errorMessageRes()) }
         }
     }

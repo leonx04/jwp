@@ -1,5 +1,6 @@
 package com.jwp.app.feature.loans.calculator
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -9,7 +10,6 @@ import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.core.error.errorMessageRes
 import com.jwp.app.core.time.toIso
 import com.jwp.app.core.time.todayVn
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -66,7 +66,7 @@ class LoanViewModel(private val gateway: CoreGateway) : ViewModel() {
         }
         _state.update { it.copy(calculating = true, errorRes = null) }
         viewModelScope.launch {
-            try {
+            attempt {
                 val schedule = gateway.query { core ->
                     core.loanSchedule(
                         LoanInput(
@@ -83,9 +83,7 @@ class LoanViewModel(private val gateway: CoreGateway) : ViewModel() {
                     )
                 }
                 _state.update { it.copy(calculating = false, schedule = schedule) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(calculating = false, errorRes = e.errorMessageRes()) }
             }
         }

@@ -1,5 +1,6 @@
 package com.jwp.app.feature.plan.item
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -51,7 +52,7 @@ class ScheduledItemViewModel(
 
     init {
         viewModelScope.launch {
-            try {
+            attempt {
                 val item = gateway.query { core ->
                     val due = parseIso(dueDate) ?: error("bad date")
                     core.scheduledItems(
@@ -69,9 +70,7 @@ class ScheduledItemViewModel(
                         errorRes = if (item == null) R.string.error_not_found else null,
                     )
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(loading = false, errorRes = e.errorMessageRes()) }
             }
         }

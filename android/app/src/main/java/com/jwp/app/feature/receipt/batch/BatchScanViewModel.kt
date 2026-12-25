@@ -1,5 +1,6 @@
 package com.jwp.app.feature.receipt.batch
 
+import com.jwp.app.core.error.attempt
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -131,15 +132,13 @@ class BatchScanViewModel(
         viewModelScope.launch {
             val expenses = mutableListOf<Long>()
             for (row in pending) {
-                try {
+                attempt {
                     val saved = gateway.mutate { core -> write(core, row, current.defaultAccountId) }
                     saved?.let(expenses::add)
                     _state.update { state ->
                         state.copy(rows = state.rows.map { if (it.index == row.index) it.copy(status = BatchStatus.SAVED, selected = false) else it })
                     }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
+                }.onFailure { e ->
                     _state.update { it.copy(errorRes = e.errorMessageRes()) }
                     break
                 }

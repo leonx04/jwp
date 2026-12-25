@@ -1,5 +1,6 @@
 package com.jwp.app.feature.accounts.form
 
+import com.jwp.app.core.error.attempt
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.core.data.CoreGateway
@@ -32,16 +33,14 @@ class AccountFormViewModel(
     }
 
     private suspend fun load() {
-        try {
+        attempt {
             val (account, others) = gateway.query { core ->
                 core.run {
                     (accountId?.let(::getAccount)) to listAccounts(includeArchived = false).filter { it.id != accountId }
                 }
             }
             _state.update { it.fillFrom(account, others) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
+        }.onFailure { e ->
             _state.update { it.copy(loading = false, errorRes = e.errorMessageRes()) }
         }
     }
@@ -125,12 +124,10 @@ class AccountFormViewModel(
         if (current.saving) return
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
-            try {
+            attempt {
                 gateway.mutate { it.archiveAccount(id, !current.archived) }
                 _state.update { it.copy(saving = false, done = true) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(saving = false, errorRes = e.errorMessageRes()) }
             }
         }

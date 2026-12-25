@@ -1,5 +1,6 @@
 package com.jwp.app.feature.debts.detail
 
+import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -74,7 +75,7 @@ class DebtDetailViewModel(
 
     private fun reload() {
         viewModelScope.launch {
-            try {
+            attempt {
                 val loaded = gateway.query { Triple(it.getDebt(debtId), it.listAccounts(includeArchived = false), it.getDebtPlan(debtId)) }
                 val (detail, accounts, plan) = loaded
                 _state.update {
@@ -85,9 +86,7 @@ class DebtDetailViewModel(
                         loading = false,
                     )
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            }.onFailure { e ->
                 _state.update { it.copy(loading = false, errorRes = e.errorMessageRes()) }
             }
         }
