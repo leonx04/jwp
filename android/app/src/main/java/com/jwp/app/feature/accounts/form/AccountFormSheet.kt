@@ -23,6 +23,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.core.di.appViewModel
 import com.jwp.app.feature.accounts.common.ACCOUNT_KINDS
 import com.jwp.app.R
+import com.jwp.app.ui.components.form.ChoiceField
+import com.jwp.app.ui.components.form.CollapsibleSection
+import com.jwp.app.ui.components.form.SwitchRow
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.button.JwpChip
@@ -59,6 +62,15 @@ fun AccountFormSheet(accountId: Long?, onClose: () -> Unit) {
     JwpSheet(
         title = stringResource(if (state.editing) R.string.accounts_edit else R.string.accounts_new),
         onClose = onClose,
+        bottomBar = {
+            state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
+            JwpButton(
+                text = stringResource(if (state.saving) R.string.state_saving else R.string.action_save),
+                onClick = viewModel::save,
+                enabled = !state.saving && state.name.isNotBlank(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
     ) {
         JwpTextField(
             label = stringResource(R.string.field_name),
@@ -91,31 +103,26 @@ fun AccountFormSheet(accountId: Long?, onClose: () -> Unit) {
             CreditFields(state, viewModel)
         }
 
-        JwpText(text = stringResource(R.string.accounts_color), style = JwpTheme.type.caption, color = colors.textMuted)
-        ColorSwatches(selected = state.color, onSelect = viewModel::setColor)
-
-        JwpText(text = stringResource(R.string.icon_title), style = JwpTheme.type.caption, color = colors.textMuted)
-        IconPicker(
-            selected = state.icon,
-            preview = iconForAccount(state.icon, state.kind),
-            accent = parseHexColor(state.color) ?: colors.accent,
-            onSelect = viewModel::setIcon,
-            onPickImage = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        SwitchRow(
+            title = stringResource(R.string.accounts_include_in_total),
+            checked = state.includeInTotal,
+            onChange = viewModel::setIncludeInTotal,
         )
 
-        JwpChip(
-            text = stringResource(R.string.accounts_include_in_total),
-            selected = state.includeInTotal,
-            onClick = { viewModel.setIncludeInTotal(!state.includeInTotal) },
-        )
+        // Màu và biểu tượng ít khi đổi nên gập lại, đỡ dài form
+        CollapsibleSection(stringResource(R.string.form_appearance)) {
+            JwpText(text = stringResource(R.string.accounts_color), style = JwpTheme.type.caption, color = colors.textMuted)
+            ColorSwatches(selected = state.color, onSelect = viewModel::setColor)
+            JwpText(text = stringResource(R.string.icon_title), style = JwpTheme.type.caption, color = colors.textMuted)
+            IconPicker(
+                selected = state.icon,
+                preview = iconForAccount(state.icon, state.kind),
+                accent = parseHexColor(state.color) ?: colors.accent,
+                onSelect = viewModel::setIcon,
+                onPickImage = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            )
+        }
 
-        state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
-        JwpButton(
-            text = stringResource(if (state.saving) R.string.state_saving else R.string.action_save),
-            onClick = viewModel::save,
-            enabled = !state.saving && state.name.isNotBlank(),
-            modifier = Modifier.fillMaxWidth(),
-        )
         if (state.editing) {
             JwpButton(
                 text = stringResource(if (state.archived) R.string.accounts_unarchive else R.string.accounts_archive),
@@ -156,27 +163,13 @@ private fun CreditFields(state: AccountFormState, viewModel: AccountFormViewMode
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
     )
     if (state.otherAccounts.isNotEmpty()) {
-        JwpText(
-            text = stringResource(R.string.accounts_payment_account),
-            style = JwpTheme.type.caption,
-            color = colors.textMuted,
+        val none = stringResource(R.string.accounts_payment_none)
+        ChoiceField(
+            label = stringResource(R.string.accounts_payment_account),
+            selectedText = state.otherAccounts.firstOrNull { it.id == state.paymentAccountId }?.name ?: none,
+            options = listOf<Pair<Long?, String>>(null to none) + state.otherAccounts.map { it.id to it.name },
+            selected = state.paymentAccountId,
+            onSelect = viewModel::setPaymentAccount,
         )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            JwpChip(
-                text = stringResource(R.string.accounts_payment_none),
-                selected = state.paymentAccountId == null,
-                onClick = { viewModel.setPaymentAccount(null) },
-            )
-            state.otherAccounts.forEach { account ->
-                JwpChip(
-                    text = account.name,
-                    selected = state.paymentAccountId == account.id,
-                    onClick = { viewModel.setPaymentAccount(account.id) },
-                )
-            }
-        }
     }
 }

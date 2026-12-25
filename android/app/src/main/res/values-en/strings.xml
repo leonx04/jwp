@@ -121,6 +121,7 @@
     <string name="accounts_new">Add account</string>
     <string name="accounts_kind">Account type</string>
     <string name="accounts_initial_balance">Starting balance</string>
+    <string name="form_appearance">Color and icon</string>
     <string name="accounts_include_in_total">Include in total balance</string>
     <string name="accounts_empty">No accounts yet.</string>
     <string name="account_kind_cash">Cash</string>

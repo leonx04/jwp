@@ -44,6 +44,15 @@ fun BudgetFormSheet(budgetId: Long?, onClose: () -> Unit) {
     JwpSheet(
         title = stringResource(if (state.editing) R.string.budgets_edit else R.string.budgets_new),
         onClose = onClose,
+        bottomBar = {
+            state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
+            JwpButton(
+                text = stringResource(if (state.saving) R.string.state_saving else R.string.action_save),
+                onClick = viewModel::save,
+                enabled = !state.saving && state.name.isNotBlank() && state.amountText.isNotBlank(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
     ) {
         JwpTextField(
             label = stringResource(R.string.field_name),
@@ -97,13 +106,6 @@ fun BudgetFormSheet(budgetId: Long?, onClose: () -> Unit) {
             }
         }
 
-        state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
-        JwpButton(
-            text = stringResource(if (state.saving) R.string.state_saving else R.string.action_save),
-            onClick = viewModel::save,
-            enabled = !state.saving && state.name.isNotBlank() && state.amountText.isNotBlank(),
-            modifier = Modifier.fillMaxWidth(),
-        )
         if (state.editing) {
             JwpText(
                 text = stringResource(R.string.budgets_delete_hint),

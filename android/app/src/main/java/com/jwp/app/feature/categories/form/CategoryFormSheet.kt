@@ -12,6 +12,7 @@ import com.jwp.app.feature.lookup.category.displayColorOrNull
 import com.jwp.app.feature.lookup.category.displayName
 import com.jwp.app.R
 import com.jwp.app.ui.components.button.ButtonKind
+import com.jwp.app.ui.components.form.CollapsibleSection
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.colorpicker.ColorSwatches
 import com.jwp.app.ui.components.iconcatalog.defaultCategoryIconKey
@@ -37,6 +38,15 @@ fun CategoryFormSheet(categoryId: Long?, kind: Flow, onClose: () -> Unit) {
     JwpSheet(
         title = stringResource(if (state.editing) R.string.categories_edit else R.string.categories_new),
         onClose = onClose,
+        bottomBar = {
+            state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
+            JwpButton(
+                text = stringResource(if (state.saving) R.string.state_saving else R.string.action_save),
+                onClick = viewModel::save,
+                enabled = !state.saving && (state.builtIn || state.name.isNotBlank()),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
     ) {
         if (state.builtIn) {
             JwpText(text = state.category?.displayName().orEmpty(), style = JwpTheme.type.heading)
@@ -52,23 +62,18 @@ fun CategoryFormSheet(categoryId: Long?, kind: Flow, onClose: () -> Unit) {
                 onValueChange = viewModel::setName,
             )
         }
-        JwpText(text = stringResource(R.string.accounts_color), style = JwpTheme.type.caption, color = colors.textMuted)
-        ColorSwatches(selected = state.color, onSelect = viewModel::setColor)
-        JwpText(text = stringResource(R.string.icon_title), style = JwpTheme.type.caption, color = colors.textMuted)
-        IconPicker(
-            selected = state.icon,
-            preview = iconVector(state.icon ?: defaultCategoryIconKey(state.category?.key, state.kind)),
-            accent = parseHexColor(state.color) ?: state.category?.displayColorOrNull() ?: colors.accent,
-            onSelect = viewModel::setIcon,
-        )
+        CollapsibleSection(stringResource(R.string.form_appearance)) {
+            JwpText(text = stringResource(R.string.accounts_color), style = JwpTheme.type.caption, color = colors.textMuted)
+            ColorSwatches(selected = state.color, onSelect = viewModel::setColor)
+            JwpText(text = stringResource(R.string.icon_title), style = JwpTheme.type.caption, color = colors.textMuted)
+            IconPicker(
+                selected = state.icon,
+                preview = iconVector(state.icon ?: defaultCategoryIconKey(state.category?.key, state.kind)),
+                accent = parseHexColor(state.color) ?: state.category?.displayColorOrNull() ?: colors.accent,
+                onSelect = viewModel::setIcon,
+            )
+        }
 
-        state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
-        JwpButton(
-            text = stringResource(if (state.saving) R.string.state_saving else R.string.action_save),
-            onClick = viewModel::save,
-            enabled = !state.saving && (state.builtIn || state.name.isNotBlank()),
-            modifier = Modifier.fillMaxWidth(),
-        )
         if (state.editing) {
             JwpButton(
                 text = stringResource(if (state.archived) R.string.categories_unarchive else R.string.categories_archive),

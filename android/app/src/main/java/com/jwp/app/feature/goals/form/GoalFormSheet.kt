@@ -16,6 +16,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.R
 import com.jwp.app.core.di.appViewModel
+import com.jwp.app.ui.components.form.ChoiceField
+import com.jwp.app.ui.components.form.CollapsibleSection
+import com.jwp.app.ui.components.form.SwitchRow
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.button.JwpChip
@@ -38,6 +41,15 @@ fun GoalFormSheet(goalId: Long?, onClose: () -> Unit) {
     JwpSheet(
         title = stringResource(if (state.editing) R.string.goals_edit else R.string.goals_new),
         onClose = onClose,
+        bottomBar = {
+            state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
+            JwpButton(
+                text = stringResource(if (state.saving) R.string.state_saving else R.string.action_save),
+                onClick = viewModel::save,
+                enabled = !state.saving && state.name.isNotBlank() && state.targetText.isNotBlank(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
     ) {
         JwpTextField(label = stringResource(R.string.field_name), value = state.name, onValueChange = viewModel::setName)
         JwpTextField(
@@ -49,21 +61,14 @@ fun GoalFormSheet(goalId: Long?, onClose: () -> Unit) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
         )
 
-        JwpText(text = stringResource(R.string.goal_wallet), style = JwpTheme.type.caption, color = colors.textMuted)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            JwpChip(
-                text = stringResource(R.string.goal_no_wallet),
-                selected = state.accountId == null,
-                onClick = { viewModel.setAccount(null) },
-            )
-            state.accounts.forEach { account ->
-                JwpChip(
-                    text = account.name,
-                    selected = state.accountId == account.id,
-                    onClick = { viewModel.setAccount(account.id) },
-                )
-            }
-        }
+        val noWallet = stringResource(R.string.goal_no_wallet)
+        ChoiceField(
+            label = stringResource(R.string.goal_wallet),
+            selectedText = state.accounts.firstOrNull { it.id == state.accountId }?.name ?: noWallet,
+            options = listOf<Pair<Long?, String>>(null to noWallet) + state.accounts.map { it.id to it.name },
+            selected = state.accountId,
+            onSelect = viewModel::setAccount,
+        )
 
         if (state.accountId == null) {
             JwpTextField(
@@ -76,25 +81,19 @@ fun GoalFormSheet(goalId: Long?, onClose: () -> Unit) {
             )
         }
 
-        JwpChip(
-            text = stringResource(if (state.hasDeadline) R.string.goal_deadline else R.string.goal_deadline_set),
-            selected = state.hasDeadline,
-            onClick = { viewModel.setHasDeadline(!state.hasDeadline) },
+        SwitchRow(
+            title = stringResource(R.string.goal_deadline_set),
+            checked = state.hasDeadline,
+            onChange = viewModel::setHasDeadline,
         )
         if (state.hasDeadline) {
             DateField(label = stringResource(R.string.goal_deadline), isoDate = state.deadline, onChange = viewModel::setDeadline)
         }
 
-        JwpText(text = stringResource(R.string.accounts_color), style = JwpTheme.type.caption, color = colors.textMuted)
-        ColorSwatches(selected = state.color, onSelect = viewModel::setColor)
-
-        state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
-        JwpButton(
-            text = stringResource(if (state.saving) R.string.state_saving else R.string.action_save),
-            onClick = viewModel::save,
-            enabled = !state.saving && state.name.isNotBlank() && state.targetText.isNotBlank(),
-            modifier = Modifier.fillMaxWidth(),
-        )
+        CollapsibleSection(stringResource(R.string.form_appearance)) {
+            JwpText(text = stringResource(R.string.accounts_color), style = JwpTheme.type.caption, color = colors.textMuted)
+            ColorSwatches(selected = state.color, onSelect = viewModel::setColor)
+        }
 
         if (state.editing && state.accountId == null) {
             JwpTextField(

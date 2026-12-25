@@ -8,6 +8,8 @@ Hôm nay gộp thẻ kỳ lương + cần chi thành một thẻ, bỏ nút Thu/
 Làm thêm: chế độ **Lịch** (lưới tháng có chấm, chạm ngày xem khoản của ngày đó); sheet sao kê trả sau cùng khuôn với sheet một kỳ và có nút
 **Trả sao kê** (mở form chuyển tiền điền sẵn); thông báo nhắc thanh toán thẻ / ví trả sau (trước hạn 3 ngày, 1 ngày, đúng hạn, quá hạn) dẫn thẳng vào sheet đó;
 công tắc thông báo chia nhóm.
+Giai đoạn 8 (form còn lại): form Ví, Mục tiêu, Ngân sách, Danh mục đã chuyển sang nút Lưu dính đáy, ô chọn gọn (`ChoiceField`), công tắc (`SwitchRow`) và phần màu/biểu tượng gập lại. Chưa chạy thử trên máy.
+
 Chưa làm: đo số chạm cho 6 việc chuẩn (cần máy); các chuỗi `cycle_*_hint` không còn dùng.
 
 Phạm vi đã đọc code: `AppShell`, `AppTab`, `Route`, `SheetRequest`, `TodayScreen`, `PlanScreen`,

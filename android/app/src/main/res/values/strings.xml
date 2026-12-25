@@ -121,6 +121,7 @@
     <string name="accounts_new">Thêm ví</string>
     <string name="accounts_kind">Loại ví</string>
     <string name="accounts_initial_balance">Số dư ban đầu</string>
+    <string name="form_appearance">Màu sắc và biểu tượng</string>
     <string name="accounts_include_in_total">Tính vào tổng số dư</string>
     <string name="accounts_empty">Chưa có ví nào.</string>
     <string name="account_kind_cash">Tiền mặt</string>
