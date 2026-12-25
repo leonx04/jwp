@@ -499,7 +499,7 @@
     <string name="fuel_liters">≈ %1$s lít</string>
     <string name="settings_accent">Màu chủ đạo</string>
     <string name="settings_accent_default">Mặc định</string>
-    <string name="backup_import_extras">Nhãn %1$d, ngân sách %2$d, lịch %3$d, khoản nợ %4$d</string>
+    <string name="backup_import_extras">Nhãn %1$d, ngân sách %2$d, lịch %3$d, khoản nợ %4$d, mục tiêu %5$d</string>
     <string name="settings_notifications">Thông báo</string>
     <string name="settings_notify_enabled">Nhắc nhở</string>
     <string name="settings_notify_enabled_hint">Báo các khoản sắp đến hạn và quá hạn.</string>

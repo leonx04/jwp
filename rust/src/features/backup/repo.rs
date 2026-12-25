@@ -246,6 +246,38 @@ pub fn apply(conn: &Connection, plan: &ImportPlan, now_ms: i64) -> AppResult<Imp
         report.budgets_added += 1;
     }
 
+    // ---- Mục tiêu ----
+    let goals = load_ids(
+        &tx,
+        "SELECT legacy_id, id FROM goals WHERE legacy_id IS NOT NULL",
+    )?;
+    for g in &plan.goals {
+        if goals.contains_key(&g.legacy_id) {
+            continue;
+        }
+        let account = g.account_legacy_id.as_ref().and_then(|a| accounts.get(a));
+        tx.execute(
+            "INSERT INTO goals
+                (name, target_amount, account_id, saved_amount, deadline, icon, color, note,
+                 sort_order, created_at, updated_at, legacy_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8,
+                     (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM goals), ?9, ?9, ?10)",
+            params![
+                g.name,
+                g.target_amount,
+                account,
+                g.saved_amount,
+                g.deadline,
+                g.icon,
+                g.color,
+                g.note,
+                now_ms,
+                g.legacy_id
+            ],
+        )?;
+        report.goals_added += 1;
+    }
+
     // ---- Lịch định kỳ ----
     let mut schedules = load_ids(
         &tx,
@@ -482,6 +514,7 @@ mod tests {
                 "scheduleOccurrences": [
                     { "scheduleId": "s1", "dueDate": "2026-08-19", "status": "paid", "amount": 2_500_000, "transactionId": "t2" },
                 ],
+                "goals": [{ "id": "g1", "name": "Quỹ xe", "targetAmount": 30_000_000, "accountId": "a", "savedAmount": 0 }],
                 "people": [{ "id": "p1", "name": "Phương" }],
                 "debts": [{ "id": "d1", "personId": "p1", "direction": "borrowed", "amount": 1_000_000, "date": 1_700_000_000_000_i64, "accountId": "a" }],
                 "debtRecords": [
@@ -521,6 +554,9 @@ mod tests {
             (1, 1, 1)
         );
         assert_eq!((report.people_added, report.debts_added), (1, 1));
+        assert_eq!(report.goals_added, 1);
+        // nhập lại không nhân đôi mục tiêu
+        assert_eq!(run(&conn, &sample()).goals_added, 0);
         // nợ 1.000.000, mới trả 20.000 → vẫn còn nợ
         let open = debts_repo::list(&conn, crate::features::debts::model::DebtStatusFilter::Open, crate::core::calendar::Date::parse_iso("2026-11-21").unwrap()).unwrap();
         assert_eq!(open.len(), 1);

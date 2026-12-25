@@ -1,4 +1,4 @@
-use serde::{Deserialize, de::IgnoredAny};
+use serde::Deserialize;
 
 /// Dấu hiệu nhận biết file sao lưu của app JWP cũ (`"app": "JWP"`).
 pub const BACKUP_APP: &str = "JWP";
@@ -41,9 +41,8 @@ pub struct BackupData {
     pub debt_records: Vec<OldDebtRecord>,
     #[serde(default)]
     pub budgets: Vec<OldBudget>,
-    // Chưa có chỗ nhập tương ứng: chỉ đếm để báo cho người dùng biết.
     #[serde(default)]
-    pub goals: Vec<IgnoredAny>,
+    pub goals: Vec<OldGoal>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -137,6 +136,22 @@ pub struct OldDebtRecord {
     pub transaction_id: Option<String>,
 }
 
+/// Mục tiêu tiết kiệm của app cũ.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OldGoal {
+    pub id: String,
+    pub name: String,
+    pub target_amount: i64,
+    pub account_id: Option<String>,
+    #[serde(default)]
+    pub saved_amount: i64,
+    pub deadline: Option<String>,
+    pub icon: Option<String>,
+    pub color: Option<String>,
+    pub note: Option<String>,
+}
+
 /// Ngân sách của app cũ. `categoryIds` / `accountIds` là chuỗi mã ngăn bằng dấu phẩy.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -215,11 +230,11 @@ pub struct ImportReport {
     pub ignored_schedules: i64,
     pub ignored_debts: i64,
     pub ignored_budgets: i64,
-    pub ignored_goals: i64,
     // Các phần đã nhập thêm (app mới hỗ trợ).
     pub tags_added: i64,
     pub schedules_added: i64,
     pub people_added: i64,
     pub debts_added: i64,
     pub budgets_added: i64,
+    pub goals_added: i64,
 }

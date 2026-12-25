@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 
 use super::model::{
     BACKUP_APP, BackupData, ImportReport, JwpBackup, MAX_SCHEMA_VERSION, OldAccount, OldBudget,
-    OldCategory, OldDebt, OldDebtRecord, OldOccurrence, OldPerson, OldSchedule, OldTag,
+    OldCategory, OldDebt, OldDebtRecord, OldGoal, OldOccurrence, OldPerson, OldSchedule, OldTag,
     OldTransaction, OldTransactionTag,
 };
 use crate::{
@@ -13,7 +13,7 @@ use crate::{
         calendar::Date,
         error::{AppError, AppResult},
         flow::Flow,
-        validate::check_color,
+        validate::{check_color, check_icon},
     },
     features::accounts::model::AccountKind,
 };
@@ -26,6 +26,7 @@ const MAX_TAG_NAME: usize = 40;
 const MAX_BUDGET_NAME: usize = 60;
 const MAX_PERSON_NAME: usize = 60;
 const MAX_SCHEDULE_TITLE: usize = 80;
+const MAX_GOAL_NAME: usize = 60;
 const MAX_PHONE: usize = 30;
 /// Tên thay thế khi dữ liệu cũ có tên rỗng.
 const FALLBACK_NAME: &str = "?";
@@ -99,6 +100,7 @@ pub struct ImportPlan {
     /// Cặp (mã giao dịch cũ, mã nhãn cũ).
     pub transaction_tags: Vec<(String, String)>,
     pub budgets: Vec<PlannedBudget>,
+    pub goals: Vec<PlannedGoal>,
     pub schedules: Vec<PlannedSchedule>,
     pub occurrences: Vec<PlannedOccurrence>,
     pub people: Vec<PlannedPerson>,
@@ -112,6 +114,19 @@ pub struct PlannedTag {
     pub legacy_id: String,
     pub name: String,
     pub color: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlannedGoal {
+    pub legacy_id: String,
+    pub name: String,
+    pub target_amount: i64,
+    pub account_legacy_id: Option<String>,
+    pub saved_amount: i64,
+    pub deadline: Option<String>,
+    pub icon: Option<String>,
+    pub color: Option<String>,
+    pub note: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -362,6 +377,7 @@ struct Extras {
     tags: Vec<PlannedTag>,
     transaction_tags: Vec<(String, String)>,
     budgets: Vec<PlannedBudget>,
+    goals: Vec<PlannedGoal>,
     schedules: Vec<PlannedSchedule>,
     occurrences: Vec<PlannedOccurrence>,
     people: Vec<PlannedPerson>,
@@ -455,6 +471,35 @@ fn plan_budgets(
             weekend_rule: pick(b.weekend_rule.as_deref(), RULES, "none"),
             category_legacy_ids: categories,
             account_legacy_ids: accounts,
+        });
+    }
+}
+
+fn plan_goals(goals: &[OldGoal], account_ids: &HashSet<&str>, e: &mut Extras) {
+    let mut seen = HashSet::new();
+    for g in goals.iter().filter(|g| seen.insert(g.id.as_str())) {
+        let name = truncate_chars(g.name.trim(), MAX_GOAL_NAME);
+        if name.is_empty() || g.target_amount <= 0 {
+            e.skipped += 1;
+            continue;
+        }
+        e.goals.push(PlannedGoal {
+            legacy_id: g.id.clone(),
+            name,
+            target_amount: g.target_amount,
+            account_legacy_id: g
+                .account_id
+                .clone()
+                .filter(|a| account_ids.contains(a.as_str())),
+            saved_amount: g.saved_amount.max(0),
+            deadline: g
+                .deadline
+                .as_deref()
+                .and_then(Date::parse_iso)
+                .map(Date::to_iso),
+            icon: check_icon(g.icon.as_deref()).ok().flatten(),
+            color: check_color(g.color.as_deref()).ok().flatten(),
+            note: trimmed_limited(g.note.as_deref(), MAX_NOTE),
         });
     }
 }
@@ -657,7 +702,6 @@ pub fn plan(backup: JwpBackup) -> ImportPlan {
 
     let mut report = ImportReport {
         fees_merged: i64::try_from(fee_children.len()).unwrap_or(i64::MAX),
-        ignored_goals: i64::try_from(goals.len()).unwrap_or(i64::MAX),
         ..ImportReport::default()
     };
 
@@ -725,6 +769,7 @@ pub fn plan(backup: JwpBackup) -> ImportPlan {
     let mut extras = Extras::default();
     plan_tags(&tags, &transaction_tags, &tx_ids, &mut extras);
     plan_budgets(&budgets, &account_ids, &category_lookup, &mut extras);
+    plan_goals(&goals, &account_ids, &mut extras);
     plan_schedules(
         &schedules,
         &schedule_occurrences,
@@ -744,6 +789,7 @@ pub fn plan(backup: JwpBackup) -> ImportPlan {
         tags: extras.tags,
         transaction_tags: extras.transaction_tags,
         budgets: extras.budgets,
+        goals: extras.goals,
         schedules: extras.schedules,
         occurrences: extras.occurrences,
         people: extras.people,
@@ -961,9 +1007,25 @@ mod tests {
     }
 
     #[test]
-    fn goals_are_only_counted() {
-        let plan = plan(backup(json!({ "goals": [{}, {}] })));
-        assert_eq!(plan.base_report.ignored_goals, 2);
+    fn goals_are_planned_and_invalid_ones_skipped() {
+        let plan = plan(backup(json!({
+            "accounts": [{ "id": "a1", "name": "Ví", "type": "cash", "initialBalance": 0 }],
+            "goals": [
+                { "id": "g1", "name": " Mua xe ", "targetAmount": 50_000_000, "accountId": "a1",
+                  "savedAmount": -5, "deadline": "2027-06-30", "color": "#7C3AED" },
+                { "id": "g2", "name": "Lạc ví", "targetAmount": 10, "accountId": "zzz", "deadline": "bậy" },
+                { "id": "g3", "name": "Sai", "targetAmount": 0 },
+                { "id": "g1", "name": "Trùng", "targetAmount": 5 }
+            ]
+        })));
+        assert_eq!(plan.goals.len(), 2);
+        let g = &plan.goals[0];
+        assert_eq!((g.name.as_str(), g.saved_amount), ("Mua xe", 0));
+        assert_eq!(g.account_legacy_id.as_deref(), Some("a1"));
+        assert_eq!(g.deadline.as_deref(), Some("2027-06-30"));
+        assert_eq!(plan.goals[1].account_legacy_id, None);
+        assert_eq!(plan.goals[1].deadline, None);
+        assert_eq!(plan.base_report.skipped_invalid, 1);
     }
 
     #[test]

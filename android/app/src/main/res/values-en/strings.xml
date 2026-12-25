@@ -499,7 +499,7 @@
     <string name="fuel_liters">≈ %1$s liters</string>
     <string name="settings_accent">Accent color</string>
     <string name="settings_accent_default">Default</string>
-    <string name="backup_import_extras">Tags %1$d, budgets %2$d, schedules %3$d, debts %4$d</string>
+    <string name="backup_import_extras">Tags %1$d, budgets %2$d, schedules %3$d, debts %4$d, goals %5$d</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notify_enabled">Reminders</string>
     <string name="settings_notify_enabled_hint">Notify about items that are due soon or overdue.</string>

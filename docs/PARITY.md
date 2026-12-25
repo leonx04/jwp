@@ -57,7 +57,7 @@ Trạng thái: ✅ xong · 🟡 một phần · ⬜ chưa làm · ❌ bỏ (theo
 | Sao lưu/khôi phục JSON (thay thế, gộp), xem trước | 🟡 sao lưu, xem trước, khôi phục thay thế xong; chưa có kiểu gộp (đã có "nhập từ app cũ" không nhân đôi) | 10 |
 | Xuất CSV, chia sẻ file | ✅ xuất ra file và chia sẻ qua hệ thống (chưa kiểm trên máy phần chia sẻ) | 10 |
 | Tự sao lưu vào thư mục đã chọn + nhắc bật | ✅ có thẻ nhắc bật ở màn Hôm nay (chưa kiểm trên máy) | 10 |
-| Nhập từ app JWP cũ (đọc file sao lưu) | ✅ ví, danh mục, giao dịch, chuyển tiền, nhãn, ngân sách, lịch (kèm kỳ đã trả), người và khoản nợ; nhập lại không nhân đôi; chưa nhập mục tiêu | 10 |
+| Nhập từ app JWP cũ (đọc file sao lưu) | ✅ ví, danh mục, giao dịch, chuyển tiền, nhãn, ngân sách, lịch (kèm kỳ đã trả), người và khoản nợ; nhập lại không nhân đôi; nhập cả mục tiêu | 10 |
 | Nhập từ Ivy Wallet (UTF-16BE) | 🟡 ví, danh mục, giao dịch, chuyển tiền, nhãn, khoản vay xong; chưa ngân sách / lịch (chưa có file Ivy thật để đối chiếu) | 10 |
 
 ## F. Mục tiêu và mô phỏng
