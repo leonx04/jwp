@@ -16,9 +16,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -219,83 +219,7 @@ fun SettingsScreen(
             }
         }
         item(key = "notifications") {
-            val n = preferences.notifications
-            SettingsGroup(title = stringResource(R.string.settings_notifications)) {
-                SwitchRow(
-                    title = stringResource(R.string.settings_notify_enabled),
-                    hint = stringResource(R.string.settings_notify_enabled_hint),
-                    checked = n.enabled,
-                    onCheckedChange = { viewModel.setNotifications(n.copy(enabled = it)) },
-                )
-                if (n.enabled) {
-                    SubHeading(stringResource(R.string.settings_notify_group_pay))
-                    SwitchRow(
-                        title = stringResource(R.string.settings_notify_payments),
-                        hint = stringResource(R.string.settings_notify_payments_hint),
-                        checked = n.payments,
-                        onCheckedChange = { viewModel.setNotifications(n.copy(payments = it)) },
-                    )
-                    SwitchRow(
-                        title = stringResource(R.string.settings_notify_income),
-                        hint = stringResource(R.string.settings_notify_income_hint),
-                        checked = n.income,
-                        onCheckedChange = { viewModel.setNotifications(n.copy(income = it)) },
-                    )
-                    SwitchRow(
-                        title = stringResource(R.string.settings_notify_overdue),
-                        hint = stringResource(R.string.settings_notify_overdue_hint),
-                        checked = n.overdue,
-                        onCheckedChange = { viewModel.setNotifications(n.copy(overdue = it)) },
-                    )
-                    SubHeading(stringResource(R.string.settings_notify_group_report))
-                    SwitchRow(
-                        title = stringResource(R.string.settings_notify_morning),
-                        hint = stringResource(R.string.settings_notify_morning_hint),
-                        checked = n.morning,
-                        onCheckedChange = { viewModel.setNotifications(n.copy(morning = it)) },
-                    )
-                    if (n.morning) {
-                        TimeField(
-                            label = stringResource(R.string.settings_notify_morning_time),
-                            value = n.morningTime,
-                            onChange = { viewModel.setNotifications(n.copy(morningTime = it)) },
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        )
-                    }
-                    SwitchRow(
-                        title = stringResource(R.string.settings_notify_reconcile),
-                        hint = stringResource(R.string.settings_notify_reconcile_hint),
-                        checked = n.reconcile,
-                        onCheckedChange = { viewModel.setNotifications(n.copy(reconcile = it)) },
-                    )
-                    SubHeading(stringResource(R.string.settings_notify_group_quiet))
-                    SwitchRow(
-                        title = stringResource(R.string.settings_notify_quiet),
-                        hint = stringResource(R.string.settings_notify_quiet_hint),
-                        checked = n.quiet,
-                        onCheckedChange = { viewModel.setNotifications(n.copy(quiet = it)) },
-                    )
-                    if (n.quiet) {
-                        Row(
-                            Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            TimeField(
-                                label = stringResource(R.string.settings_notify_quiet_start),
-                                value = n.quietStart,
-                                onChange = { viewModel.setNotifications(n.copy(quietStart = it)) },
-                                modifier = Modifier.weight(1f),
-                            )
-                            TimeField(
-                                label = stringResource(R.string.settings_notify_quiet_end),
-                                value = n.quietEnd,
-                                onChange = { viewModel.setNotifications(n.copy(quietEnd = it)) },
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                }
-            }
+            NotificationSettings(preferences.notifications, viewModel::setNotifications)
         }
         item(key = "privacy") {
             SettingsGroup(title = stringResource(R.string.settings_privacy)) {
@@ -327,85 +251,4 @@ fun SettingsScreen(
             )
         }
     }
-}
-
-@Composable
-private fun SettingsGroup(title: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        JwpText(
-            text = title,
-            style = JwpTheme.type.caption,
-            color = JwpTheme.colors.textMuted,
-            modifier = Modifier.padding(start = 4.dp),
-        )
-        JwpCard { content() }
-    }
-}
-
-/** Hàng bấm để mở một màn hình khác, có mũi tên bên phải. */
-@Composable
-private fun NavigationRow(title: String, hint: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            JwpText(text = title, style = JwpTheme.type.bodyMedium)
-            JwpText(text = hint, style = JwpTheme.type.caption, color = JwpTheme.colors.textMuted)
-        }
-        JwpIconView(icon = JwpIcon.CHEVRON_RIGHT, tint = JwpTheme.colors.textMuted)
-    }
-}
-
-@Composable
-private fun SwitchRow(
-    title: String,
-    hint: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Switch) { onCheckedChange(!checked) }
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            JwpText(text = title, style = JwpTheme.type.bodyMedium)
-            JwpText(text = hint, style = JwpTheme.type.caption, color = JwpTheme.colors.textMuted)
-        }
-        JwpSwitch(checked = checked)
-    }
-}
-
-/** Công tắc: nút tròn trượt trong rãnh; chỉ hiển thị, bấm xử lý ở hàng cha. */
-@Composable
-private fun JwpSwitch(checked: Boolean) {
-    val colors = JwpTheme.colors
-    Box(
-        modifier = Modifier
-            .size(width = 52.dp, height = 32.dp)
-            .background(if (checked) colors.accent else colors.surfaceAlt, CircleShape)
-            .padding(3.dp),
-        contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
-    ) {
-        Box(Modifier.size(26.dp).background(androidx.compose.ui.graphics.Color.White, CircleShape))
-    }
-}
-
-/** Nhãn nhỏ chia nhóm công tắc trong một khối cài đặt. */
-@Composable
-private fun SubHeading(text: String) {
-    JwpText(
-        text = text,
-        style = JwpTheme.type.label,
-        color = JwpTheme.colors.textMuted,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
-    )
 }
