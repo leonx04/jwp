@@ -90,15 +90,6 @@ private fun LazyListScope.ready(
     onOpenBudget: (Long) -> Unit,
     links: ReportLinks,
 ) {
-    item(key = "reports", contentType = "reports") {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            JwpChip(text = stringResource(R.string.report_title), selected = false, onClick = links.onReport)
-            JwpChip(text = stringResource(R.string.flow_chart_title), selected = false, onClick = links.onFlow)
-            JwpChip(text = stringResource(R.string.wrapped_title), selected = false, onClick = links.onWrapped)
-            JwpChip(text = stringResource(R.string.ask_title), selected = false, onClick = links.onAsk)
-            JwpChip(text = stringResource(R.string.items_open), selected = false, onClick = links.onItems)
-        }
-    }
     item(key = "month", contentType = "month") {
         MonthSwitcher(
             label = stringResource(R.string.stats_month, state.month, state.year),
@@ -108,6 +99,15 @@ private fun LazyListScope.ready(
         )
     }
     item(key = "summary", contentType = "summary") { SummaryCard(state) }
+    item(key = "reports", contentType = "reports") {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            JwpChip(text = stringResource(R.string.report_title), selected = false, onClick = links.onReport)
+            JwpChip(text = stringResource(R.string.flow_chart_title), selected = false, onClick = links.onFlow)
+            JwpChip(text = stringResource(R.string.wrapped_title), selected = false, onClick = links.onWrapped)
+            JwpChip(text = stringResource(R.string.ask_title), selected = false, onClick = links.onAsk)
+            JwpChip(text = stringResource(R.string.items_open), selected = false, onClick = links.onItems)
+        }
+    }
 
     item(key = "categories-head", contentType = "head") { SectionTitle(R.string.stats_by_category) }
     item(key = "categories", contentType = "categories") { CategoriesCard(state) }
