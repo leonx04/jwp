@@ -26,6 +26,7 @@ import com.jwp.app.core.time.parseIso
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.button.JwpChip
 import com.jwp.app.ui.components.datefield.DateField
+import com.jwp.app.ui.components.form.ChipRow
 import com.jwp.app.ui.components.formatters.LocalDateFormatter
 import com.jwp.app.ui.components.layout.OVERLAY_BOTTOM_INSET
 import com.jwp.app.ui.components.layout.rememberContentPadding
@@ -92,15 +93,12 @@ fun LoanScreen(onBack: () -> Unit) {
                         )
                     }
                     JwpText(text = stringResource(R.string.loan_method), style = JwpTheme.type.caption, color = colors.textMuted)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        LoanMethod.entries.forEach { method ->
-                            JwpChip(
-                                text = stringResource(method.labelRes()),
-                                selected = state.method == method,
-                                onClick = { viewModel.setMethod(method) },
-                            )
-                        }
-                    }
+                    ChipRow(
+                        items = LoanMethod.entries,
+                        isSelected = { method -> state.method == method },
+                        text = { method -> stringResource(method.labelRes()) },
+                        onClick = { method -> viewModel.setMethod(method) },
+                    )
                     DateField(
                         label = stringResource(R.string.loan_start),
                         isoDate = state.startDate,
@@ -124,15 +122,12 @@ fun LoanScreen(onBack: () -> Unit) {
                         )
                     }
                     JwpText(text = stringResource(R.string.loan_daycount), style = JwpTheme.type.caption, color = colors.textMuted)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        DayCount.entries.forEach { option ->
-                            JwpChip(
-                                text = stringResource(option.labelRes()),
-                                selected = state.dayCount == option,
-                                onClick = { viewModel.setDayCount(option) },
-                            )
-                        }
-                    }
+                    ChipRow(
+                        items = DayCount.entries,
+                        isSelected = { option -> state.dayCount == option },
+                        text = { option -> stringResource(option.labelRes()) },
+                        onClick = { option -> viewModel.setDayCount(option) },
+                    )
                     state.errorRes?.let { JwpText(text = stringResource(it), color = colors.expense) }
                     JwpButton(
                         text = stringResource(R.string.loan_calculate),

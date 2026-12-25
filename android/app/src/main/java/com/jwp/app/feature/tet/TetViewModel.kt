@@ -1,11 +1,11 @@
 package com.jwp.app.feature.tet
 
-import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.core.data.CoreGateway
+import com.jwp.app.core.error.attempt
 import com.jwp.app.core.error.errorMessageRes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

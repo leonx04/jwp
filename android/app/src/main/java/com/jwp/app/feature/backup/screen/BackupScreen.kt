@@ -41,6 +41,7 @@ import com.jwp.app.feature.lookup.category.defaultCategoryLabels
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.button.JwpChip
+import com.jwp.app.ui.components.form.ChipRow
 import com.jwp.app.ui.components.formatters.LocalDateFormatter
 import com.jwp.app.ui.components.layout.OVERLAY_BOTTOM_INSET
 import com.jwp.app.ui.components.layout.rememberContentPadding
@@ -178,15 +179,12 @@ fun BackupScreen(onBack: () -> Unit) {
             }
             item(key = "csv") {
                 SectionCard(R.string.backup_csv, R.string.backup_csv_hint) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CsvRange.entries.forEach { range ->
-                            JwpChip(
-                                text = stringResource(range.labelRes()),
-                                selected = csvRange == range,
-                                onClick = { csvRange = range },
-                            )
-                        }
-                    }
+                    ChipRow(
+                        items = CsvRange.entries,
+                        isSelected = { range -> csvRange == range },
+                        text = { range -> stringResource(range.labelRes()) },
+                        onClick = { range -> csvRange = range },
+                    )
                     TonalButton(stringResource(R.string.backup_csv)) { csvLauncher.launch("jwp-transactions-${todayVn()}.csv") }
                     JwpButton(
                         text = stringResource(R.string.backup_csv_share),

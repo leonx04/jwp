@@ -1,12 +1,12 @@
 package com.jwp.app.feature.loans.calculator
 
-import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.R
 import com.jwp.app.core.data.CoreGateway
+import com.jwp.app.core.error.attempt
 import com.jwp.app.core.error.errorMessageRes
 import com.jwp.app.core.time.toIso
 import com.jwp.app.core.time.todayVn

@@ -1,12 +1,12 @@
 package com.jwp.app.feature.today.frequent
 
-import com.jwp.app.core.error.attempt
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.core.data.DataChanges
+import com.jwp.app.core.error.attempt
 import com.jwp.app.core.error.errorMessageRes
 import com.jwp.app.core.notice.Notice
 import com.jwp.app.core.notice.NoticeCenter

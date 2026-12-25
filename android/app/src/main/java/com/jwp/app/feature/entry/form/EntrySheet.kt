@@ -30,6 +30,7 @@ import com.jwp.app.feature.entry.tagpicker.TagPicker
 import com.jwp.app.feature.lookup.category.displayName
 import com.jwp.app.R
 import com.jwp.app.feature.items.editor.ItemsSection
+import com.jwp.app.ui.components.form.ChipRow
 import uniffi.jwp_core.parseAmount
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
@@ -249,18 +250,12 @@ private fun TransferFields(state: EntryFormState, viewModel: EntryFormViewModel)
     }
 
     JwpText(text = stringResource(R.string.transfer_from), style = JwpTheme.type.caption, color = colors.textMuted)
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        state.accounts.forEach { account ->
-            JwpChip(
-                text = account.name,
-                selected = state.effectiveAccountId == account.id,
-                onClick = { viewModel.setAccount(account.id) },
-            )
-        }
-    }
+    ChipRow(
+        items = state.accounts,
+        isSelected = { account -> state.effectiveAccountId == account.id },
+        text = { account -> account.name },
+        onClick = { account -> viewModel.setAccount(account.id) },
+    )
 
     androidx.compose.foundation.layout.Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -286,18 +281,12 @@ private fun TransferFields(state: EntryFormState, viewModel: EntryFormViewModel)
             modifier = Modifier.padding(top = 2.dp),
         )
     }
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        state.accounts.filter { it.id != state.effectiveAccountId }.forEach { account ->
-            JwpChip(
-                text = account.name,
-                selected = state.effectiveToAccountId == account.id,
-                onClick = { viewModel.setToAccount(account.id) },
-            )
-        }
-    }
+    ChipRow(
+        items = state.accounts.filter { it.id != state.effectiveAccountId },
+        isSelected = { account -> state.effectiveToAccountId == account.id },
+        text = { account -> account.name },
+        onClick = { account -> viewModel.setToAccount(account.id) },
+    )
 
     JwpTextField(
         label = stringResource(R.string.transfer_fee),

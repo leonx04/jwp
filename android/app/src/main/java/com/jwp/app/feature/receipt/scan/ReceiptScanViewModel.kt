@@ -1,6 +1,5 @@
 package com.jwp.app.feature.receipt.scan
 
-import com.jwp.app.core.error.attempt
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -10,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.R
 import com.jwp.app.core.data.CoreGateway
+import com.jwp.app.core.error.attempt
 import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.entry.model.EntryPrefill
 import com.jwp.app.feature.receipt.read.ReceiptRead

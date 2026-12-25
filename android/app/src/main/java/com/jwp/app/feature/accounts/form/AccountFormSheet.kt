@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import com.jwp.app.core.images.CustomIconStore
+import com.jwp.app.ui.components.form.ChipRow
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -78,18 +79,12 @@ fun AccountFormSheet(accountId: Long?, onClose: () -> Unit) {
             onValueChange = viewModel::setName,
         )
         JwpText(text = stringResource(R.string.accounts_kind), style = JwpTheme.type.caption, color = colors.textMuted)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            ACCOUNT_KINDS.forEach { kind ->
-                JwpChip(
-                    text = stringResource(kind.labelRes()),
-                    selected = state.kind == kind,
-                    onClick = { viewModel.setKind(kind) },
-                )
-            }
-        }
+        ChipRow(
+            items = ACCOUNT_KINDS,
+            isSelected = { kind -> state.kind == kind },
+            text = { kind -> stringResource(kind.labelRes()) },
+            onClick = { kind -> viewModel.setKind(kind) },
+        )
         JwpTextField(
             label = stringResource(R.string.accounts_initial_balance),
             value = state.balanceText,

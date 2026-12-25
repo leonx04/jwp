@@ -19,6 +19,7 @@ import com.jwp.app.feature.lookup.category.displayName
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.button.JwpChip
+import com.jwp.app.ui.components.form.ChipRow
 import com.jwp.app.ui.components.sheet.JwpSheet
 import com.jwp.app.ui.components.text.JwpText
 import com.jwp.app.ui.components.textfield.JwpTextField
@@ -74,37 +75,28 @@ fun BudgetFormSheet(budgetId: Long?, onClose: () -> Unit) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
         JwpText(text = stringResource(R.string.budgets_weekend), style = JwpTheme.type.caption, color = colors.textMuted)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            WeekendRule.entries.forEach { rule ->
-                JwpChip(
-                    text = stringResource(rule.labelRes()),
-                    selected = state.weekendRule == rule,
-                    onClick = { viewModel.setWeekendRule(rule) },
-                )
-            }
-        }
+        ChipRow(
+            items = WeekendRule.entries,
+            isSelected = { rule -> state.weekendRule == rule },
+            text = { rule -> stringResource(rule.labelRes()) },
+            onClick = { rule -> viewModel.setWeekendRule(rule) },
+        )
 
         JwpText(text = stringResource(R.string.budgets_categories), style = JwpTheme.type.caption, color = colors.textMuted)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            state.categories.forEach { category ->
-                JwpChip(
-                    text = category.displayName(),
-                    selected = category.id in state.categoryIds,
-                    onClick = { viewModel.toggleCategory(category.id) },
-                )
-            }
-        }
+        ChipRow(
+            items = state.categories,
+            isSelected = { category -> category.id in state.categoryIds },
+            text = { category -> category.displayName() },
+            onClick = { category -> viewModel.toggleCategory(category.id) },
+        )
 
         JwpText(text = stringResource(R.string.budgets_accounts), style = JwpTheme.type.caption, color = colors.textMuted)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            state.accounts.forEach { account ->
-                JwpChip(
-                    text = account.name,
-                    selected = account.id in state.accountIds,
-                    onClick = { viewModel.toggleAccount(account.id) },
-                )
-            }
-        }
+        ChipRow(
+            items = state.accounts,
+            isSelected = { account -> account.id in state.accountIds },
+            text = { account -> account.name },
+            onClick = { account -> viewModel.toggleAccount(account.id) },
+        )
 
         if (state.editing) {
             JwpText(

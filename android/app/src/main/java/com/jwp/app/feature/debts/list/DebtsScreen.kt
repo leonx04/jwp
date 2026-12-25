@@ -32,6 +32,7 @@ import com.jwp.app.feature.debts.list.row.DebtRowModel
 import com.jwp.app.feature.debts.list.row.sortedForDisplay
 import com.jwp.app.feature.debts.list.row.toRowModel
 import com.jwp.app.ui.components.chart.progress.ProgressBar
+import com.jwp.app.ui.components.form.ChipRow
 import com.jwp.app.ui.components.formatters.LocalDateFormatter
 import com.jwp.app.ui.components.layout.OVERLAY_BOTTOM_INSET
 import com.jwp.app.ui.components.layout.rememberContentPadding
@@ -71,15 +72,12 @@ fun DebtsScreen(
         ) {
             header()
             item(key = "filters") {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DebtStatusFilter.entries.forEach { option ->
-                        JwpChip(
-                            text = stringResource(option.labelRes()),
-                            selected = filter == option,
-                            onClick = { viewModel.setFilter(option) },
-                        )
-                    }
-                }
+                ChipRow(
+                    items = DebtStatusFilter.entries,
+                    isSelected = { option -> filter == option },
+                    text = { option -> stringResource(option.labelRes()) },
+                    onClick = { option -> viewModel.setFilter(option) },
+                )
             }
             when (val current = state) {
                 DebtsUiState.Loading -> item(key = "loading") { LoadingState() }
