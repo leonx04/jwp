@@ -24,6 +24,7 @@ import com.jwp.app.feature.salary.SalaryScreen
 import com.jwp.app.feature.settings.preferences.PreferencesViewModel
 import com.jwp.app.feature.settings.screen.SettingsScreen
 import com.jwp.app.feature.shell.navigation.Route
+import com.jwp.app.feature.shell.navigation.WalletMode
 import com.jwp.app.feature.shell.navigation.SheetRequest
 import com.jwp.app.feature.shell.navigation.ShellActions
 import com.jwp.app.feature.shell.navigation.toEditRequest
@@ -104,6 +105,8 @@ internal fun SettingsRoute(actions: ShellActions, preferencesViewModel: Preferen
             onOpenTet = { actions.openRoute(Route.Tet) },
             onOpenFuelStats = { actions.openRoute(Route.FuelStats) },
             onOpenAsk = { actions.openRoute(Route.Ask) },
+            onOpenDebts = { actions.showWalletTab(WalletMode.DEBTS) },
+            onOpenGoals = { actions.showWalletTab(WalletMode.GOALS) },
         )
     }
 }

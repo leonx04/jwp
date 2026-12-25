@@ -12,6 +12,8 @@ class ShellActions(
     val showTransactionsTab: () -> Unit,
     /** Chuyển sang tab Sắp tới; `cycle` = true thì ở chế độ Kỳ lương. */
     val showPlanTab: (cycle: Boolean) -> Unit,
+    /** Chuyển sang tab Ví ở một chế độ (xem [WalletMode]). */
+    val showWalletTab: (WalletMode) -> Unit,
 )
 
 /** Chạm vào một dòng giao dịch / chuyển tiền thì mở form sửa tương ứng. */

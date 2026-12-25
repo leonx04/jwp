@@ -12,6 +12,7 @@ import com.jwp.app.feature.plan.overview.UpcomingActions
 import com.jwp.app.feature.plan.overview.UpcomingMode
 import com.jwp.app.feature.plan.overview.UpcomingTab
 import com.jwp.app.feature.shell.navigation.AppTab
+import com.jwp.app.feature.shell.navigation.WalletMode
 import com.jwp.app.feature.shell.navigation.Route
 import com.jwp.app.feature.shell.navigation.SheetRequest
 import com.jwp.app.feature.shell.navigation.ShellActions
@@ -34,7 +35,14 @@ internal fun FrequentEntry.toPrefillRequest(): EntryRequest.New {
 }
 
 @Composable
-internal fun TabContent(tab: AppTab, actions: ShellActions, upcomingMode: UpcomingMode, onUpcomingMode: (UpcomingMode) -> Unit) {
+internal fun TabContent(
+    tab: AppTab,
+    actions: ShellActions,
+    upcomingMode: UpcomingMode,
+    walletMode: WalletMode,
+    onWalletMode: (WalletMode) -> Unit,
+    onUpcomingMode: (UpcomingMode) -> Unit,
+) {
     when (tab) {
         AppTab.TODAY -> TodayScreen(
             viewModel = appViewModel { TodayViewModel(it.gateway, it.changes) },
@@ -60,6 +68,8 @@ internal fun TabContent(tab: AppTab, actions: ShellActions, upcomingMode: Upcomi
             onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
         )
         AppTab.ACCOUNTS -> WalletTab(
+            mode = walletMode,
+            onModeChange = onWalletMode,
             onAddAccount = { actions.openSheet(SheetRequest.AccountForm(null)) },
             onOpenAccount = { actions.openRoute(Route.AccountDetail(it)) },
             onOpenDebt = { actions.openSheet(SheetRequest.DebtDetail(it)) },

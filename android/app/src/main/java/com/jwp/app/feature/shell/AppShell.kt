@@ -45,6 +45,7 @@ import com.jwp.app.feature.receipt.recent.ui.rememberScreenshotSuggestion
 import com.jwp.app.feature.settings.preferences.PreferencesViewModel
 import com.jwp.app.feature.shell.addmenu.AddMenu
 import com.jwp.app.feature.shell.navigation.AppTab
+import com.jwp.app.feature.shell.navigation.WalletMode
 import com.jwp.app.feature.shell.navigation.Route
 import com.jwp.app.feature.shell.navigation.SheetRequest
 import com.jwp.app.feature.shell.navigation.ShellActions
@@ -86,6 +87,8 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
         mutableStateOf(runCatching { UpcomingMode.valueOf(modePrefs.getString("upcoming_mode", null).orEmpty()) }.getOrDefault(UpcomingMode.LIST))
     }
 
+    var walletMode by rememberSaveable { mutableStateOf(WalletMode.WALLETS) }
+
     val actions = remember {
         ShellActions(
             openSheet = { sheet = it },
@@ -95,6 +98,11 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
                 routes = emptyList()
                 upcomingMode = if (cycle) UpcomingMode.CYCLE else UpcomingMode.LIST
                 tab = AppTab.PLAN
+            },
+            showWalletTab = { mode ->
+                routes = emptyList()
+                walletMode = mode
+                tab = AppTab.ACCOUNTS
             },
         )
     }
@@ -161,7 +169,7 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
             Box(backdropModifier.fillMaxSize()) {
                 Aurora()
                 Crossfade(targetState = tab, animationSpec = tween(TAB_FADE_MS), label = "tabContent") { current ->
-                    TabContent(current, actions, upcomingMode) {
+                    TabContent(current, actions, upcomingMode, walletMode, onWalletMode = { walletMode = it }) {
                         upcomingMode = it
                         modePrefs.edit().putString("upcoming_mode", it.name).apply()
                     }

@@ -72,6 +72,8 @@ fun SettingsScreen(
     onOpenTet: () -> Unit,
     onOpenFuelStats: () -> Unit,
     onOpenAsk: () -> Unit,
+    onOpenDebts: () -> Unit,
+    onOpenGoals: () -> Unit,
 ) {
     val preferences by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -117,6 +119,16 @@ fun SettingsScreen(
         }
         item(key = "tools") {
             SettingsGroup(title = stringResource(R.string.tools_group)) {
+                NavigationRow(
+                    title = stringResource(R.string.debts_title),
+                    hint = stringResource(R.string.debts_hint),
+                    onClick = onOpenDebts,
+                )
+                NavigationRow(
+                    title = stringResource(R.string.goals_title),
+                    hint = stringResource(R.string.goals_hint),
+                    onClick = onOpenGoals,
+                )
                 NavigationRow(
                     title = stringResource(R.string.loan_title),
                     hint = stringResource(R.string.loan_hint),
