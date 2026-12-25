@@ -13,6 +13,10 @@ Gom các việc làm sau Phase 15 khi chưa có máy để chạy thử. Mọi t
 | Tách `SettingsScreen.kt`: hàng cài đặt chung và nhóm thông báo | `SettingsRows.kt`, `NotificationSettings.kt` |
 | Màn Sao lưu: gom hộp chọn file và nút lặp | `rememberOpenTextLauncher`, `rememberSaveLauncher`, `TonalButton` |
 | Tách `api.rs` (1127 dòng) theo nhóm tính năng; giao diện Kotlin sinh ra không đổi | `rust/src/api/{ledger,planning,lending,insights,system}.rs` |
+| Nhập sao lưu: hàm `apply` 430 dòng thành `Importer` với mỗi bước một hàm | `backup/repo.rs` |
+| `attempt { }` thay try/catch lặp lại (31 chỗ, vẫn ném lại huỷ coroutine) | `core/error/Attempt.kt` |
+| `ChipRow` dùng chung cho hàng chip chọn một | `ui/components/form/FormKit.kt` |
+| Cài đặt có lối vào Sổ nợ và Mục tiêu (nhảy sang tab Ví đúng chế độ); biểu tượng Cài đặt đổi sang thanh trượt | `WalletMode`, `ShellActions.showWalletTab`, `JwpIcon.SETTINGS` |
 
 ## Quy ước
 
