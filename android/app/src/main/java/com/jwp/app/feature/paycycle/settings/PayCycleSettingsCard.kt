@@ -20,6 +20,7 @@ import com.jwp.app.feature.reports.common.ReportCard
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.button.JwpChip
+import com.jwp.app.ui.components.form.ChipRow
 import com.jwp.app.ui.components.text.JwpText
 import com.jwp.app.ui.components.textfield.JwpTextField
 import com.jwp.app.ui.theme.JwpTheme
@@ -72,14 +73,11 @@ fun PayCycleSettingsCard(overview: CycleOverview, onPayDay: (Int?) -> Unit, onLi
             }
         }
         JwpText(text = stringResource(R.string.cycle_limit_label), style = JwpTheme.type.caption, color = colors.textMuted, modifier = Modifier.fillMaxWidth())
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LIMIT_CHOICES.forEach { percent ->
-                JwpChip(
-                    text = "$percent%",
-                    selected = overview.limitPercent.toInt() == percent,
-                    onClick = { onLimit(percent) },
-                )
-            }
-        }
+        ChipRow(
+            items = LIMIT_CHOICES,
+            isSelected = { it == overview.limitPercent.toInt() },
+            text = { "$it%" },
+            onClick = onLimit,
+        )
     }
 }

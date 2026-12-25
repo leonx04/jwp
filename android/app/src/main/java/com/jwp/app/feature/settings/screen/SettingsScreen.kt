@@ -38,6 +38,7 @@ import com.jwp.app.ui.components.colorpicker.ColorSwatches
 import com.jwp.app.feature.settings.preferences.PreferencesViewModel
 import com.jwp.app.R
 import com.jwp.app.ui.components.button.JwpChip
+import com.jwp.app.ui.components.form.ChipRow
 import com.jwp.app.ui.components.timefield.TimeField
 import com.jwp.app.ui.components.card.JwpCard
 import com.jwp.app.ui.components.icon.JwpIcon
@@ -145,19 +146,13 @@ fun SettingsScreen(
         }
         item(key = "theme") {
             SettingsGroup(title = stringResource(R.string.settings_theme)) {
-                FlowRow(
+                ChipRow(
+                    items = ThemeMode.entries,
+                    isSelected = { it == preferences.theme },
+                    text = { stringResource(it.labelRes()) },
+                    onClick = viewModel::setTheme,
                     modifier = Modifier.padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    ThemeMode.entries.forEach { mode ->
-                        JwpChip(
-                            text = stringResource(mode.labelRes()),
-                            selected = preferences.theme == mode,
-                            onClick = { viewModel.setTheme(mode) },
-                        )
-                    }
-                }
+                )
             }
         }
         item(key = "accent") {
@@ -177,39 +172,27 @@ fun SettingsScreen(
         }
         item(key = "language") {
             SettingsGroup(title = stringResource(R.string.settings_language)) {
-                FlowRow(
+                ChipRow(
+                    items = AppLanguage.entries,
+                    isSelected = { it == language },
+                    text = { stringResource(it.labelRes) },
+                    onClick = { option ->
+                        language = option
+                        AppLanguages.apply(context, option)
+                    },
                     modifier = Modifier.padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    AppLanguage.entries.forEach { option ->
-                        JwpChip(
-                            text = stringResource(option.labelRes),
-                            selected = language == option,
-                            onClick = {
-                                language = option
-                                AppLanguages.apply(context, option)
-                            },
-                        )
-                    }
-                }
+                )
             }
         }
         item(key = "currency") {
             SettingsGroup(title = stringResource(R.string.settings_currency)) {
-                FlowRow(
+                ChipRow(
+                    items = CurrencyOption.entries,
+                    isSelected = { it == preferences.currency },
+                    text = { stringResource(it.labelRes) },
+                    onClick = viewModel::setCurrency,
                     modifier = Modifier.padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    CurrencyOption.entries.forEach { option ->
-                        JwpChip(
-                            text = stringResource(option.labelRes),
-                            selected = preferences.currency == option,
-                            onClick = { viewModel.setCurrency(option) },
-                        )
-                    }
-                }
+                )
                 JwpText(
                     text = stringResource(R.string.settings_currency_hint),
                     style = JwpTheme.type.caption,

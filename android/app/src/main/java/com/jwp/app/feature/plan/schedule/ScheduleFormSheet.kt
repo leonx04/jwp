@@ -21,6 +21,7 @@ import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.button.JwpChip
 import com.jwp.app.ui.components.datefield.DateField
+import com.jwp.app.ui.components.form.ChipRow
 import com.jwp.app.ui.components.form.ChoiceField
 import com.jwp.app.ui.components.form.CollapsibleSection
 import com.jwp.app.ui.components.form.FieldLabel
@@ -102,26 +103,20 @@ fun ScheduleFormSheet(scheduleId: Long?, prefill: SchedulePrefill?, onClose: () 
         )
 
         FieldLabel(stringResource(R.string.schedule_frequency))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Frequency.entries.forEach { frequency ->
-                JwpChip(
-                    text = stringResource(frequency.labelRes()),
-                    selected = state.frequency == frequency,
-                    onClick = { viewModel.setFrequency(frequency) },
-                )
-            }
-        }
+        ChipRow(
+            items = Frequency.entries,
+            isSelected = { it == state.frequency },
+            text = { stringResource(it.labelRes()) },
+            onClick = viewModel::setFrequency,
+        )
         if (state.frequency == Frequency.WEEKLY) {
             FieldLabel(stringResource(R.string.schedule_weekdays))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                (1..WEEKDAY_COUNT).forEach { day ->
-                    JwpChip(
-                        text = stringResource(weekdayLabelRes(day)),
-                        selected = day in state.weekdays,
-                        onClick = { viewModel.toggleWeekday(day) },
-                    )
-                }
-            }
+            ChipRow(
+                items = (1..WEEKDAY_COUNT).toList(),
+                isSelected = { it in state.weekdays },
+                text = { stringResource(weekdayLabelRes(it)) },
+                onClick = viewModel::toggleWeekday,
+            )
         }
         DateField(
             label = stringResource(if (state.frequency == Frequency.ONCE) R.string.schedule_on_date else R.string.schedule_start),
@@ -175,25 +170,19 @@ fun ScheduleFormSheet(scheduleId: Long?, prefill: SchedulePrefill?, onClose: () 
             }
             if (state.frequency != Frequency.ONCE) {
                 FieldLabel(stringResource(R.string.schedule_weekend))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    WeekendRule.entries.forEach { rule ->
-                        JwpChip(
-                            text = stringResource(rule.labelRes()),
-                            selected = state.weekendRule == rule,
-                            onClick = { viewModel.setWeekendRule(rule) },
-                        )
-                    }
-                }
+                ChipRow(
+                    items = WeekendRule.entries,
+                    isSelected = { it == state.weekendRule },
+                    text = { stringResource(it.labelRes()) },
+                    onClick = viewModel::setWeekendRule,
+                )
                 FieldLabel(stringResource(R.string.schedule_end))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    EndType.entries.forEach { type ->
-                        JwpChip(
-                            text = stringResource(type.labelRes()),
-                            selected = state.endType == type,
-                            onClick = { viewModel.setEndType(type) },
-                        )
-                    }
-                }
+                ChipRow(
+                    items = EndType.entries,
+                    isSelected = { it == state.endType },
+                    text = { stringResource(it.labelRes()) },
+                    onClick = viewModel::setEndType,
+                )
                 when (state.endType) {
                     EndType.UNTIL -> DateField(
                         label = stringResource(R.string.schedule_end_date),

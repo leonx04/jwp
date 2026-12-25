@@ -165,11 +165,28 @@ fun <T> ChoiceField(
             JwpIconView(icon = if (open) JwpIcon.UP else JwpIcon.DOWN, tint = colors.textMuted, contentDescription = null)
         }
         AnimatedVisibility(visible = open) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                options.forEach { (value, text) ->
-                    JwpChip(text = text, selected = value == selected, onClick = { onSelect(value); open = false })
-                }
-            }
+            ChipRow(
+                items = options,
+                isSelected = { it.first == selected },
+                text = { it.second },
+                onClick = { onSelect(it.first); open = false },
+            )
+        }
+    }
+}
+
+/** Hàng chip chọn một: xuống dòng khi hết chỗ. Mỗi chip lấy chữ từ [text]; chip đang chọn theo [isSelected]. */
+@Composable
+fun <T> ChipRow(
+    items: List<T>,
+    isSelected: (T) -> Boolean,
+    text: @Composable (T) -> String,
+    onClick: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.forEach { item ->
+            JwpChip(text = text(item), selected = isSelected(item), onClick = { onClick(item) })
         }
     }
 }
