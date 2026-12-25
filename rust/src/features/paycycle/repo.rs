@@ -6,7 +6,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{
     envelopes,
-    logic::{DEFAULT_LIMIT_PERCENT, IncomeEntry, cycle_from, cycle_start, infer_pay_day, infer_salary, shift_start, totals},
+    logic::{DEFAULT_LIMIT_PERCENT, IncomeEntry, MIN_SALARY, cycle_from, cycle_start, infer_pay_day, infer_salary, shift_start, totals},
     model::{CycleOverview, EnvelopeSuggestion, Obligation, ObligationSource, PayCycle},
 };
 use crate::{
@@ -55,12 +55,48 @@ fn income_history(conn: &Connection) -> AppResult<Vec<IncomeEntry>> {
         .collect())
 }
 
-/// Ngày lương đang dùng và cờ "do app suy ra". Chưa có gì để suy thì lấy ngày 1 (tháng lịch).
+/// Ngày trong tháng của lịch lương: lịch thu hằng tháng đang chạy, đủ lớn để là lương (chọn lịch lớn nhất).
+/// "Cuối tháng" (-1) coi là ngày 31, vì kỳ lương tự rút về ngày cuối của tháng ngắn.
+fn salary_schedule_day(conn: &Connection) -> AppResult<Option<u32>> {
+    let best = schedules::list(conn, false)?
+        .into_iter()
+        .filter(|s| s.flow == Flow::Income && s.frequency == Frequency::Monthly && s.amount >= MIN_SALARY)
+        .max_by_key(|s| s.amount);
+    Ok(best.and_then(|s| match s.month_day {
+        Some(-1) => Some(31),
+        Some(day) => u32::try_from(day).ok().filter(|d| (1..=31).contains(d)),
+        None => Date::parse_iso(&s.start_date).map(|d| d.day),
+    }))
+}
+
+/// Ngày lương đang dùng và cờ "do app suy ra". Thứ tự: người dùng đặt, lịch lương, lịch sử thu, rồi ngày 1.
 pub fn pay_day(conn: &Connection) -> AppResult<(u32, bool)> {
     if let Some(day) = setting_number(conn, KEY_PAY_DAY, 1..=31)? {
         return Ok((day, false));
     }
+    if let Some(day) = salary_schedule_day(conn)? {
+        return Ok((day, true));
+    }
     Ok((infer_pay_day(&income_history(conn)?).unwrap_or(1), true))
+}
+
+/// Xa nhất khi tìm khoản lương kế tiếp trong lịch.
+const PAYDAY_LOOKAHEAD_DAYS: i64 = 62;
+
+/// Ngày nhận lương kế tiếp (sau hôm nay): khoản thu định kỳ đủ lớn để là lương và chưa nhận; không có thì đầu kỳ
+/// lương sau. Dùng chung cho "còn được chi hôm nay" và kỳ lương để hai nơi luôn đếm đến cùng một ngày.
+pub fn next_payday(conn: &Connection, today: Date) -> AppResult<Date> {
+    let horizon = today.add_days(PAYDAY_LOOKAHEAD_DAYS);
+    let scheduled = schedules::scheduled_items(conn, today.add_days(1), horizon, false)?
+        .into_iter()
+        .filter(|i| i.flow == Flow::Income && i.amount >= MIN_SALARY)
+        .filter_map(|i| Date::parse_iso(&i.date))
+        .min();
+    if let Some(date) = scheduled {
+        return Ok(date);
+    }
+    let (day, _) = pay_day(conn)?;
+    Ok(shift_start(cycle_start(today, day), day, 1))
 }
 
 /// Lịch kết thúc vào ngày nào, nếu biết được.
@@ -252,6 +288,7 @@ pub fn overview(conn: &Connection, today: Date, offset: i32) -> AppResult<CycleO
     } else {
         u32::try_from(last.to_epoch_days() - today.max(first).to_epoch_days() + 1).unwrap_or(0)
     };
+    let days_until_start = u32::try_from(first.to_epoch_days() - today.to_epoch_days()).unwrap_or(0);
     let limit_percent = setting_number(conn, KEY_LIMIT, 1..=100)?.unwrap_or(DEFAULT_LIMIT_PERCENT);
     let t = totals(&obligations, income_base, spent_free, days_left, limit_percent);
 
@@ -271,6 +308,7 @@ pub fn overview(conn: &Connection, today: Date, offset: i32) -> AppResult<CycleO
         spent_free,
         free_left: t.free_left,
         days_left,
+        days_until_start,
         per_day: t.per_day,
     })
 }
@@ -367,6 +405,71 @@ mod tests {
         assert_eq!(pay_day(&conn).unwrap(), (5, false));
         settings::set(&conn, KEY_PAY_DAY, "99", 1).unwrap(); // giá trị hỏng thì bỏ qua
         assert_eq!(pay_day(&conn).unwrap(), (17, true));
+    }
+
+    fn salary_schedule(conn: &Connection, start: &str, month_day: Option<i32>, amount: i64) {
+        let input = ScheduleInput {
+            flow: Flow::Income,
+            amount,
+            is_estimate: false,
+            account_id: 1,
+            category_id: None,
+            title: "Lương".into(),
+            note: None,
+            start_date: start.into(),
+            frequency: Frequency::Monthly,
+            interval: 1,
+            weekdays: vec![],
+            month_day,
+            weekend_rule: WeekendRule::None,
+            end_type: EndType::Never,
+            end_date: None,
+            end_count: None,
+            auto_post: false,
+            remind_days_before: 1,
+            remind_time: "09:00".into(),
+            active: true,
+        };
+        let (c, time) = clean_schedule(&input).unwrap();
+        schedules::insert(conn, &input, &c, &time, 1).unwrap();
+    }
+
+    #[test]
+    fn pay_day_prefers_the_salary_schedule_over_history() {
+        let (conn, _) = setup();
+        salaries(&conn); // lịch sử nói ngày 17
+        salary_schedule(&conn, "2026-11-18", None, 8_657_000);
+        assert_eq!(pay_day(&conn).unwrap(), (18, true));
+        settings::set(&conn, KEY_PAY_DAY, "5", 1).unwrap(); // người dùng đặt thì thắng
+        assert_eq!(pay_day(&conn).unwrap(), (5, false));
+    }
+
+    #[test]
+    fn small_or_end_of_month_schedules_are_handled() {
+        let (conn, _) = setup();
+        salary_schedule(&conn, "2026-11-03", None, 200_000); // quá nhỏ để là lương
+        assert_eq!(pay_day(&conn).unwrap(), (1, true));
+        salary_schedule(&conn, "2026-11-30", Some(-1), 9_000_000); // cuối tháng
+        assert_eq!(pay_day(&conn).unwrap(), (31, true));
+    }
+
+    #[test]
+    fn next_payday_uses_salary_schedule_then_falls_back_to_next_cycle() {
+        let (conn, _) = setup();
+        salaries(&conn); // ngày 17, chưa có lịch lương
+        assert_eq!(next_payday(&conn, TODAY).unwrap(), d(12, 17));
+        salary_schedule(&conn, "2026-12-19", None, 8_000_000);
+        assert_eq!(next_payday(&conn, TODAY).unwrap(), d(12, 19));
+    }
+
+    #[test]
+    fn upcoming_cycle_reports_days_until_it_starts() {
+        let (conn, _) = setup();
+        salaries(&conn);
+        assert_eq!(overview(&conn, TODAY, 0).unwrap().days_until_start, 0);
+        let next = overview(&conn, TODAY, 1).unwrap(); // bắt đầu 17/12, hôm nay 28/11
+        assert_eq!(next.days_until_start, 19);
+        assert_eq!(overview(&conn, TODAY, -1).unwrap().days_until_start, 0);
     }
 
     #[test]

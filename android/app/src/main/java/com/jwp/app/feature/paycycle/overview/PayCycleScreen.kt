@@ -80,8 +80,17 @@ internal fun LazyListScope.cycleReady(state: PayCycleUiState.Ready, viewModel: P
     if (bills.isEmpty()) {
         item(key = "bills-empty") { Muted(stringResource(R.string.cycle_bills_empty)) }
     }
-    itemsIndexed(bills, key = { index, item -> "bill-$index-${item.source}-${item.refId}" }) { _, item ->
+    // Việc còn phải làm lên trước (đã theo thứ tự hạn); khoản đã trả gập lại ở cuối để danh sách không dài
+    val (done, todo) = bills.partition { it.paidAmount >= it.amount }
+    itemsIndexed(todo, key = { index, item -> "bill-$index-${item.source}-${item.refId}" }) { _, item ->
         ObligationRow(item, onClick = billClick(item, actions))
+    }
+    if (done.isNotEmpty()) {
+        item(key = "bills-done") {
+            CollapsibleSection(stringResource(R.string.cycle_bills_done, done.size)) {
+                done.forEach { ObligationRow(it, onClick = billClick(it, actions)) }
+            }
+        }
     }
 
     item(key = "envelopes-head") {
@@ -131,6 +140,15 @@ private fun OutlookCard(outlook: List<CycleOverview>) {
                             text = stringResource(if (next.overLimit) R.string.cycle_outlook_over else R.string.cycle_outlook_percent, it),
                             style = JwpTheme.type.caption,
                             color = if (next.overLimit) colors.expense else colors.textMuted,
+                        )
+                    }
+                    // Kỳ sau còn bao nhiêu để tiêu: thu dự kiến trừ khoản bắt buộc
+                    if (next.incomeBase > 0) {
+                        val free = next.incomeBase - next.committed
+                        JwpText(
+                            text = stringResource(R.string.cycle_outlook_free, moneyString(next.incomeBase), moneyString(free)),
+                            style = JwpTheme.type.caption,
+                            color = if (free < 0) colors.expense else colors.textMuted,
                         )
                     }
                 }

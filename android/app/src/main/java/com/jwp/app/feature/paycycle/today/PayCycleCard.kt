@@ -48,8 +48,9 @@ fun PayCycleCard(overview: CycleOverview, onOpen: () -> Unit, plain: Boolean = f
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
                 JwpText(text = stringResource(R.string.cycle_card_title), style = JwpTheme.type.bodyStrong)
+                val range = isoRangeLabel(overview.cycle.startDate, overview.cycle.lastDate)
                 JwpText(
-                    text = isoRangeLabel(overview.cycle.startDate, overview.cycle.lastDate),
+                    text = if (overview.daysLeft > 0u) stringResource(R.string.cycle_card_range_days, range, overview.daysLeft.toInt()) else range,
                     style = JwpTheme.type.caption,
                     color = colors.textMuted,
                 )

@@ -23,6 +23,7 @@ fun CycleSummaryCard(overview: CycleOverview) {
     val colors = JwpTheme.colors
     val percent = overview.committedPercent?.toInt()
     ReportCard {
+        PaydayCountdown(overview)
         val incomeLabel = if (overview.receivedIncome >= overview.incomeBase) R.string.cycle_income_received else R.string.cycle_income_expected
         Line(stringResource(incomeLabel), overview.incomeBase, colors.income)
         Line(stringResource(R.string.cycle_committed), -overview.committed, colors.text)
@@ -66,5 +67,23 @@ private fun Line(label: String, amount: Long, color: Color) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         JwpText(text = label, style = JwpTheme.type.body, color = JwpTheme.colors.textMuted, modifier = Modifier.weight(1f))
         MoneyText(amount = amount, style = JwpTheme.type.bodyMedium, color = color)
+    }
+}
+
+/** Đầu thẻ: còn mấy ngày đến lương (kỳ đang chạy) hoặc bao lâu nữa kỳ này mới bắt đầu (kỳ sau). Kỳ đã qua thì không hiện. */
+@Composable
+private fun PaydayCountdown(overview: CycleOverview) {
+    val colors = JwpTheme.colors
+    val nextPay = runCatching { java.time.LocalDate.parse(overview.cycle.lastDate).plusDays(1) }.getOrNull()
+    val dateText = nextPay?.let { stringResource(R.string.cycle_pay_on, com.jwp.app.feature.plan.overview.shortDayLabel(it)) }.orEmpty()
+    val headline = when {
+        overview.daysUntilStart > 0u -> stringResource(R.string.cycle_starts_in, overview.daysUntilStart.toInt())
+        overview.daysLeft > 1u -> stringResource(R.string.cycle_days_to_pay, overview.daysLeft.toInt())
+        overview.daysLeft == 1u -> stringResource(R.string.cycle_days_to_pay_last)
+        else -> return
+    }
+    JwpText(text = headline, style = JwpTheme.type.heading, color = colors.accent)
+    if (overview.daysUntilStart == 0u && dateText.isNotEmpty()) {
+        JwpText(text = dateText, style = JwpTheme.type.caption, color = colors.textMuted)
     }
 }

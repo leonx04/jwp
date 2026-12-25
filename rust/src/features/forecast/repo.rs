@@ -13,6 +13,7 @@ use crate::{
     },
     features::{
         accounts::{logic as account_logic, repo as accounts},
+        paycycle::repo as paycycle,
         schedules::{
             model::ScheduledItem,
             repo::{self as schedules, AUTO_POST_LOOKBACK_DAYS},
@@ -103,14 +104,8 @@ pub fn safe_to_spend(conn: &Connection, today: Date) -> AppResult<SafeToSpend> {
     let from = today.add_days(-AUTO_POST_LOOKBACK_DAYS);
     let items = schedules::scheduled_items(conn, from, horizon, false)?;
 
-    // Mốc: khoản thu định kỳ kế tiếp sau hôm nay; không có thì đầu tháng sau
-    let until = items
-        .iter()
-        .filter(|i| i.flow == Flow::Income)
-        .filter_map(item_date)
-        .filter(|d| *d > today)
-        .min()
-        .unwrap_or_else(|| today.first_of_month().add_months(1));
+    // Mốc: ngày lương kế tiếp (cùng cách tính với kỳ lương); không có thì đầu kỳ lương sau
+    let until = paycycle::next_payday(conn, today)?;
     let days = (until.to_epoch_days() - today.to_epoch_days()).max(1);
 
     let reserved: i64 = items
@@ -313,8 +308,29 @@ mod tests {
     #[test]
     fn last_day_of_period_still_has_one_day() {
         let conn = setup(1_000);
-        schedule(&conn, Flow::Income, 10, "2026-11-11", Frequency::Once);
+        schedule(&conn, Flow::Income, 8_000_000, "2026-11-11", Frequency::Once);
         let s = safe_to_spend(&conn, d(2026, 11, 10)).unwrap();
         assert_eq!(s.days, 1);
+    }
+
+    #[test]
+    fn small_income_is_not_a_payday() {
+        let conn = setup(1_000);
+        schedule(&conn, Flow::Income, 50_000, "2026-11-11", Frequency::Once);
+        let s = safe_to_spend(&conn, d(2026, 11, 10)).unwrap();
+        assert_eq!(s.until_date, "2026-12-01");
+    }
+
+    #[test]
+    fn payday_follows_the_salary_schedule_day() {
+        let conn = setup(1_000);
+        schedule(&conn, Flow::Income, 8_657_000, "2026-11-18", Frequency::Monthly);
+        let s = safe_to_spend(&conn, d(2026, 12, 23)).unwrap();
+        assert_eq!(s.until_date, "2027-01-18");
+        assert_eq!(s.days, 26);
+        // kỳ lương cũng chia theo ngày 18 nên cùng đếm đến 18/01
+        let o = crate::features::paycycle::repo::overview(&conn, d(2026, 12, 23), 0).unwrap();
+        assert_eq!((o.pay_day, o.cycle.last_date.as_str()), (18, "2027-01-17"));
+        assert_eq!(o.days_left, s.days);
     }
 }

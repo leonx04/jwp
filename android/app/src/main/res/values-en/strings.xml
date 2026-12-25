@@ -755,6 +755,13 @@
     <string name="cycle_spent_free">Free spending so far</string>
     <string name="cycle_free_left">Left to spend freely</string>
     <string name="cycle_free_short">free</string>
+    <string name="cycle_days_to_pay">%1$d days until payday</string>
+    <string name="cycle_days_to_pay_last">Last day before payday</string>
+    <string name="cycle_pay_on">Payday expected %1$s</string>
+    <string name="cycle_starts_in">Starts in %1$d days</string>
+    <string name="cycle_outlook_free">Income %1$s · %2$s free</string>
+    <string name="cycle_bills_done">Paid (%1$d)</string>
+    <string name="cycle_card_range_days">%1$s · %2$d days to payday</string>
     <string name="cycle_per_day">About %1$s a day for the %2$d days left</string>
     <string name="cycle_committed_percent">Must-pay takes %1$d%% of income (limit %2$d%%)</string>
     <string name="cycle_over_limit">Must-pay takes %1$d%% of income, over your %2$d%% limit</string>
@@ -766,7 +773,7 @@
     <string name="cycle_envelope_add">Add envelope</string>
     <string name="cycle_outlook">Coming cycles</string>
     <string name="cycle_settings">Pay cycle settings</string>
-    <string name="cycle_pay_day_auto">Pay day: %1$d (inferred from history)</string>
+    <string name="cycle_pay_day_auto">Pay day: %1$d (inferred from your pay schedule and income history)</string>
     <string name="cycle_pay_day_set">Pay day: %1$d</string>
     <string name="cycle_pay_day_field">Pay day (1 to 31)</string>
     <string name="cycle_pay_day_change">Change day</string>

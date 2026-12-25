@@ -751,6 +751,13 @@
     <string name="cycle_spent_free">Đã tiêu tự do</string>
     <string name="cycle_free_left">Còn tiêu tự do</string>
     <string name="cycle_free_short">còn tự do</string>
+    <string name="cycle_days_to_pay">Còn %1$d ngày đến lương</string>
+    <string name="cycle_days_to_pay_last">Hôm nay là ngày cuối trước lương</string>
+    <string name="cycle_pay_on">Lương dự kiến %1$s</string>
+    <string name="cycle_starts_in">Bắt đầu sau %1$d ngày</string>
+    <string name="cycle_outlook_free">Thu %1$s · còn tự do %2$s</string>
+    <string name="cycle_bills_done">Đã trả (%1$d)</string>
+    <string name="cycle_card_range_days">%1$s · còn %2$d ngày đến lương</string>
     <string name="cycle_per_day">Khoảng %1$s mỗi ngày trong %2$d ngày còn lại</string>
     <string name="cycle_committed_percent">Bắt buộc chiếm %1$d%% thu nhập (ngưỡng %2$d%%)</string>
     <string name="cycle_over_limit">Bắt buộc chiếm %1$d%% thu nhập, vượt ngưỡng %2$d%%</string>
@@ -762,7 +769,7 @@
     <string name="cycle_envelope_add">Thêm phong bì</string>
     <string name="cycle_outlook">Các kỳ sắp tới</string>
     <string name="cycle_settings">Cài đặt kỳ lương</string>
-    <string name="cycle_pay_day_auto">Ngày nhận lương: %1$d (app suy ra từ lịch sử)</string>
+    <string name="cycle_pay_day_auto">Ngày nhận lương: %1$d (app tự suy ra từ lịch lương và lịch sử thu)</string>
     <string name="cycle_pay_day_set">Ngày nhận lương: %1$d</string>
     <string name="cycle_pay_day_field">Ngày nhận lương (1 đến 31)</string>
     <string name="cycle_pay_day_change">Đổi ngày</string>

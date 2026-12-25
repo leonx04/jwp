@@ -61,6 +61,7 @@ class PayCycleUiTest {
         spentFree = 0L,
         freeLeft = 0L,
         daysLeft = daysLeft,
+        daysUntilStart = 0u,
         perDay = 0L,
     )
 

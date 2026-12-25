@@ -74,6 +74,8 @@ pub struct CycleOverview {
     pub free_left: i64,
     /// Số ngày còn lại của kỳ tính cả hôm nay; 0 nếu kỳ đã qua.
     pub days_left: u32,
+    /// Số ngày từ hôm nay đến ngày đầu kỳ (0 nếu kỳ đang chạy hoặc đã qua): cho biết kỳ sau bắt đầu sau bao lâu.
+    pub days_until_start: u32,
     /// Mức tiêu mỗi ngày còn lại (0 nếu đã âm hoặc kỳ đã qua).
     pub per_day: i64,
 }
