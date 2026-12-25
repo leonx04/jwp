@@ -2,6 +2,8 @@ package com.jwp.app.feature.backup.screen
 
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
+import android.net.Uri
+import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -67,49 +69,31 @@ fun BackupScreen(onBack: () -> Unit) {
     var csvRange by remember { mutableStateOf(CsvRange.MONTH) }
 
     // Hộp chọn file của hệ thống; mọi thao tác file chạy ở luồng IO trong các hàm đọc/ghi.
-    val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) scope.launch {
-            runCatching { context.contentResolver.writeText(uri, viewModel.buildBackup()) }
-                .onSuccess { viewModel.show(BackupMessage.BackupSaved) }
-                .onFailure(viewModel::failed)
-        }
-    }
-    val csvLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        if (uri != null) scope.launch {
-            runCatching {
-                context.contentResolver.writeText(uri, viewModel.buildCsv(csvRange, context.defaultCategoryLabels()))
-            }.onSuccess { viewModel.show(BackupMessage.CsvSaved) }.onFailure(viewModel::failed)
-        }
-    }
-    val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) scope.launch {
-            runCatching { context.contentResolver.readText(uri) }
-                .onSuccess(viewModel::loadRestoreFile)
-                .onFailure(viewModel::failed)
-        }
-    }
+    val backupLauncher = rememberSaveLauncher(
+        mime = "application/json",
+        content = { viewModel.buildBackup() },
+        onSaved = { viewModel.show(BackupMessage.BackupSaved) },
+        onFailure = viewModel::failed,
+    )
+    val csvLauncher = rememberSaveLauncher(
+        mime = "text/csv",
+        content = { viewModel.buildCsv(csvRange, context.defaultCategoryLabels()) },
+        onSaved = { viewModel.show(BackupMessage.CsvSaved) },
+        onFailure = viewModel::failed,
+    )
+    val restoreLauncher = rememberOpenTextLauncher(viewModel::loadRestoreFile, viewModel::failed)
     val preferences = appViewModel { PreferencesViewModel(PreferencesRepository(it.gateway)) }
-    val profileSaveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) scope.launch {
-            runCatching { context.contentResolver.writeText(uri, viewModel.buildProfile()) }
-                .onSuccess { viewModel.show(BackupMessage.ProfileSaved) }
-                .onFailure(viewModel::failed)
-        }
-    }
-    val profileLoadLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) scope.launch {
-            runCatching { context.contentResolver.readText(uri) }
-                .onSuccess { text -> viewModel.importProfile(text, onApplied = preferences::reload) }
-                .onFailure(viewModel::failed)
-        }
-    }
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) scope.launch {
-            runCatching { context.contentResolver.readText(uri) }
-                .onSuccess(viewModel::importOldApp)
-                .onFailure(viewModel::failed)
-        }
-    }
+    val profileSaveLauncher = rememberSaveLauncher(
+        mime = "application/json",
+        content = { viewModel.buildProfile() },
+        onSaved = { viewModel.show(BackupMessage.ProfileSaved) },
+        onFailure = viewModel::failed,
+    )
+    val profileLoadLauncher = rememberOpenTextLauncher(
+        onText = { text -> viewModel.importProfile(text, onApplied = preferences::reload) },
+        onFailure = viewModel::failed,
+    )
+    val importLauncher = rememberOpenTextLauncher(viewModel::importOldApp, viewModel::failed)
     val ivyLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             runCatching { IvyFileReader.readText(context.contentResolver.readBytes(uri)) }
@@ -171,20 +155,10 @@ fun BackupScreen(onBack: () -> Unit) {
                             style = JwpTheme.type.caption,
                             color = JwpTheme.colors.textMuted,
                         )
-                        JwpButton(
-                            text = stringResource(R.string.backup_auto_choose),
-                            onClick = { folderLauncher.launch(null) },
-                            kind = ButtonKind.TONAL,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                        TonalButton(stringResource(R.string.backup_auto_choose)) { folderLauncher.launch(null) }
                     } else {
                         JwpText(text = stringResource(R.string.backup_auto_on), style = JwpTheme.type.bodyStrong)
-                        JwpButton(
-                            text = stringResource(R.string.backup_auto_change),
-                            onClick = { folderLauncher.launch(null) },
-                            kind = ButtonKind.TONAL,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                        TonalButton(stringResource(R.string.backup_auto_change)) { folderLauncher.launch(null) }
                         JwpButton(
                             text = stringResource(R.string.backup_auto_off),
                             onClick = {
@@ -199,12 +173,7 @@ fun BackupScreen(onBack: () -> Unit) {
             }
             item(key = "restore") {
                 SectionCard(R.string.backup_restore, R.string.backup_restore_hint) {
-                    JwpButton(
-                        text = stringResource(R.string.backup_restore),
-                        onClick = { restoreLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
-                        kind = ButtonKind.TONAL,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    TonalButton(stringResource(R.string.backup_restore)) { restoreLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }
                 }
             }
             item(key = "csv") {
@@ -218,12 +187,7 @@ fun BackupScreen(onBack: () -> Unit) {
                             )
                         }
                     }
-                    JwpButton(
-                        text = stringResource(R.string.backup_csv),
-                        onClick = { csvLauncher.launch("jwp-transactions-${todayVn()}.csv") },
-                        kind = ButtonKind.TONAL,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    TonalButton(stringResource(R.string.backup_csv)) { csvLauncher.launch("jwp-transactions-${todayVn()}.csv") }
                     JwpButton(
                         text = stringResource(R.string.backup_csv_share),
                         onClick = {
@@ -245,38 +209,18 @@ fun BackupScreen(onBack: () -> Unit) {
             }
             item(key = "ivy") {
                 SectionCard(R.string.backup_ivy, R.string.backup_ivy_hint) {
-                    JwpButton(
-                        text = stringResource(R.string.backup_ivy),
-                        onClick = { ivyLauncher.launch(arrayOf("application/zip", "application/json", "*/*")) },
-                        kind = ButtonKind.TONAL,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    TonalButton(stringResource(R.string.backup_ivy)) { ivyLauncher.launch(arrayOf("application/zip", "application/json", "*/*")) }
                 }
             }
             item(key = "profile") {
                 SectionCard(R.string.profile_title, R.string.profile_hint) {
-                    JwpButton(
-                        text = stringResource(R.string.profile_export),
-                        onClick = { profileSaveLauncher.launch("JWP-settings.json") },
-                        kind = ButtonKind.TONAL,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    JwpButton(
-                        text = stringResource(R.string.profile_import),
-                        onClick = { profileLoadLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
-                        kind = ButtonKind.TONAL,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    TonalButton(stringResource(R.string.profile_export)) { profileSaveLauncher.launch("JWP-settings.json") }
+                    TonalButton(stringResource(R.string.profile_import)) { profileLoadLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }
                 }
             }
             item(key = "old") {
                 SectionCard(R.string.backup_import_old, R.string.backup_import_old_hint) {
-                    JwpButton(
-                        text = stringResource(R.string.backup_import_old),
-                        onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
-                        kind = ButtonKind.TONAL,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    TonalButton(stringResource(R.string.backup_import_old)) { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }
                 }
             }
         }
@@ -373,5 +317,43 @@ private fun RestoreConfirm(pending: PendingRestore, working: Boolean, onConfirm:
             enabled = !working,
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+/** Nút tonal rộng hết hàng trong một khối. */
+@Composable
+private fun TonalButton(text: String, onClick: () -> Unit) {
+    JwpButton(text = text, onClick = onClick, kind = ButtonKind.TONAL, modifier = Modifier.fillMaxWidth())
+}
+
+/** Hộp chọn file để đọc: đọc chữ ở luồng IO rồi trao cho [onText]. */
+@Composable
+private fun rememberOpenTextLauncher(
+    onText: (String) -> Unit,
+    onFailure: (Throwable) -> Unit,
+): ManagedActivityResultLauncher<Array<String>, Uri?> {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    return rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            runCatching { context.contentResolver.readText(uri) }.onSuccess(onText).onFailure(onFailure)
+        }
+    }
+}
+
+/** Hộp chọn nơi lưu file: dựng nội dung bằng [content] rồi ghi ở luồng IO. */
+@Composable
+private fun rememberSaveLauncher(
+    mime: String,
+    content: suspend () -> String,
+    onSaved: () -> Unit,
+    onFailure: (Throwable) -> Unit,
+): ManagedActivityResultLauncher<String, Uri?> {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    return rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mime)) { uri ->
+        if (uri != null) scope.launch {
+            runCatching { context.contentResolver.writeText(uri, content()) }.onSuccess { onSaved() }.onFailure(onFailure)
+        }
     }
 }
