@@ -1,6 +1,5 @@
 package com.jwp.app.feature.shell
 
-import android.app.Activity
 import android.content.Context
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
@@ -10,13 +9,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,15 +22,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jwp.app.R
 import com.jwp.app.core.di.LocalAppContainer
 import com.jwp.app.core.di.appViewModel
-import com.jwp.app.core.launch.LaunchRequest
 import com.jwp.app.core.notice.Notice
 import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.entry.model.EntryRequest
@@ -50,10 +43,7 @@ import com.jwp.app.feature.shell.navigation.Route
 import com.jwp.app.feature.shell.navigation.SheetRequest
 import com.jwp.app.feature.shell.navigation.ShellActions
 import com.jwp.app.feature.today.frequent.FrequentViewModel
-import com.jwp.app.ui.components.icon.JwpIcon
-import com.jwp.app.ui.components.icon.JwpIconView
 import com.jwp.app.ui.glass.aurora.Aurora
-import com.jwp.app.ui.glass.button.GlassButton
 import com.jwp.app.ui.glass.surface.GlassHost
 import com.jwp.app.ui.glass.tabbar.GlassTabBar
 import com.jwp.app.ui.glass.topbar.GlassTopBar
@@ -118,37 +108,7 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
     LaunchedEffect(launch) {
         val request = launch ?: return@LaunchedEffect
         addMenuOpen = false
-        when (request) {
-            is LaunchRequest.Entry -> {
-                val prefill = request.prefill
-                sheet = SheetRequest.Entry(EntryRequest.New(prefill.kind, prefill.accountId, prefill))
-            }
-            is LaunchRequest.OpenDue -> {
-                routes = emptyList()
-                upcomingMode = UpcomingMode.LIST
-                tab = AppTab.PLAN
-                sheet = SheetRequest.ScheduledItemAction(request.scheduleId, request.dueDate)
-            }
-            is LaunchRequest.OpenCredit -> {
-                routes = emptyList()
-                upcomingMode = UpcomingMode.LIST
-                tab = AppTab.PLAN
-                sheet = SheetRequest.CreditStatement(request.accountId)
-            }
-            LaunchRequest.AddExpense -> sheet = SheetRequest.Entry(EntryRequest.New(EntryKind.EXPENSE))
-            LaunchRequest.AddIncome -> sheet = SheetRequest.Entry(EntryRequest.New(EntryKind.INCOME))
-            LaunchRequest.ScanLatest -> {
-                val latest = RecentScreenshots.suggestion(appContext)
-                latest?.let { RecentScreenshots.markHandled(appContext, it.id) }
-                sheet = SheetRequest.ReceiptScan(imageUri = latest?.let { RecentScreenshots.uriOf(it.id).toString() })
-            }
-            is LaunchRequest.SharedImages -> if (request.uris.size == 1) {
-                sheet = SheetRequest.ReceiptScan(imageUri = request.uris.first())
-            } else {
-                sheet = null
-                routes = routes + Route.BatchScan(System.currentTimeMillis(), request.uris)
-            }
-        }
+        applyLaunchRequest(request, appContext, actions, closeSheet = { sheet = null })
         container.launchRequests.consume()
     }
     val frequentViewModel = appViewModel(key = "frequent") { FrequentViewModel(it.gateway, it.changes, it.notices) }
@@ -268,33 +228,6 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
                     routes = routes + Route.BatchScan(System.currentTimeMillis(), uris)
                 },
             )
-        }
-    }
-}
-
-@Composable
-private fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    GlassButton(onClick = onClick, modifier = modifier.size(56.dp)) {
-        JwpIconView(
-            icon = JwpIcon.PLUS,
-            tint = JwpTheme.colors.accent,
-            size = 26.dp,
-            contentDescription = stringResource(R.string.a11y_add_transaction),
-        )
-    }
-}
-
-/** Đổi màu biểu tượng thanh trạng thái/điều hướng theo chủ đề của app (không theo hệ thống). */
-@Composable
-private fun SystemBarIcons(lightIcons: Boolean) {
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as Activity).window
-            WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = lightIcons
-                isAppearanceLightNavigationBars = lightIcons
-            }
         }
     }
 }
