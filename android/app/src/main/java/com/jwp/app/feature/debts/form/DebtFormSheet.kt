@@ -1,5 +1,6 @@
 package com.jwp.app.feature.debts.form
 
+import com.jwp.app.ui.components.form.CloseWhenDone
 import com.jwp.app.ui.components.form.SwitchRow
 import com.jwp.app.ui.components.form.CollapsibleSection
 import com.jwp.app.ui.components.form.ChoiceField
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -36,7 +36,7 @@ import uniffi.jwp_core.DebtDirection
 fun DebtFormSheet(onClose: () -> Unit) {
     val viewModel = appViewModel(key = "debt-form") { DebtFormViewModel(it.gateway) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.done) { if (state.done) onClose() }
+    CloseWhenDone(state.done, onClose)
 
     val colors = JwpTheme.colors
     JwpSheet(

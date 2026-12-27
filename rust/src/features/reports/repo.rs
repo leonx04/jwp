@@ -44,6 +44,25 @@ fn totals(conn: &Connection, from: i64, to: i64) -> AppResult<(i64, i64, i64)> {
     )?)
 }
 
+/// Số ngày tối đa của biểu đồ chi gần đây.
+const MAX_RECENT_DAYS: u32 = 31;
+
+/// Chi mỗi ngày của `days` ngày gần nhất (kết thúc ở hôm nay, giờ Việt Nam), cũ nhất trước; ngày không chi là 0.
+pub fn recent_daily_expense(conn: &Connection, now_ms: i64, days: u32) -> AppResult<Vec<i64>> {
+    let days = days.clamp(1, MAX_RECENT_DAYS) as i64;
+    let today = (now_ms + VN_OFFSET_MS).div_euclid(MS_PER_DAY);
+    let first = today - days + 1;
+    let from = first * MS_PER_DAY - VN_OFFSET_MS;
+    let to = (today + 1) * MS_PER_DAY - VN_OFFSET_MS;
+    let mut out = vec![0_i64; days as usize];
+    for spend in daily_expense(conn, from, to)? {
+        if let Some(slot) = usize::try_from(spend.day - first).ok().and_then(|i| out.get_mut(i)) {
+            *slot = spend.expense;
+        }
+    }
+    Ok(out)
+}
+
 /// Tổng chi theo ngày (giờ Việt Nam) trong `[from, to)`, ngày cũ trước.
 fn daily_expense(conn: &Connection, from: i64, to: i64) -> AppResult<Vec<DailySpend>> {
     let mut stmt = conn.prepare(
@@ -257,6 +276,20 @@ mod tests {
         assert!(month_report(&conn, 2026, 0, 1, 0).is_err());
         assert!(month_report(&conn, 2026, 13, 1, 0).is_err());
         assert!(month_report(&conn, 1800, 5, 1, 0).is_err());
+    }
+
+    #[test]
+    fn recent_daily_expense_fills_missing_days_with_zero() {
+        let conn = setup();
+        let account = conn
+            .query_row("SELECT id FROM accounts LIMIT 1", [], |r| r.get::<_, i64>(0))
+            .unwrap();
+        let now = ms(2026, 11, 20) + 3_600_000;
+        add(&conn, account, None, "expense", 500, ms(2026, 11, 20) + 7_200_000, "a");
+        add(&conn, account, None, "expense", 300, ms(2026, 11, 18) + 7_200_000, "b");
+        add(&conn, account, None, "expense", 900, ms(2026, 11, 1), "xa hơn");
+        assert_eq!(recent_daily_expense(&conn, now, 4).unwrap(), vec![0, 300, 0, 500]);
+        assert_eq!(recent_daily_expense(&conn, now, 0).unwrap().len(), 1);
     }
 
     #[test]

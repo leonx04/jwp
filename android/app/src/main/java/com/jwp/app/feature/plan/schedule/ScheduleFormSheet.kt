@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -23,6 +22,7 @@ import com.jwp.app.ui.components.button.JwpChip
 import com.jwp.app.ui.components.datefield.DateField
 import com.jwp.app.ui.components.form.ChipRow
 import com.jwp.app.ui.components.form.ChoiceField
+import com.jwp.app.ui.components.form.CloseWhenDone
 import com.jwp.app.ui.components.form.CollapsibleSection
 import com.jwp.app.ui.components.form.FieldLabel
 import com.jwp.app.ui.components.form.SummaryLine
@@ -54,7 +54,7 @@ fun ScheduleFormSheet(scheduleId: Long?, prefill: SchedulePrefill?, onClose: () 
         ScheduleFormViewModel(it.gateway, scheduleId, prefill)
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.done) { if (state.done) onClose() }
+    CloseWhenDone(state.done, onClose)
 
     val colors = JwpTheme.colors
     val ready = state.loading || state.accounts.isNotEmpty()

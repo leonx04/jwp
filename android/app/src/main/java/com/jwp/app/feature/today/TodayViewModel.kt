@@ -74,6 +74,7 @@ class TodayViewModel(
                 recent = groupByDay(mergeTimeline(transactions, transfers).take(RECENT_COUNT)),
                 lookups = core.loadLookups(),
                 safeToSpend = safe,
+                recentSpend = core.recentDailyExpense(RECENT_SPEND_DAYS.toUInt()),
                 upcoming = core.loadUpcomingExpenses(safe),
                 categorizable = suggestedCount(core.uncategorizedGroups()),
                 payCycle = core.payCycleOverview(0).takeIf { it.incomeBase > 0 },

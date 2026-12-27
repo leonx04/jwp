@@ -107,7 +107,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.ready(
         item(key = "checkup", contentType = "checkup") { CheckupNudgeCard(onOpen = onOpenCheckup, onLater = viewModel::snoozeCheckup) }
     }
     item(key = "hero", contentType = "hero") { BalanceCard(state.totalBalance) }
-    item(key = "safe", contentType = "safe") { SafeToSpendCard(state.safeToSpend, onOpenPlan) }
+    item(key = "safe", contentType = "safe") { SafeToSpendCard(state.safeToSpend, state.recentSpend, onOpenPlan) }
     // Thao tác hằng ngày nên đặt ngay dưới số được chi
     item(key = "frequent", contentType = "frequent") { frequent() }
     // Một thẻ "Sắp tới": kỳ lương (còn tiêu được) ở trên, các khoản cần chi ở dưới

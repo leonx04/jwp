@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.jwp.app.R
 import com.jwp.app.core.time.parseIso
+import com.jwp.app.ui.components.chart.spark.SpendSparkline
 import com.jwp.app.ui.components.formatters.LocalDateFormatter
 import com.jwp.app.ui.components.money.MoneyText
 import com.jwp.app.ui.components.money.moneyString
@@ -22,12 +23,14 @@ import com.jwp.app.ui.theme.JwpTheme
 import com.jwp.app.ui.theme.dimension.Dimens
 import uniffi.jwp_core.SafeToSpend
 
+private const val SPARK_MUTED_ALPHA = 0.35f
+
 /**
  * Thẻ "Hôm nay còn được chi": số còn lại của mức chi mỗi ngày, tính từ số dư trừ các khoản chi định kỳ
  * sắp tới, chia đều đến ngày nhận thu nhập kế tiếp. Chạm để mở màn Kế hoạch.
  */
 @Composable
-fun SafeToSpendCard(safe: SafeToSpend, onOpenPlan: () -> Unit) {
+fun SafeToSpendCard(safe: SafeToSpend, recentSpend: List<Long>, onOpenPlan: () -> Unit) {
     val colors = JwpTheme.colors
     val over = safe.remainingToday < 0
     val negative = safe.available < 0
@@ -58,6 +61,19 @@ fun SafeToSpendCard(safe: SafeToSpend, onOpenPlan: () -> Unit) {
         if (safe.reserved > 0) {
             JwpText(
                 text = stringResource(R.string.safe_reserved, moneyString(safe.reserved)),
+                style = JwpTheme.type.caption,
+                color = colors.textMuted,
+            )
+        }
+        if (recentSpend.any { it > 0 }) {
+            SpendSparkline(
+                values = recentSpend,
+                color = colors.accent,
+                mutedColor = colors.accent.copy(alpha = SPARK_MUTED_ALPHA),
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            JwpText(
+                text = stringResource(R.string.safe_recent_days, recentSpend.size),
                 style = JwpTheme.type.caption,
                 color = colors.textMuted,
             )

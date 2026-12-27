@@ -10,11 +10,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import com.jwp.app.core.images.CustomIconStore
 import com.jwp.app.ui.components.form.ChipRow
+import com.jwp.app.ui.components.form.CloseWhenDone
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -48,7 +48,7 @@ fun AccountFormSheet(accountId: Long?, onClose: () -> Unit) {
         AccountFormViewModel(it.gateway, accountId)
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.done) { if (state.done) onClose() }
+    CloseWhenDone(state.done, onClose)
 
     // Ảnh biểu tượng tự chọn (logo ngân hàng, ví điện tử...): xử lý nền rồi gán khoá `img:<mã>` cho ví
     val context = LocalContext.current

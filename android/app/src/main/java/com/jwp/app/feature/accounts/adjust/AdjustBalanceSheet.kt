@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -13,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.core.di.appViewModel
 import com.jwp.app.R
 import com.jwp.app.ui.components.button.JwpButton
+import com.jwp.app.ui.components.form.CloseWhenDone
 import com.jwp.app.ui.components.money.MoneyText
 import com.jwp.app.ui.components.sheet.JwpSheet
 import com.jwp.app.ui.components.text.JwpText
@@ -26,7 +26,7 @@ private val AMOUNT_FIELD_HEIGHT = 60.dp
 fun AdjustBalanceSheet(accountId: Long, onClose: () -> Unit) {
     val viewModel = appViewModel(key = "adjust-$accountId") { AdjustBalanceViewModel(it.gateway, accountId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.done) { if (state.done) onClose() }
+    CloseWhenDone(state.done, onClose)
 
     val colors = JwpTheme.colors
     JwpSheet(title = stringResource(R.string.accounts_adjust_title), onClose = onClose) {

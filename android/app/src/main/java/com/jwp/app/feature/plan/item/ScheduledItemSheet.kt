@@ -3,7 +3,6 @@ package com.jwp.app.feature.plan.item
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -15,6 +14,7 @@ import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.datefield.DateField
 import com.jwp.app.ui.components.button.JwpTextButton
+import com.jwp.app.ui.components.form.CloseWhenDone
 import com.jwp.app.ui.components.form.CollapsibleSection
 import com.jwp.app.core.time.daysFromToday
 import com.jwp.app.core.time.parseIso
@@ -35,7 +35,7 @@ fun ScheduledItemSheet(scheduleId: Long, dueDate: String, onClose: () -> Unit) {
         ScheduledItemViewModel(it.gateway, scheduleId, dueDate)
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.done) { if (state.done) onClose() }
+    CloseWhenDone(state.done, onClose)
 
     val colors = JwpTheme.colors
     val item = state.item

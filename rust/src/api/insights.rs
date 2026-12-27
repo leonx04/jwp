@@ -11,6 +11,11 @@ impl JwpCore {
         reports::month_report(&*self.state.db()?, year, month, start_day, self.state.now_ms())
     }
 
+    /// Chi mỗi ngày của `days` ngày gần nhất (tối đa 31), cũ nhất trước, kết thúc ở hôm nay.
+    pub fn recent_daily_expense(&self, days: u32) -> AppResult<Vec<i64>> {
+        reports::recent_daily_expense(&*self.state.db()?, self.state.now_ms(), days)
+    }
+
     /// Dòng chảy đồng lương trong `[from, to)`: nguồn thu → tổng → nơi tiêu và phần còn lại.
     pub fn salary_flow(&self, from: i64, to: i64) -> AppResult<Sankey> {
         reports::sankey(&*self.state.db()?, from, to)

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -20,6 +19,7 @@ import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.button.JwpChip
 import com.jwp.app.ui.components.form.ChipRow
+import com.jwp.app.ui.components.form.CloseWhenDone
 import com.jwp.app.ui.components.sheet.JwpSheet
 import com.jwp.app.ui.components.text.JwpText
 import com.jwp.app.ui.components.textfield.JwpTextField
@@ -39,7 +39,7 @@ private fun WeekendRule.labelRes(): Int = when (this) {
 fun BudgetFormSheet(budgetId: Long?, onClose: () -> Unit) {
     val viewModel = appViewModel(key = "budget-form-${budgetId ?: 0}") { BudgetFormViewModel(it.gateway, budgetId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.done) { if (state.done) onClose() }
+    CloseWhenDone(state.done, onClose)
 
     val colors = JwpTheme.colors
     JwpSheet(

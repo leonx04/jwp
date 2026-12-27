@@ -12,7 +12,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -31,6 +30,7 @@ import com.jwp.app.feature.lookup.category.displayName
 import com.jwp.app.R
 import com.jwp.app.feature.items.editor.ItemsSection
 import com.jwp.app.ui.components.form.ChipRow
+import com.jwp.app.ui.components.form.CloseWhenDone
 import uniffi.jwp_core.parseAmount
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
@@ -56,7 +56,7 @@ private val SWAP_BUTTON_SIZE = 40.dp
 fun EntrySheet(request: EntryRequest, onClose: () -> Unit) {
     val viewModel = appViewModel(key = "entry-${request.key}") { EntryFormViewModel(it.gateway, request, it.notices) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.done) { if (state.done) onClose() }
+    CloseWhenDone(state.done, onClose)
 
     val colors = JwpTheme.colors
     val title = when {

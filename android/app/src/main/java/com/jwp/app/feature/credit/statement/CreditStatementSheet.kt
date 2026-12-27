@@ -3,7 +3,6 @@ package com.jwp.app.feature.credit.statement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -18,6 +17,7 @@ import com.jwp.app.ui.components.button.JwpTextButton
 import com.jwp.app.core.time.daysFromToday
 import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.entry.model.EntryPrefill
+import com.jwp.app.ui.components.form.CloseWhenDone
 import com.jwp.app.ui.components.formatters.LocalDateFormatter
 import com.jwp.app.ui.components.money.moneyString
 import com.jwp.app.ui.components.sheet.JwpSheet
@@ -33,7 +33,7 @@ import com.jwp.app.ui.theme.JwpTheme
 fun CreditStatementSheet(accountId: Long, onClose: () -> Unit, onPay: (EntryPrefill) -> Unit) {
     val viewModel = appViewModel(key = "credit-statement-$accountId") { CreditStatementViewModel(it.gateway, accountId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.done) { if (state.done) onClose() }
+    CloseWhenDone(state.done, onClose)
 
     val colors = JwpTheme.colors
     val status = state.status

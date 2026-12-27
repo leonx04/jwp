@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -17,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.R
 import com.jwp.app.core.di.appViewModel
 import com.jwp.app.ui.components.form.ChoiceField
+import com.jwp.app.ui.components.form.CloseWhenDone
 import com.jwp.app.ui.components.form.CollapsibleSection
 import com.jwp.app.ui.components.form.SwitchRow
 import com.jwp.app.ui.components.button.ButtonKind
@@ -35,7 +35,7 @@ import com.jwp.app.ui.theme.JwpTheme
 fun GoalFormSheet(goalId: Long?, onClose: () -> Unit) {
     val viewModel = appViewModel(key = "goal-form-${goalId ?: 0}") { GoalFormViewModel(it.gateway, goalId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.done) { if (state.done) onClose() }
+    CloseWhenDone(state.done, onClose)
 
     val colors = JwpTheme.colors
     JwpSheet(

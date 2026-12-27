@@ -2,7 +2,6 @@ package com.jwp.app.feature.tags.form
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -12,6 +11,7 @@ import com.jwp.app.core.di.appViewModel
 import com.jwp.app.ui.components.button.ButtonKind
 import com.jwp.app.ui.components.button.JwpButton
 import com.jwp.app.ui.components.colorpicker.ColorSwatches
+import com.jwp.app.ui.components.form.CloseWhenDone
 import com.jwp.app.ui.components.sheet.JwpSheet
 import com.jwp.app.ui.components.text.JwpText
 import com.jwp.app.ui.components.textfield.JwpTextField
@@ -22,7 +22,7 @@ import com.jwp.app.ui.theme.JwpTheme
 fun TagFormSheet(tagId: Long?, onClose: () -> Unit) {
     val viewModel = appViewModel(key = "tag-form-${tagId ?: 0}") { TagFormViewModel(it.gateway, tagId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.done) { if (state.done) onClose() }
+    CloseWhenDone(state.done, onClose)
 
     val colors = JwpTheme.colors
     JwpSheet(

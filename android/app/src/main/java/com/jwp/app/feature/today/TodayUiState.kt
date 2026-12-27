@@ -11,6 +11,9 @@ import uniffi.jwp_core.SafeToSpend
 /** Số dòng "Gần đây" trên màn Hôm nay. */
 const val RECENT_COUNT = 5
 
+/** Số ngày của biểu đồ chi gần đây. */
+const val RECENT_SPEND_DAYS = 7
+
 /** Trạng thái màn Hôm nay. */
 sealed interface TodayUiState {
     data object Loading : TodayUiState
@@ -25,6 +28,8 @@ sealed interface TodayUiState {
         val recent: List<DayGroup>,
         val lookups: Lookups,
         val safeToSpend: SafeToSpend,
+        /** Chi mỗi ngày của [RECENT_SPEND_DAYS] ngày gần nhất, cũ nhất trước (vẽ biểu đồ nhỏ). */
+        val recentSpend: List<Long>,
         val upcoming: UpcomingExpenses,
         /** Nhắc bật tự sao lưu (chưa chọn thư mục, đã có dữ liệu, chưa bấm "để sau"). */
         val showBackupNudge: Boolean,

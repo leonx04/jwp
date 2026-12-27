@@ -944,4 +944,5 @@
     <string name="settings_notify_group_quiet">Giờ yên lặng</string>
     <string name="swipe_duplicate">Nhân bản</string>
     <string name="swipe_delete">Xoá</string>
+    <string name="safe_recent_days">%d ngày gần nhất</string>
 </resources>
