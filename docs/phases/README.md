@@ -23,6 +23,7 @@ Mỗi phase có một thư mục `phase-N-tên/` gồm `README.md` ghi rõ:
 | 6 | [phase-6-tags-search-suggest](phase-6-tags-search-suggest/README.md) | xong (build + test; chưa kiểm trên máy thật) |
 | 13 | [phase-13-receipt-ask](phase-13-receipt-ask/README.md) | lõi Rust có test; giao diện build được, chưa kiểm trên máy |
 | 16 | [phase-16-forms-and-structure](phase-16-forms-and-structure/README.md) | form đồng bộ, nhập mục tiêu từ app cũ, tách file lớn: test và lint qua, chưa kiểm trên máy |
+| 17 | [phase-17-everyday-extras](phase-17-everyday-extras/README.md) | vuốt giao dịch, biểu đồ 7 ngày, sức khoẻ tài chính, chia hoá đơn, ảnh đính kèm, ô Cài đặt nhanh: test và lint qua, chưa kiểm trên máy |
 | 15 | [phase-15-payday-clarity](phase-15-payday-clarity/README.md) | một ngày lương cho Hôm nay và Kỳ lương, đếm ngày đến lương: có test Rust, chưa kiểm trên máy |
 | 14 | [phase-14-habits-paycycle](phase-14-habits-paycycle/README.md) | lõi Rust có test; giao diện build được, chưa kiểm trên máy |
 | 12 | [phase-12-personalization](phase-12-personalization/README.md) | màu chủ đạo, thông báo, hồ sơ, khoá app, lọc giao dịch, ảnh ví, onboarding, widget: build được; lọc giao dịch và màu đã kiểm trên máy, còn lại chưa |
