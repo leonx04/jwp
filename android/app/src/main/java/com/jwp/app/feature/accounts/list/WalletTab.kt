@@ -19,6 +19,7 @@ fun WalletTab(
     onOpenAccount: (Long) -> Unit,
     onOpenDebt: (Long) -> Unit,
     onAddDebt: () -> Unit,
+    onSplitBill: () -> Unit,
     onOpenGoal: (Long) -> Unit,
     onAddGoal: () -> Unit,
 ) {
@@ -36,7 +37,7 @@ fun WalletTab(
         }
     }
     when (mode) {
-        WalletMode.DEBTS -> DebtsScreen(onBack = {}, onOpenDebt = onOpenDebt, onAddDebt = onAddDebt, embedded = true, header = header)
+        WalletMode.DEBTS -> DebtsScreen(onBack = {}, onOpenDebt = onOpenDebt, onAddDebt = onAddDebt, onSplitBill = onSplitBill, embedded = true, header = header)
         WalletMode.GOALS -> GoalsScreen(onBack = {}, onOpenGoal = onOpenGoal, onAddGoal = onAddGoal, embedded = true, header = header)
         WalletMode.WALLETS -> AccountsScreen(
             viewModel = appViewModel { AccountsViewModel(it.gateway, it.changes) },

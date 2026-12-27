@@ -213,3 +213,60 @@ mod tests {
         assert_eq!(creation_flow(Borrowed), Flow::Income);
     }
 }
+
+/// Số người khác tối đa trong một hoá đơn chia.
+pub const MAX_SPLIT_PEOPLE: usize = 20;
+
+/// Phần của mình và của mỗi người khác khi chia đều `total` cho `people` người khác và chính mình.
+/// Số dư khi chia không hết thuộc về mình (người trả hoá đơn), nên mỗi người khác luôn là số tròn dưới.
+pub fn split_equal(total: i64, people: usize) -> AppResult<(i64, i64)> {
+    if !(1..=MAX_SPLIT_PEOPLE).contains(&people) {
+        return Err(invalid("split people"));
+    }
+    let parties = i64::try_from(people + 1).map_err(|_| invalid("split people"))?;
+    if !(parties..=MAX_AMOUNT).contains(&total) {
+        return Err(invalid("split total"));
+    }
+    let each = total / parties;
+    Ok((total - each * (parties - 1), each))
+}
+
+/// Tên những người cùng chia: bỏ tên rỗng, không trùng nhau (không phân biệt dấu / hoa thường).
+pub fn clean_split_people(names: &[String]) -> AppResult<Vec<String>> {
+    let mut seen = std::collections::BTreeSet::new();
+    let mut out = Vec::new();
+    for raw in names.iter().filter(|n| !n.trim().is_empty()) {
+        let name = clean_name(raw, MAX_NAME_LEN)?;
+        if seen.insert(normalize_for_search(&name)) {
+            out.push(name);
+        }
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)] // test được phép unwrap
+mod split_tests {
+    use super::*;
+
+    #[test]
+    fn remainder_stays_with_the_payer() {
+        assert_eq!(split_equal(100_000, 3).unwrap(), (25_000, 25_000));
+        assert_eq!(split_equal(100_001, 3).unwrap(), (25_001, 25_000));
+        assert_eq!(split_equal(10, 2).unwrap(), (4, 3));
+    }
+
+    #[test]
+    fn split_rejects_bad_counts_and_tiny_totals() {
+        assert!(split_equal(100_000, 0).is_err());
+        assert!(split_equal(100_000, MAX_SPLIT_PEOPLE + 1).is_err());
+        assert!(split_equal(2, 2).is_err());
+        assert!(split_equal(3, 2).is_ok());
+    }
+
+    #[test]
+    fn people_are_trimmed_and_deduplicated() {
+        let names = ["  Lan ".to_owned(), "lan".to_owned(), String::new(), "Minh".to_owned()];
+        assert_eq!(clean_split_people(&names).unwrap(), vec!["Lan".to_owned(), "Minh".to_owned()]);
+    }
+}

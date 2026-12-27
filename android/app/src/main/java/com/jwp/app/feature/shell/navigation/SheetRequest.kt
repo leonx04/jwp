@@ -35,6 +35,9 @@ sealed interface SheetRequest {
     /** Thêm khoản nợ mới. */
     data object DebtForm : SheetRequest
 
+    /** Chia hoá đơn cho nhiều người. */
+    data object SplitBill : SheetRequest
+
     /** Chi tiết khoản nợ: ghi trả bớt / vay thêm / lãi, xoá. */
     data class DebtDetail(val debtId: Long) : SheetRequest
 

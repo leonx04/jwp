@@ -957,4 +957,14 @@
     <string name="shortcut_income_long">Thêm khoản thu</string>
     <string name="tile_add_label">Ghi nhanh</string>
     <string name="tile_add_subtitle">Ghi nhanh khoản chi</string>
+    <string name="split_title">Chia hoá đơn</string>
+    <string name="split_open">Chia hoá đơn</string>
+    <string name="split_hint">Bạn đã trả cả hoá đơn. Phần của bạn ghi thành khoản chi; phần mỗi người khác ghi thành khoản họ nợ bạn.</string>
+    <string name="split_total">Tổng hoá đơn</string>
+    <string name="split_wallet">Ví đã trả</string>
+    <string name="split_people">Người cùng chia</string>
+    <string name="split_person_hint">Tên người</string>
+    <string name="split_add_person">Thêm</string>
+    <string name="split_remove_hint">Chạm vào tên để bỏ.</string>
+    <string name="split_preview">Mỗi người %1$s · phần của bạn %2$s</string>
 </resources>

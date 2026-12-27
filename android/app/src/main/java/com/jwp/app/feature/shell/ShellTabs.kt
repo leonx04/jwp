@@ -76,6 +76,7 @@ internal fun TabContent(
             onOpenAccount = { actions.openRoute(Route.AccountDetail(it)) },
             onOpenDebt = { actions.openSheet(SheetRequest.DebtDetail(it)) },
             onAddDebt = { actions.openSheet(SheetRequest.DebtForm) },
+            onSplitBill = { actions.openSheet(SheetRequest.SplitBill) },
             onOpenGoal = { actions.openSheet(SheetRequest.GoalForm(it)) },
             onAddGoal = { actions.openSheet(SheetRequest.GoalForm(null)) },
         )

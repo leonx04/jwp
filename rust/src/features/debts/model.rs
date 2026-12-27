@@ -104,6 +104,34 @@ pub struct DebtInput {
     pub account_id: Option<i64>,
 }
 
+/// Chia hoá đơn đều cho mình và những người cùng ăn. Mình đã trả cả hoá đơn từ `account_id`.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct SplitBillInput {
+    pub title: String,
+    /// Tổng hoá đơn.
+    pub total: i64,
+    /// Ví đã trả.
+    pub account_id: i64,
+    #[uniffi(default = None)]
+    pub category_id: Option<i64>,
+    pub occurred_at: i64,
+    /// Tên những người khác cùng chia (không gồm mình).
+    pub people: Vec<String>,
+    /// Hạn họ trả lại (`YYYY-MM-DD`).
+    #[uniffi(default = None)]
+    pub due_date: Option<String>,
+}
+
+/// Kết quả chia hoá đơn.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct SplitBillResult {
+    /// Phần của mình (ghi thành khoản chi).
+    pub my_share: i64,
+    /// Phần mỗi người khác (ghi thành khoản cho vay).
+    pub each_share: i64,
+    pub debts_created: u32,
+}
+
 /// Dữ liệu một lần ghi.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct DebtRecordInput {

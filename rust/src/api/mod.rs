@@ -52,7 +52,8 @@ use crate::{
             logic as debt_logic,
             model::{
                 DebtDetail, DebtInput, DebtPlan, DebtPlanInput, DebtRecordInput, DebtStatusFilter,
-                DebtSuggestion, DebtSummary, DebtView, DueInstallment, Person,
+                DebtSuggestion, DebtSummary, DebtView, DueInstallment, Person, SplitBillInput,
+                SplitBillResult,
             },
             plan as debt_plan,
             repo as debts,

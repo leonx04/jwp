@@ -969,4 +969,14 @@
     <string name="shortcut_income_long">Add income</string>
     <string name="tile_add_label">Quick add</string>
     <string name="tile_add_subtitle">Quick add expense</string>
+    <string name="split_title">Split a bill</string>
+    <string name="split_open">Split a bill</string>
+    <string name="split_hint">You paid the whole bill. Your share is recorded as an expense; each other person\'s share is recorded as money they owe you.</string>
+    <string name="split_total">Bill total</string>
+    <string name="split_wallet">Paid from</string>
+    <string name="split_people">Split with</string>
+    <string name="split_person_hint">Name</string>
+    <string name="split_add_person">Add</string>
+    <string name="split_remove_hint">Tap a name to remove it.</string>
+    <string name="split_preview">Each person %1$s · your share %2$s</string>
 </resources>

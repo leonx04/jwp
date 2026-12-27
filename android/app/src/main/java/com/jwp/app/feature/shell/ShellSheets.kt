@@ -10,6 +10,7 @@ import com.jwp.app.feature.categories.form.CategoryFormSheet
 import com.jwp.app.feature.credit.statement.CreditStatementSheet
 import com.jwp.app.feature.debts.detail.DebtDetailSheet
 import com.jwp.app.feature.debts.form.DebtFormSheet
+import com.jwp.app.feature.debts.split.SplitBillSheet
 import com.jwp.app.feature.entry.form.EntrySheet
 import com.jwp.app.feature.entry.model.EntryRequest
 import com.jwp.app.feature.goals.form.GoalFormSheet
@@ -59,6 +60,7 @@ internal fun SheetContent(
             onClose = onClose,
         )
         SheetRequest.DebtForm -> DebtFormSheet(onClose = onClose)
+        SheetRequest.SplitBill -> SplitBillSheet(onClose = onClose)
         is SheetRequest.GoalForm -> GoalFormSheet(goalId = sheet.goalId, onClose = onClose)
         is SheetRequest.DebtDetail -> DebtDetailSheet(debtId = sheet.debtId, onClose = onClose)
         is SheetRequest.Reconcile -> ReconcileSheet(accountId = sheet.accountId, onClose = onClose)

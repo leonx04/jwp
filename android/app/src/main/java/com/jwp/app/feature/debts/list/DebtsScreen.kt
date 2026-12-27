@@ -58,6 +58,7 @@ fun DebtsScreen(
     onBack: () -> Unit,
     onOpenDebt: (Long) -> Unit,
     onAddDebt: () -> Unit,
+    onSplitBill: () -> Unit,
     embedded: Boolean = false,
     header: LazyListScope.() -> Unit = {},
 ) {
@@ -84,7 +85,7 @@ fun DebtsScreen(
                 is DebtsUiState.Failure -> item(key = "error") {
                     ErrorState(messageRes = current.messageRes, onRetry = viewModel::retry)
                 }
-                is DebtsUiState.Ready -> ready(current, viewModel, onOpenDebt, onAddDebt)
+                is DebtsUiState.Ready -> ready(current, viewModel, onOpenDebt, onAddDebt, onSplitBill)
             }
         }
     }
@@ -102,6 +103,7 @@ private fun LazyListScope.ready(
     viewModel: DebtsViewModel,
     onOpenDebt: (Long) -> Unit,
     onAddDebt: () -> Unit,
+    onSplitBill: () -> Unit,
 ) {
     item(key = "summary") { SummaryCard(state.summary) }
     // Nút thêm nằm ngay đầu: không phải kéo hết danh sách mới thấy
@@ -109,6 +111,14 @@ private fun LazyListScope.ready(
         JwpButton(
             text = stringResource(R.string.debts_add),
             onClick = onAddDebt,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    item(key = "split") {
+        JwpButton(
+            text = stringResource(R.string.split_open),
+            onClick = onSplitBill,
+            kind = ButtonKind.TONAL,
             modifier = Modifier.fillMaxWidth(),
         )
     }
