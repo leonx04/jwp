@@ -34,6 +34,7 @@ val ICON_CATALOG: List<IconEntry> = listOf(
     e("flight", IconGroup.TRANSPORT, Icons.Outlined.Flight, "may bay ve may bay chuyen bay flight airplane"),
     e("parking", IconGroup.TRANSPORT, Icons.Outlined.LocalParking, "gui xe do xe parking"),
     e("car_repair", IconGroup.TRANSPORT, Icons.Outlined.CarRepair, "bao duong sua xe thay nhot rua xe maintenance repair"),
+    e("toll", IconGroup.TRANSPORT, Icons.Outlined.Toll, "phi cau duong tram thu phi bot etc toll road"),
     // Nhà cửa
     e("home", IconGroup.HOME, Icons.Outlined.Home, "nha thue nha tro tien nha home rent house"),
     e("apartment", IconGroup.HOME, Icons.Outlined.Apartment, "chung cu can ho apartment"),
@@ -47,6 +48,8 @@ val ICON_CATALOG: List<IconEntry> = listOf(
     e("repair", IconGroup.HOME, Icons.Outlined.Build, "sua chua do nghe repair tools"),
     e("bill", IconGroup.HOME, Icons.Outlined.Receipt, "hoa don bill phi receipt"),
     e("insurance", IconGroup.HOME, Icons.Outlined.Shield, "bao hiem insurance an ninh"),
+    e("subscription", IconGroup.HOME, Icons.Outlined.Subscriptions, "dang ky goi thang netflix spotify icloud youtube subscription"),
+    e("garden", IconGroup.HOME, Icons.Outlined.Yard, "cay canh lam vuon hoa garden plants"),
     // Mua sắm
     e("shopping_bag", IconGroup.SHOPPING, Icons.Outlined.ShoppingBag, "mua sam shopping tui"),
     e("cart", IconGroup.SHOPPING, Icons.Outlined.ShoppingCart, "gio hang cart online shopee lazada tiki"),
@@ -71,6 +74,8 @@ val ICON_CATALOG: List<IconEntry> = listOf(
     e("pets", IconGroup.HEALTH, Icons.Outlined.Pets, "thu cung cho meo pets dog cat"),
     e("family", IconGroup.HEALTH, Icons.Outlined.Groups, "gia dinh ban be nhom family friends"),
     e("elderly", IconGroup.HEALTH, Icons.Outlined.Elderly, "bo me ong ba nguoi gia elderly parents"),
+    e("tutor", IconGroup.HEALTH, Icons.Outlined.Class, "hoc them gia su khoa hoc lop tutor course class"),
+    e("checkup", IconGroup.HEALTH, Icons.Outlined.HealthAndSafety, "kham suc khoe bao hiem y te checkup health insurance"),
     // Giải trí
     e("movie", IconGroup.FUN, Icons.Outlined.Movie, "phim xem phim rap movie cinema"),
     e("game", IconGroup.FUN, Icons.Outlined.SportsEsports, "game choi game giai tri esports"),
@@ -80,6 +85,8 @@ val ICON_CATALOG: List<IconEntry> = listOf(
     e("celebration", IconGroup.FUN, Icons.Outlined.Celebration, "tiec le hoi sinh nhat party celebration"),
     e("gift", IconGroup.FUN, Icons.Outlined.CardGiftcard, "qua tang mung tuoi li xi gift"),
     e("charity", IconGroup.FUN, Icons.Outlined.VolunteerActivism, "tu thien quyen gop tu thien charity donate"),
+    e("temple", IconGroup.FUN, Icons.Outlined.TempleBuddhist, "chua cung le thap huong ram thang gieng temple pagoda"),
+    e("wedding", IconGroup.FUN, Icons.Outlined.Church, "dam cuoi dam hoi hieu hi phong bi wedding funeral"),
     e("park", IconGroup.FUN, Icons.Outlined.Park, "cong vien da ngoai park outdoor"),
     e("art", IconGroup.FUN, Icons.Outlined.Palette, "ve nghe thuat so thich art hobby"),
     // Công việc, thu nhập
@@ -101,6 +108,8 @@ val ICON_CATALOG: List<IconEntry> = listOf(
     e("savings", IconGroup.MONEY, Icons.Outlined.Savings, "tiet kiem heo dat savings piggy"),
     e("loan", IconGroup.MONEY, Icons.Outlined.RequestQuote, "vay no cho vay loan debt"),
     e("percent", IconGroup.MONEY, Icons.Outlined.Percent, "lai suat phan tram percent interest"),
+    e("fee", IconGroup.MONEY, Icons.Outlined.CurrencyExchange, "phi ngan hang phi chuyen khoan doi tien ty gia fee exchange"),
+    e("tax", IconGroup.MONEY, Icons.Outlined.RequestPage, "thue nop thue thue thu nhap tax"),
     e("loyalty", IconGroup.MONEY, Icons.Outlined.Loyalty, "tich diem uu dai loyalty voucher"),
     e("security", IconGroup.MONEY, Icons.Outlined.Lock, "bao mat khoa an toan lock security"),
     // Khác
