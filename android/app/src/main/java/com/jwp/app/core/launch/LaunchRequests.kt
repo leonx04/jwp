@@ -14,6 +14,7 @@ private const val ACTION_QUICK_ENTRY = "com.jwp.app.action.QUICK_ENTRY"
 
 /** Hành động của lối tắt khi giữ biểu tượng app (khai báo trong `res/xml/shortcuts.xml`). */
 private const val ACTION_ADD_EXPENSE = "com.jwp.app.action.ADD_EXPENSE"
+private const val ACTION_ADD_INCOME = "com.jwp.app.action.ADD_INCOME"
 private const val ACTION_SCAN_LATEST = "com.jwp.app.action.SCAN_LATEST"
 
 private const val ACTION_OPEN_DUE = "com.jwp.app.action.OPEN_DUE"
@@ -33,6 +34,9 @@ sealed interface LaunchRequest {
     /** Mở form chi trống (lối tắt). */
     data object AddExpense : LaunchRequest
 
+    /** Mở form thu trống (lối tắt). */
+    data object AddIncome : LaunchRequest
+
     /** Quét ảnh chụp màn hình mới nhất, không có thì mở màn quét (lối tắt). */
     data object ScanLatest : LaunchRequest
 
@@ -45,6 +49,12 @@ sealed interface LaunchRequest {
     /** Ảnh được chia sẻ từ app khác. */
     data class SharedImages(val uris: List<String>) : LaunchRequest
 }
+
+/** Intent mở form chi trống (dùng cho ô Cài đặt nhanh). */
+fun addExpenseIntent(context: Context): Intent =
+    Intent(context, MainActivity::class.java)
+        .setAction(ACTION_ADD_EXPENSE)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
 /** Intent mở app thẳng vào kỳ phải trả của một lịch (dùng cho thông báo nhắc hạn). */
 fun openDueIntent(context: Context, scheduleId: Long, dueDate: String): Intent =
@@ -96,6 +106,7 @@ class LaunchRequests {
     private fun read(intent: Intent, ownPackage: String): LaunchRequest? = when (intent.action) {
         ACTION_QUICK_ENTRY -> LaunchRequest.Entry(prefillOf(intent))
         ACTION_ADD_EXPENSE -> LaunchRequest.AddExpense
+        ACTION_ADD_INCOME -> LaunchRequest.AddIncome
         ACTION_SCAN_LATEST -> LaunchRequest.ScanLatest
         ACTION_OPEN_DUE -> openDue(intent)
         ACTION_OPEN_CREDIT -> intent.getLongExtra(EXTRA_CREDIT_ACCOUNT, 0L).takeIf { it > 0 }?.let(LaunchRequest::OpenCredit)

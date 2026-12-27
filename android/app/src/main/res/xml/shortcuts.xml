@@ -13,6 +13,17 @@
             android:targetClass="com.jwp.app.MainActivity" />
     </shortcut>
     <shortcut
+        android:shortcutId="add_income"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutShortLabel="@string/shortcut_income_short"
+        android:shortcutLongLabel="@string/shortcut_income_long">
+        <intent
+            android:action="com.jwp.app.action.ADD_INCOME"
+            android:targetPackage="com.jwp.app"
+            android:targetClass="com.jwp.app.MainActivity" />
+    </shortcut>
+    <shortcut
         android:shortcutId="scan_latest"
         android:enabled="true"
         android:icon="@drawable/ic_shortcut_scan"

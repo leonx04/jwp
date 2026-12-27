@@ -965,4 +965,8 @@
     <string name="health_runway_ok">Emergency fund is okay; 6 months is a common goal.</string>
     <string name="health_runway_good">Emergency fund is solid.</string>
     <string name="health_basis">Based on the last %1$d full months.</string>
+    <string name="shortcut_income_short">Add income</string>
+    <string name="shortcut_income_long">Add income</string>
+    <string name="tile_add_label">Quick add</string>
+    <string name="tile_add_subtitle">Quick add expense</string>
 </resources>

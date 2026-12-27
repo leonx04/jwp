@@ -136,6 +136,7 @@ fun AppShell(preferencesViewModel: PreferencesViewModel) {
                 sheet = SheetRequest.CreditStatement(request.accountId)
             }
             LaunchRequest.AddExpense -> sheet = SheetRequest.Entry(EntryRequest.New(EntryKind.EXPENSE))
+            LaunchRequest.AddIncome -> sheet = SheetRequest.Entry(EntryRequest.New(EntryKind.INCOME))
             LaunchRequest.ScanLatest -> {
                 val latest = RecentScreenshots.suggestion(appContext)
                 latest?.let { RecentScreenshots.markHandled(appContext, it.id) }
