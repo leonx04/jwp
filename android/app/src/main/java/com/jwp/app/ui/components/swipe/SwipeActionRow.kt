@@ -117,15 +117,18 @@ private fun androidx.compose.foundation.layout.BoxScope.ActionBox(
     align: Alignment,
     onClick: () -> Unit,
 ) {
-    Box(
-        Modifier
-            .align(align)
-            .fillMaxHeight()
-            .width(ACTION_WIDTH)
-            .background(action.background)
-            .clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        JwpText(text = action.label, style = JwpTheme.type.label, color = Color.White)
+    // Hộp phủ kín dòng (matchParentSize) để nút luôn cao bằng dòng, kể cả trong LazyColumn
+    Box(Modifier.matchParentSize()) {
+        Box(
+            Modifier
+                .align(align)
+                .fillMaxHeight()
+                .width(ACTION_WIDTH)
+                .background(action.background)
+                .clickable(role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            JwpText(text = action.label, style = JwpTheme.type.label, color = Color.White)
+        }
     }
 }
