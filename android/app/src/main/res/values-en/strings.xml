@@ -957,4 +957,12 @@
     <string name="swipe_duplicate">Duplicate</string>
     <string name="swipe_delete">Delete</string>
     <string name="safe_recent_days">Last %d days</string>
+    <string name="health_title">Financial health</string>
+    <string name="health_savings">Saving %1$d%% of income</string>
+    <string name="health_overspend">Spending exceeds income.</string>
+    <string name="health_runway">Balance covers %1$s months of spending</string>
+    <string name="health_runway_low">Aim for an emergency fund of at least 3 months.</string>
+    <string name="health_runway_ok">Emergency fund is okay; 6 months is a common goal.</string>
+    <string name="health_runway_good">Emergency fund is solid.</string>
+    <string name="health_basis">Based on the last %1$d full months.</string>
 </resources>

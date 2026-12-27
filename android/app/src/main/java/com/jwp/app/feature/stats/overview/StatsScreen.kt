@@ -99,6 +99,8 @@ private fun LazyListScope.ready(
         )
     }
     item(key = "summary", contentType = "summary") { SummaryCard(state) }
+    // Sức khoẻ tính theo hiện tại nên chỉ hiện ở tháng này
+    if (state.monthsBack == 0) item(key = "health", contentType = "health") { HealthCard(state.health) }
     item(key = "reports", contentType = "reports") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             JwpChip(text = stringResource(R.string.report_title), selected = false, onClick = links.onReport)

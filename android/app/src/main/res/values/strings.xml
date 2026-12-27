@@ -945,4 +945,12 @@
     <string name="swipe_duplicate">Nhân bản</string>
     <string name="swipe_delete">Xoá</string>
     <string name="safe_recent_days">%d ngày gần nhất</string>
+    <string name="health_title">Sức khoẻ tài chính</string>
+    <string name="health_savings">Tiết kiệm %1$d%% thu nhập</string>
+    <string name="health_overspend">Chi đang vượt thu.</string>
+    <string name="health_runway">Số dư đủ chi %1$s tháng</string>
+    <string name="health_runway_low">Nên có quỹ dự phòng ít nhất 3 tháng chi.</string>
+    <string name="health_runway_ok">Quỹ dự phòng tạm ổn; mục tiêu thường gặp là 6 tháng.</string>
+    <string name="health_runway_good">Quỹ dự phòng vững.</string>
+    <string name="health_basis">Tính trên %1$d tháng gần nhất đã trọn vẹn.</string>
 </resources>

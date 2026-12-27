@@ -2,8 +2,11 @@
 
 use std::collections::BTreeSet;
 
-use super::model::{DayAmount, Sankey, SankeyLink, SankeyNode, SankeyNodeKind, WeekdayAmount};
-use crate::{core::calendar::Date, features::stats::model::CategoryTotal};
+use super::model::{DayAmount, HealthSnapshot, Sankey, SankeyLink, SankeyNode, SankeyNodeKind, WeekdayAmount};
+use crate::{
+    core::calendar::Date,
+    features::stats::model::{CategoryTotal, MonthTotal},
+};
 
 /// Số nguồn thu tối đa trên biểu đồ (phần còn lại gom thành một nút).
 pub const MAX_INCOME_NODES: usize = 4;
@@ -41,6 +44,32 @@ pub fn savings_rate(income: i64, expense: i64) -> Option<i64> {
     }
     let rate = i128::from(income - expense) * 100 / i128::from(income);
     Some(i64::try_from(rate).unwrap_or(0).clamp(-100, 100))
+}
+
+/// Số tháng đã trọn vẹn dùng để đánh giá sức khoẻ tài chính.
+pub const HEALTH_MONTHS: usize = 3;
+
+/// Tóm tắt từ chuỗi tháng (cũ nhất trước, tháng cuối là tháng đang chạy nên bị bỏ) và số dư hiện có.
+/// Chỉ tính các tháng có chi, để người mới dùng không bị kéo thấp bởi tháng chưa có dữ liệu.
+pub fn health_snapshot(months: &[MonthTotal], balance: i64) -> HealthSnapshot {
+    let complete = months.split_last().map_or(&[][..], |(_, rest)| rest);
+    let recent = &complete[complete.len().saturating_sub(HEALTH_MONTHS)..];
+    let used: Vec<&MonthTotal> = recent.iter().filter(|m| m.expense > 0).collect();
+    let count = i64::try_from(used.len()).unwrap_or(0);
+    let income: i64 = used.iter().map(|m| m.income).sum();
+    let expense: i64 = used.iter().map(|m| m.expense).sum();
+    let avg = if count > 0 { expense / count } else { 0 };
+    let runway = (avg > 0).then(|| {
+        let tenths = i128::from(balance.max(0)) * 10 / i128::from(avg);
+        i64::try_from(tenths).unwrap_or(i64::MAX)
+    });
+    HealthSnapshot {
+        months_used: u32::try_from(count).unwrap_or(0),
+        savings_rate: if count > 0 { savings_rate(income, expense) } else { None },
+        avg_monthly_expense: avg,
+        balance,
+        runway_tenths: runway,
+    }
 }
 
 /// Chuỗi ngày liên tiếp dài nhất không có chi, trong khoảng `[first, last]` (số ngày kể từ 1970-01-01).
@@ -191,6 +220,34 @@ pub fn build_sankey(income: &[CategoryTotal], expense: &[CategoryTotal]) -> Sank
 #[allow(clippy::unwrap_used)] // test được phép unwrap
 mod tests {
     use super::*;
+
+    fn month(m: u32, income: i64, expense: i64) -> MonthTotal {
+        MonthTotal { year: 2026, month: m, income, expense }
+    }
+
+    #[test]
+    fn health_ignores_running_month_and_empty_months() {
+        // tháng 8 chưa có dữ liệu, tháng 11 đang chạy
+        let months = [month(8, 0, 0), month(9, 20_000, 10_000), month(10, 20_000, 14_000), month(11, 5_000, 1_000)];
+        let h = health_snapshot(&months, 36_000);
+        assert_eq!(h.months_used, 2);
+        assert_eq!(h.avg_monthly_expense, 12_000);
+        assert_eq!(h.savings_rate, Some(40));
+        assert_eq!(h.runway_tenths, Some(30));
+    }
+
+    #[test]
+    fn health_without_history_has_no_runway() {
+        let h = health_snapshot(&[month(11, 1_000, 500)], 10_000);
+        assert_eq!((h.months_used, h.savings_rate, h.runway_tenths), (0, None, None));
+        assert_eq!(health_snapshot(&[], 0).avg_monthly_expense, 0);
+    }
+
+    #[test]
+    fn health_negative_balance_gives_zero_runway() {
+        let h = health_snapshot(&[month(10, 100, 100), month(11, 0, 0)], -5_000);
+        assert_eq!(h.runway_tenths, Some(0));
+    }
 
     fn cat(id: i64, amount: i64) -> CategoryTotal {
         CategoryTotal {

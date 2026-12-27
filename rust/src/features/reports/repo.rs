@@ -6,11 +6,12 @@ use rusqlite::{Connection, params};
 
 use super::{
     logic::{
-        DailySpend, biggest_day, busiest_weekday, longest_no_spend_streak, percent_change,
+        DailySpend, HEALTH_MONTHS, biggest_day, health_snapshot, busiest_weekday, longest_no_spend_streak, percent_change,
         savings_rate,
     },
-    model::{MonthReport, Sankey, TitleTotal, Wrapped},
+    model::{HealthSnapshot, MonthReport, Sankey, TitleTotal, Wrapped},
 };
+use crate::features::accounts::{logic as account_logic, repo as accounts};
 use crate::features::paycycle::logic::shift_start;
 use crate::{
     core::{
@@ -42,6 +43,13 @@ fn totals(conn: &Connection, from: i64, to: i64) -> AppResult<(i64, i64, i64)> {
         params![from, to],
         |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
     )?)
+}
+
+/// Tóm tắt sức khoẻ tài chính từ các tháng đã trọn vẹn gần đây và số dư hiện có.
+pub fn health(conn: &Connection, now_ms: i64) -> AppResult<HealthSnapshot> {
+    let months = stats::monthly_series(conn, now_ms, u32::try_from(HEALTH_MONTHS + 1).unwrap_or(4))?;
+    let balance = account_logic::total_balance(&accounts::list(conn, false)?)?;
+    Ok(health_snapshot(&months, balance))
 }
 
 /// Số ngày tối đa của biểu đồ chi gần đây.

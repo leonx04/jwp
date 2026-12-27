@@ -11,6 +11,11 @@ impl JwpCore {
         reports::month_report(&*self.state.db()?, year, month, start_day, self.state.now_ms())
     }
 
+    /// Tóm tắt sức khoẻ tài chính: tỉ lệ tiết kiệm và số dư đủ chi mấy tháng.
+    pub fn financial_health(&self) -> AppResult<HealthSnapshot> {
+        reports::health(&*self.state.db()?, self.state.now_ms())
+    }
+
     /// Chi mỗi ngày của `days` ngày gần nhất (tối đa 31), cũ nhất trước, kết thúc ở hôm nay.
     pub fn recent_daily_expense(&self, days: u32) -> AppResult<Vec<i64>> {
         reports::recent_daily_expense(&*self.state.db()?, self.state.now_ms(), days)

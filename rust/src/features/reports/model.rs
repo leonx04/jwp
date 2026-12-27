@@ -8,6 +8,21 @@ pub struct DayAmount {
     pub amount: i64,
 }
 
+/// Tóm tắt sức khoẻ tài chính dựa trên các tháng đã trọn vẹn gần đây.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct HealthSnapshot {
+    /// Số tháng đã có chi được dùng để tính (0–3).
+    pub months_used: u32,
+    /// Tỉ lệ tiết kiệm theo phần trăm (−100…100); `None` khi không có thu nhập.
+    pub savings_rate: Option<i64>,
+    /// Chi trung bình mỗi tháng.
+    pub avg_monthly_expense: i64,
+    /// Số dư các ví tính vào tổng.
+    pub balance: i64,
+    /// Số dư đủ chi bao nhiêu tháng, tính theo phần mười (25 = 2,5 tháng); `None` khi chưa có chi để so.
+    pub runway_tenths: Option<i64>,
+}
+
 /// Báo cáo một tháng dương lịch.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct MonthReport {

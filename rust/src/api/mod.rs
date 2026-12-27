@@ -113,7 +113,7 @@ use crate::{
             repo as snapshot,
         },
         reports::{
-            model::{MonthReport, Sankey, Wrapped},
+            model::{HealthSnapshot, MonthReport, Sankey, Wrapped},
             repo as reports,
         },
         stats::{

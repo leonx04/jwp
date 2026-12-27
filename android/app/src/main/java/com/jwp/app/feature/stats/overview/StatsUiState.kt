@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import com.jwp.app.feature.lookup.data.Lookups
 import uniffi.jwp_core.BudgetProgress
+import uniffi.jwp_core.HealthSnapshot
 import uniffi.jwp_core.MonthTotal
 import uniffi.jwp_core.Transaction
 
@@ -31,6 +32,7 @@ sealed interface StatsUiState {
         val topExpenses: List<Transaction>,
         val budgets: List<BudgetProgress>,
         val lookups: Lookups,
+        val health: HealthSnapshot,
     ) : StatsUiState {
         val canGoNext: Boolean get() = monthsBack > 0
 

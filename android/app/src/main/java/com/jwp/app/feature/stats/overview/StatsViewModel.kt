@@ -60,6 +60,7 @@ class StatsViewModel(
                 topExpenses = core.topTransactions(range.fromMs, range.toMs, Flow.EXPENSE, TOP_EXPENSES),
                 budgets = core.budgetProgress(DEFAULT_CYCLE_START_DAY),
                 lookups = core.loadLookups(),
+                health = core.financialHealth(),
             )
         }
     } catch (e: CancellationException) {
