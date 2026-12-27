@@ -3,6 +3,7 @@ package com.jwp.app.core.di
 import android.content.Context
 import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.core.data.DataChanges
+import com.jwp.app.core.images.AttachmentStore
 import com.jwp.app.core.launch.LaunchRequests
 import com.jwp.app.core.notice.NoticeCenter
 import java.io.File
@@ -33,6 +34,9 @@ class AppContainer(context: Context) {
     val launchRequests = LaunchRequests()
     val notices = NoticeCenter()
 
+    /** Ảnh đính kèm giao dịch (file nằm trong thư mục riêng của app). */
+    val attachments = AttachmentStore(context.applicationContext)
+
     val gateway = CoreGateway(
         core = scope.async(Dispatchers.IO) {
             JwpCore.open(File(context.filesDir, DATABASE_FILE_NAME).absolutePath)
@@ -47,6 +51,8 @@ class AppContainer(context: Context) {
                 runCatching { TodayWidgetProvider.refresh(context) }
             }
         }
+        // Dọn ảnh đính kèm mồ côi (giao dịch đã xoá)
+        scope.launch { runCatching { attachments.sweep(gateway.query { it.listAttachmentFiles() }.toSet()) } }
         // Các kỳ "tự ghi" đã đến hạn trong lúc app đóng được ghi ngay khi mở app
         scope.launch { runCatching { gateway.mutate { it.autoPostDueSchedules() } } }
     }

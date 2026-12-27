@@ -2,4 +2,6 @@
 <paths>
     <!-- Chỉ thư mục con "share" của cache: file xuất tạm để chia sẻ, hệ thống tự dọn -->
     <cache-path name="share" path="share/" />
+    <!-- Ảnh đính kèm giao dịch: chỉ để mở bằng app xem ảnh -->
+    <files-path name="attachments" path="attachments/" />
 </paths>

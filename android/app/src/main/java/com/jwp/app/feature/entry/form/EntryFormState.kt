@@ -6,12 +6,16 @@ import com.jwp.app.feature.entry.fuel.isFuelText
 import com.jwp.app.feature.entry.model.EntryKind
 import com.jwp.app.feature.items.editor.ItemDraft
 import uniffi.jwp_core.Account
+import uniffi.jwp_core.Attachment
 import uniffi.jwp_core.Category
 import uniffi.jwp_core.Flow
 import uniffi.jwp_core.LastFuel
 import uniffi.jwp_core.Tag
 import uniffi.jwp_core.TitleSuggestion
 import uniffi.jwp_core.TransferPair
+
+/** Số ảnh tối đa của một giao dịch (lõi cũng kiểm). */
+const val MAX_PHOTOS = 5
 
 /** Trạng thái form nhập chi / thu / chuyển tiền (cả tạo mới lẫn sửa). */
 @Immutable
@@ -47,6 +51,10 @@ data class EntryFormState(
     val suggestions: List<TitleSuggestion> = emptyList(),
     /** Câu nhập nhanh người dùng đang gõ (vd "phở 50k"). */
     val quickText: String = "",
+    /** Ảnh đã lưu của giao dịch, ảnh vừa chọn (địa chỉ, chưa lưu) và ảnh đã đánh dấu bỏ. */
+    val attachments: List<Attachment> = emptyList(),
+    val newPhotos: List<String> = emptyList(),
+    val removedAttachmentIds: Set<Long> = emptySet(),
     /** Các món của khoản chi (chi tiết hoá đơn). */
     val items: List<ItemDraft> = emptyList(),
     /** Giá xăng mỗi lít và số km công tơ mét (chỉ khi là khoản đổ xăng). */
@@ -62,6 +70,9 @@ data class EntryFormState(
     val done: Boolean = false,
 ) {
     val isTransfer: Boolean get() = kind == EntryKind.TRANSFER
+
+    /** Số ảnh sẽ có sau khi lưu. */
+    val photoCount: Int get() = attachments.count { it.id !in removedAttachmentIds } + newPhotos.size
 
     /** Khoản chi có tiêu đề đổ xăng: hiện ô giá xăng. */
     val isFuel: Boolean get() = kind == EntryKind.EXPENSE && isFuelText(title)

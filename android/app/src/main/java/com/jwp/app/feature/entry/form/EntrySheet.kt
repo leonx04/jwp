@@ -25,6 +25,7 @@ import com.jwp.app.feature.entry.model.EntryRequest
 import com.jwp.app.feature.entry.fuel.FuelFields
 import com.jwp.app.feature.entry.quickadd.QuickAddField
 import com.jwp.app.feature.entry.suggest.TitleSuggestions
+import com.jwp.app.feature.entry.attach.AttachmentsSection
 import com.jwp.app.feature.entry.tagpicker.TagPicker
 import com.jwp.app.feature.lookup.category.displayName
 import com.jwp.app.R
@@ -54,7 +55,7 @@ private val SWAP_BUTTON_SIZE = 40.dp
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EntrySheet(request: EntryRequest, onClose: () -> Unit) {
-    val viewModel = appViewModel(key = "entry-${request.key}") { EntryFormViewModel(it.gateway, request, it.notices) }
+    val viewModel = appViewModel(key = "entry-${request.key}") { EntryFormViewModel(it.gateway, request, it.notices, it.attachments) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     CloseWhenDone(state.done, onClose)
 
@@ -169,6 +170,7 @@ fun EntrySheet(request: EntryRequest, onClose: () -> Unit) {
                 EntryItems(state, viewModel)
             }
         }
+        if (!state.isTransfer) AttachmentsSection(state, viewModel)
 
         if (state.editing) {
             JwpButton(

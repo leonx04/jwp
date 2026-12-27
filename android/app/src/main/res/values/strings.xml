@@ -967,4 +967,8 @@
     <string name="split_add_person">Thêm</string>
     <string name="split_remove_hint">Chạm vào tên để bỏ.</string>
     <string name="split_preview">Mỗi người %1$s · phần của bạn %2$s</string>
+    <string name="attach_title">Ảnh đính kèm</string>
+    <string name="attach_add">Thêm ảnh</string>
+    <string name="attach_remove">Bỏ ảnh</string>
+    <string name="attach_hint">Ảnh được lưu trên máy này, không nằm trong file sao lưu. Chạm ảnh đã lưu để xem.</string>
 </resources>

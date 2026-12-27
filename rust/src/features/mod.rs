@@ -1,6 +1,7 @@
 //! Mỗi tính năng một thư mục: model, logic, repo.
 
 pub mod accounts;
+pub mod attachments;
 pub mod ask;
 pub mod backup;
 pub mod budgets;

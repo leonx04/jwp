@@ -21,6 +21,7 @@ use crate::{
         state::AppState,
     },
     features::{
+        attachments::{model::Attachment, repo as attachments},
         accounts::{
             logic as account_logic,
             model::{Account, AccountInput},

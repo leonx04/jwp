@@ -3,7 +3,9 @@ package com.jwp.app.feature.entry.form
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.core.data.CoreGateway
+import android.net.Uri
 import com.jwp.app.core.error.attempt
+import com.jwp.app.core.images.AttachmentStore
 import com.jwp.app.core.notice.Notice
 import com.jwp.app.core.time.isoDateAtTimeOf
 import com.jwp.app.core.notice.NoticeCenter
@@ -25,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import uniffi.jwp_core.Account
+import uniffi.jwp_core.Attachment
 import uniffi.jwp_core.AppException
 import uniffi.jwp_core.Category
 import uniffi.jwp_core.Flow
@@ -40,6 +43,9 @@ import uniffi.jwp_core.TransactionInput
 import uniffi.jwp_core.Transfer
 import uniffi.jwp_core.TransferInput
 import uniffi.jwp_core.TransferPair
+
+/** Dữ liệu sau khi ghi: id giao dịch (thu / chi) và id khoản chi (để kiểm tra ngân sách). */
+private class Written(val transactionId: Long? = null, val expenseId: Long? = null)
 
 /** Số cặp ví hay chuyển gợi ý trong form. */
 private const val PAIR_SUGGESTIONS = 4u
@@ -65,6 +71,7 @@ private class EntryData(
     val lastFuel: LastFuel?,
     val fuelLog: FuelLog?,
     val items: List<LineItem>,
+    val attachments: List<Attachment>,
     val transaction: Transaction?,
     val transfer: Transfer?,
 )
@@ -73,6 +80,7 @@ class EntryFormViewModel(
     private val gateway: CoreGateway,
     private val request: EntryRequest,
     private val notices: NoticeCenter,
+    private val attachmentStore: AttachmentStore,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(initialState())
@@ -124,6 +132,7 @@ class EntryFormViewModel(
                     lastFuel = core.lastFuelPrice((request as? EntryRequest.EditTransaction)?.id),
                     fuelLog = transaction?.let { core.getFuelLog(it.id) },
                     items = transaction?.let { core.transactionItems(it.id) }.orEmpty(),
+                    attachments = transaction?.let { core.listAttachments(it.id) }.orEmpty(),
                     transaction = transaction,
                     transfer = transfer,
                 )
@@ -143,6 +152,7 @@ class EntryFormViewModel(
             frequentPairs = data.pairs,
             tags = data.tags,
             tagIds = data.tagIds,
+            attachments = data.attachments,
             lastFuel = data.lastFuel,
             fuelPriceText = data.fuelLog?.pricePerLiter?.toString().orEmpty(),
             fuelOdometerText = data.fuelLog?.odometerKm?.toString().orEmpty(),
@@ -297,6 +307,21 @@ class EntryFormViewModel(
 
     fun setCategory(id: Long?) = _state.update { it.copy(categoryId = id, categoryPicked = true, autoCategory = false) }
 
+    // ---- Ảnh đính kèm ----
+
+    /** Thêm ảnh vừa chọn (chưa sao chép, chỉ giữ địa chỉ đến khi lưu); quá số ảnh cho phép thì bỏ phần dư. */
+    fun addPhotos(uris: List<String>) = _state.update { s ->
+        val room = (MAX_PHOTOS - s.photoCount).coerceAtLeast(0)
+        s.copy(newPhotos = (s.newPhotos + uris.filter { it !in s.newPhotos }.take(room)))
+    }
+
+    fun removeNewPhoto(uri: String) = _state.update { it.copy(newPhotos = it.newPhotos - uri) }
+
+    /** Đánh dấu bỏ / giữ lại một ảnh đã lưu; chỉ thật sự xoá khi bấm Lưu. */
+    fun toggleRemoveAttachment(id: Long) = _state.update {
+        it.copy(removedAttachmentIds = if (id in it.removedAttachmentIds) it.removedAttachmentIds - id else it.removedAttachmentIds + id)
+    }
+
     fun setFee(value: String) = _state.update { it.copy(feeText = value, errorRes = null) }
 
     /** Đổi chiều chuyển: ví nguồn thành ví nhận và ngược lại. */
@@ -321,8 +346,9 @@ class EntryFormViewModel(
         _state.update { it.copy(saving = true, errorRes = null) }
         viewModelScope.launch {
             try {
-                val savedExpenseId = gateway.mutate { core -> write(core, current) }
-                savedExpenseId?.let { postBudgetAlerts(it) }
+                val written = gateway.mutate { core -> write(core, current) }
+                written.transactionId?.let { applyAttachments(it, current) }
+                written.expenseId?.let { postBudgetAlerts(it) }
                 _state.update { it.copy(saving = false, done = true) }
             } catch (e: CancellationException) {
                 throw e
@@ -330,6 +356,27 @@ class EntryFormViewModel(
                 _state.update { it.copy(saving = false, errorRes = R.string.tx_invalid_amount) }
             } catch (e: Exception) {
                 _state.update { it.copy(saving = false, errorRes = e.errorMessageRes()) }
+            }
+        }
+    }
+
+    /**
+     * Áp việc thêm / bỏ ảnh sau khi khoản đã lưu. Khoản đã lưu rồi nên lỗi ở một ảnh không làm hỏng việc lưu:
+     * ảnh đó bị bỏ qua và các ảnh còn lại vẫn được xử lý.
+     */
+    private suspend fun applyAttachments(transactionId: Long, s: EntryFormState) {
+        for (id in s.removedAttachmentIds) {
+            runCatching { gateway.mutate { it.removeAttachment(id) } }.onSuccess { attachmentStore.delete(it) }
+        }
+        for (uri in s.newPhotos) {
+            runCatching {
+                val name = attachmentStore.import(Uri.parse(uri))
+                try {
+                    gateway.mutate { it.addAttachment(transactionId, name) }
+                } catch (e: Exception) {
+                    attachmentStore.delete(name)
+                    throw e
+                }
             }
         }
     }
@@ -346,8 +393,8 @@ class EntryFormViewModel(
      * Ghi xuống lõi Rust (chạy ở luồng IO). Số tiền và phí được Rust đọc từ chuỗi người dùng gõ.
      * Trả về id khoản chi vừa lưu (để kiểm tra ngân sách); chuyển tiền và thu nhập thì trả `null`.
      */
-    private fun write(core: uniffi.jwp_core.JwpCore, s: EntryFormState): Long? {
-        val accountId = s.effectiveAccountId ?: return null
+    private fun write(core: uniffi.jwp_core.JwpCore, s: EntryFormState): Written {
+        val accountId = s.effectiveAccountId ?: return Written()
         val amount = parseAmount(s.amountText)
         val note = s.note.trim().ifEmpty { null }
         if (s.isTransfer) {
@@ -366,9 +413,9 @@ class EntryFormViewModel(
                 is EntryRequest.EditTransfer -> core.updateTransfer(request.id, input)
                 else -> core.createTransfer(input)
             }
-            return null
+            return Written()
         } else {
-            val flow = s.flow ?: return null
+            val flow = s.flow ?: return Written()
             val input = TransactionInput(
                 accountId = accountId,
                 categoryId = s.effectiveCategoryId,
@@ -398,7 +445,7 @@ class EntryFormViewModel(
             } else {
                 core.clearFuelLog(saved.id)
             }
-            return if (flow == Flow.EXPENSE) saved.id else null
+            return Written(transactionId = saved.id, expenseId = if (flow == Flow.EXPENSE) saved.id else null)
         }
     }
 

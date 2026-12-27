@@ -52,6 +52,28 @@ impl JwpCore {
         account_logic::total_balance(&accounts::list(&*self.state.db()?, false)?)
     }
 
+    // ---- Ảnh đính kèm ----
+
+    /// Các ảnh đính kèm của một giao dịch, cũ trước.
+    pub fn list_attachments(&self, transaction_id: i64) -> AppResult<Vec<Attachment>> {
+        attachments::list(&*self.state.db()?, transaction_id)
+    }
+
+    /// Gắn file ảnh (đã được app sao chép vào thư mục riêng) vào giao dịch; tối đa 5 ảnh mỗi giao dịch.
+    pub fn add_attachment(&self, transaction_id: i64, file_name: String) -> AppResult<Attachment> {
+        attachments::add(&*self.state.db()?, transaction_id, &file_name, self.state.now_ms())
+    }
+
+    /// Bỏ một ảnh; trả về tên file để app xoá file.
+    pub fn remove_attachment(&self, id: i64) -> AppResult<String> {
+        attachments::remove(&*self.state.db()?, id)
+    }
+
+    /// Mọi tên file ảnh còn được dùng, để app dọn file mồ côi.
+    pub fn list_attachment_files(&self) -> AppResult<Vec<String>> {
+        attachments::all_file_names(&*self.state.db()?)
+    }
+
     // ---- Danh mục ----
 
     pub fn list_categories(&self, include_archived: bool) -> AppResult<Vec<Category>> {

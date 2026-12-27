@@ -979,4 +979,8 @@
     <string name="split_add_person">Add</string>
     <string name="split_remove_hint">Tap a name to remove it.</string>
     <string name="split_preview">Each person %1$s · your share %2$s</string>
+    <string name="attach_title">Attached photos</string>
+    <string name="attach_add">Add photo</string>
+    <string name="attach_remove">Remove photo</string>
+    <string name="attach_hint">Photos stay on this device and are not part of the backup file. Tap a saved photo to view it.</string>
 </resources>
