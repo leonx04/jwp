@@ -942,4 +942,6 @@
     <string name="settings_notify_group_pay">Nhắc thanh toán</string>
     <string name="settings_notify_group_report">Báo cáo và đối chiếu</string>
     <string name="settings_notify_group_quiet">Giờ yên lặng</string>
+    <string name="swipe_duplicate">Nhân bản</string>
+    <string name="swipe_delete">Xoá</string>
 </resources>

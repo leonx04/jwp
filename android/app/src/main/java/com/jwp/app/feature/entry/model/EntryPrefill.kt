@@ -12,6 +12,8 @@ data class EntryPrefill(
     val title: String = "",
     val note: String = "",
     val accountId: Long? = null,
+    /** Danh mục chọn sẵn (nhân bản giao dịch); chỉ dùng cho chi / thu. */
+    val categoryId: Long? = null,
     /** Ví nhận khi `kind` là chuyển tiền (vd trả sao kê thẻ trả sau). */
     val toAccountId: Long? = null,
     val occurredAt: Long? = null,

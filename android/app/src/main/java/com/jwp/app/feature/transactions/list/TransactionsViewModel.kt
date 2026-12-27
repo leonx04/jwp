@@ -4,7 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jwp.app.core.data.CoreGateway
 import com.jwp.app.core.data.DataChanges
+import com.jwp.app.core.error.attempt
 import com.jwp.app.core.error.errorMessageRes
+import com.jwp.app.core.timeline.TimelineItem
+import com.jwp.app.core.timeline.TransactionItem
+import com.jwp.app.core.timeline.TransferItem
 import com.jwp.app.core.timeline.groupByDay
 import com.jwp.app.core.timeline.mergeTimeline
 import com.jwp.app.feature.lookup.data.loadLookups
@@ -20,6 +24,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.FlowPreview
 import uniffi.jwp_core.Flow
 import uniffi.jwp_core.parseAmount
@@ -115,6 +120,20 @@ class TransactionsViewModel(
     fun loadMore() = _limit.update { it + PAGE_SIZE }
 
     fun retry() = changes.notifyChanged()
+
+    /** Xoá một dòng (bước xác nhận đã nằm ở nút xoá lộ ra khi vuốt). Lỗi thì làm mới để dòng hiện lại. */
+    fun delete(item: TimelineItem) {
+        viewModelScope.launch {
+            attempt {
+                gateway.mutate { core ->
+                    when (item) {
+                        is TransactionItem -> core.deleteTransaction(item.transaction.id)
+                        is TransferItem -> core.deleteTransfer(item.transfer.id)
+                    }
+                }
+            }.onFailure { changes.notifyChanged() }
+        }
+    }
 
     private suspend fun load(query: TransactionsQuery): TransactionsUiState = try {
         gateway.query { core ->

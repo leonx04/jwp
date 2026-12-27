@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jwp.app.R
 import com.jwp.app.core.timeline.TimelineItem
+import com.jwp.app.feature.timeline.TimelineSwipe
 import com.jwp.app.feature.timeline.timelineSection
 import com.jwp.app.feature.transactions.list.filter.FilterActions
 import com.jwp.app.feature.transactions.list.filter.FilterPanel
@@ -49,7 +50,11 @@ import java.time.YearMonth
  * dải tổng thu / chi của kỳ rồi đến danh sách theo ngày.
  */
 @Composable
-fun TransactionsScreen(viewModel: TransactionsViewModel, onOpenItem: (TimelineItem) -> Unit) {
+fun TransactionsScreen(
+    viewModel: TransactionsViewModel,
+    onOpenItem: (TimelineItem) -> Unit,
+    onDuplicate: (TimelineItem) -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val search by viewModel.search.collectAsStateWithLifecycle()
@@ -132,7 +137,7 @@ fun TransactionsScreen(viewModel: TransactionsViewModel, onOpenItem: (TimelineIt
                 }
             }
         }
-        content(state, viewModel, onOpenItem)
+        content(state, viewModel, onOpenItem, TimelineSwipe(onDuplicate, viewModel::delete))
     }
 }
 
@@ -161,6 +166,7 @@ private fun LazyListScope.content(
     state: TransactionsUiState,
     viewModel: TransactionsViewModel,
     onOpenItem: (TimelineItem) -> Unit,
+    swipe: TimelineSwipe,
 ) {
     when (state) {
         TransactionsUiState.Loading -> item(key = "loading") { LoadingState() }
@@ -171,7 +177,7 @@ private fun LazyListScope.content(
             if (state.groups.isEmpty()) {
                 item(key = "empty") { EmptyState(title = stringResource(R.string.tx_empty)) }
             } else {
-                timelineSection(groups = state.groups, lookups = state.lookups, onClick = onOpenItem)
+                timelineSection(groups = state.groups, lookups = state.lookups, onClick = onOpenItem, swipe = swipe)
                 if (state.canLoadMore) {
                     item(key = "more") {
                         JwpButton(

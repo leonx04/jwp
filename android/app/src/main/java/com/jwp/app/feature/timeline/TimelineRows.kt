@@ -37,12 +37,17 @@ import com.jwp.app.ui.components.formatters.LocalDateFormatter
 import com.jwp.app.ui.components.formatters.LocalMoneyFormatter
 import com.jwp.app.ui.components.money.MoneySign
 import com.jwp.app.ui.components.money.MoneyText
+import com.jwp.app.ui.components.swipe.SwipeAction
+import com.jwp.app.ui.components.swipe.SwipeActionRow
 import com.jwp.app.ui.components.text.JwpText
 import com.jwp.app.ui.theme.dimension.Dimens
 import com.jwp.app.ui.theme.JwpTheme
 import uniffi.jwp_core.Flow
 import uniffi.jwp_core.Transaction
 import uniffi.jwp_core.Transfer
+
+/** Việc làm khi vuốt một dòng: nhân bản (vuốt phải) hoặc xoá (vuốt trái). */
+class TimelineSwipe(val onDuplicate: (TimelineItem) -> Unit, val onDelete: (TimelineItem) -> Unit)
 
 /** Số ký tự tối đa của biểu tượng tròn. */
 private const val MAX_INITIALS = 2
@@ -58,6 +63,7 @@ fun LazyListScope.timelineSection(
     groups: List<DayGroup>,
     lookups: Lookups,
     onClick: (TimelineItem) -> Unit,
+    swipe: TimelineSwipe? = null,
 ) {
     groups.forEach { group ->
         item(key = "day-${group.day}", contentType = "day") {
@@ -74,6 +80,7 @@ fun LazyListScope.timelineSection(
                             lookups = lookups,
                             isFirst = index == 0,
                             isLast = index == last,
+                            swipe = swipe,
                             onClick = { onClick(entry) },
                         )
                     }
@@ -99,6 +106,7 @@ private fun TimelineRow(
     lookups: Lookups,
     isFirst: Boolean,
     isLast: Boolean,
+    swipe: TimelineSwipe?,
     onClick: () -> Unit,
 ) {
     val corner = Dimens.RadiusLarge
@@ -108,10 +116,16 @@ private fun TimelineRow(
         bottomStart = if (isLast) corner else 0.dp,
         bottomEnd = if (isLast) corner else 0.dp,
     )
+    val duplicate = swipe?.let { s ->
+        SwipeAction(stringResource(R.string.swipe_duplicate), JwpTheme.colors.accent) { s.onDuplicate(item) }
+    }
+    val delete = swipe?.let { s ->
+        SwipeAction(stringResource(R.string.swipe_delete), JwpTheme.colors.expense) { s.onDelete(item) }
+    }
+    SwipeActionRow(startAction = duplicate, endAction = delete, modifier = Modifier.fillMaxWidth().clip(shape)) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(shape)
             .background(JwpTheme.colors.surface)
             .clickable(role = Role.Button, onClick = onClick),
     ) {
@@ -128,6 +142,7 @@ private fun TimelineRow(
             is TransactionItem -> TransactionRowContent(item.transaction, lookups)
             is TransferItem -> TransferRowContent(item.transfer, lookups)
         }
+    }
     }
 }
 

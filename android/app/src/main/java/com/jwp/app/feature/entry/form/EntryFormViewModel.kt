@@ -87,6 +87,8 @@ class EntryFormViewModel(
             EntryFormState(
                 kind = prefill.kind,
                 accountId = prefill.accountId ?: request.accountId,
+                categoryId = prefill.categoryId,
+                categoryPicked = prefill.categoryId != null,
                 toAccountId = prefill.toAccountId,
                 amountText = prefill.amount?.toString().orEmpty(),
                 title = prefill.title,

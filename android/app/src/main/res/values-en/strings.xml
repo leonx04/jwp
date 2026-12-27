@@ -954,4 +954,6 @@
     <string name="settings_notify_group_pay">Payment reminders</string>
     <string name="settings_notify_group_report">Reports and reconciling</string>
     <string name="settings_notify_group_quiet">Quiet hours</string>
+    <string name="swipe_duplicate">Duplicate</string>
+    <string name="swipe_delete">Delete</string>
 </resources>

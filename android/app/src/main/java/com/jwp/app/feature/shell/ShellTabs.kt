@@ -16,6 +16,7 @@ import com.jwp.app.feature.shell.navigation.WalletMode
 import com.jwp.app.feature.shell.navigation.Route
 import com.jwp.app.feature.shell.navigation.SheetRequest
 import com.jwp.app.feature.shell.navigation.ShellActions
+import com.jwp.app.feature.shell.navigation.toDuplicateRequest
 import com.jwp.app.feature.shell.navigation.toEditRequest
 import com.jwp.app.feature.stats.overview.StatsScreen
 import com.jwp.app.feature.stats.overview.StatsViewModel
@@ -66,6 +67,7 @@ internal fun TabContent(
         AppTab.TRANSACTIONS -> TransactionsScreen(
             viewModel = appViewModel { TransactionsViewModel(it.gateway, it.changes) },
             onOpenItem = { actions.openSheet(SheetRequest.Entry(it.toEditRequest())) },
+            onDuplicate = { actions.openSheet(SheetRequest.Entry(it.toDuplicateRequest())) },
         )
         AppTab.ACCOUNTS -> WalletTab(
             mode = walletMode,
